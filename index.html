@@ -5,15 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Felix's Games</title>
 <style>
-:root{color-scheme:dark;--bg:#07131c;--ink:#f2f8fa;--pill:#142a38;--on:#ff7a1f;--line:#ffffff1f;--blue:#ff7a1f;--g:max(20px,3.4vw)}
+:root{color-scheme:dark;--bg:radial-gradient(75% 55% at 4% 0,#1d4fd05c,#1d4fd000),radial-gradient(75% 60% at 100% 100%,#7a2ee05c,#7a2ee000),#0b0a1f;--ink:#f1f3ff;--pill:#1c194a;--on:linear-gradient(135deg,#2f7bff,#8f3dff);--line:#6f6aff4d;--blue:#4db8ff;--g:max(20px,3.4vw)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;overflow-x:clip;padding-bottom:28px}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;overflow-x:clip;padding-bottom:28px}
 button{font:inherit;color:inherit;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 a{color:inherit;text-decoration:none}
 img{display:block;-webkit-user-drag:none;pointer-events:none}
 :focus-visible{outline:5px solid var(--blue);outline-offset:4px}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding:16px var(--g) 14px}
-h1{margin:0;font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+h1{margin:0;font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-.02em;text-shadow:-2px 0 #2fb8ff,2px 0 #a23dff;animation:slip .5s steps(1) 1}
+/* one small sideways slip as the page opens, and a blue and violet edge on whatever is pressed. Nothing flashes or repeats. */
+@keyframes slip{0%{transform:translateX(-5px)}35%{transform:translateX(4px)}70%{transform:none}}
 #kinds{display:flex;gap:clamp(8px,1.6vw,18px)}
 #kinds button{width:clamp(58px,9vw,84px);aspect-ratio:1;border-radius:26%;background:var(--pill);box-shadow:0 0 0 1px var(--line);display:grid;place-items:center;transition:transform .15s}
 #kinds svg{width:62%;display:block}
@@ -22,9 +24,9 @@ h1{margin:0;font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-.02em
 #show{position:relative}
 #big{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--g);padding:8px var(--g) 22px;scrollbar-width:none}
 #big::-webkit-scrollbar{display:none}
-#big a{flex:none;height:clamp(280px,41vh,560px);max-height:74vw;aspect-ratio:1.14;border-radius:28px;overflow:hidden;position:relative;scroll-snap-align:start;box-shadow:0 8px 22px #00000030}
+#big a{flex:none;height:clamp(280px,41vh,560px);max-height:74vw;aspect-ratio:1.14;border-radius:28px;overflow:hidden;position:relative;scroll-snap-align:start;box-shadow:0 0 0 2px #6f6aff80,0 8px 26px #5b3dff40}
 #big img{width:100%;height:100%;object-fit:cover}
-.go{position:absolute;right:14px;top:14px;width:70px;height:70px;border-radius:50%;background:#07131cd9;box-shadow:0 4px 14px #0000004d;display:grid;place-items:center}
+.go{position:absolute;right:14px;top:14px;width:70px;height:70px;border-radius:50%;background:#0b0a1fd9;box-shadow:0 4px 14px #0000004d;display:grid;place-items:center}
 .go svg{width:38px;margin-left:5px;fill:var(--blue)}
 .arr{position:absolute;top:calc(50% - 35px);width:56px;height:56px;border-radius:50%;background:#fff;color:#000;box-shadow:0 3px 14px #00000050;display:none;place-items:center;z-index:1}
 .arr svg{width:26px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
@@ -35,20 +37,22 @@ h1{margin:0;font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-.02em
 #icons{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,var(--i)));justify-content:space-between;--i:clamp(120px,17vh,170px);gap:22px clamp(14px,2.4vw,44px);padding:6px var(--g) 0}
 #icons.few{--i:200px;grid-template-columns:repeat(4,minmax(0,var(--i)));justify-content:start}
 #icons a{width:100%;aspect-ratio:1;border-radius:23%;overflow:hidden;position:relative;box-shadow:0 4px 12px #0000002b;transition:transform .15s}
-#icons a::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #00000024}
+#icons a::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px #8f8aff59}
 #icons img{position:absolute;max-width:none}
 .pixel{image-rendering:pixelated}
 a:active,#kinds button:active{transform:scale(.95)}
+#big>:nth-child(n){box-shadow:0 0 0 2px #6f6aff80,0 8px 26px #5b3dff40}#icons>:nth-child(n)::after{box-shadow:inset 0 0 0 2px #8f8aff59}
+#big>:active:nth-child(n),#icons>:active:nth-child(n){box-shadow:-5px 0 0 #2fb8ff,5px 0 0 #a23dff}
 @media(orientation:portrait){#icons:not(.few){grid-template-columns:repeat(5,minmax(0,var(--i)))}}
 @media(max-width:640px){#icons:not(.few),#icons,#icons.few{grid-template-columns:repeat(3,minmax(0,1fr));justify-content:normal}#kinds{width:100%;justify-content:space-between}#big a{border-radius:24px}.go{width:64px;height:64px}.go svg{width:34px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Felix's Games">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#07131c">
+<meta name="theme-color" content="#0b0a1f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -90,18 +94,18 @@ a:active,#kinds button:active{transform:scale(.95)}
 <script>
 const GAMES=[
  {name:'Pip and the Lost Lights',id:'pip-lights',bar:'#58c5d6',pic:'pics/pip.jpg',pixel:1,kind:'action',at:'50% 95%',icon:[.13,.2,.46]},
- {name:"Felix's Learning Island",id:'felix-game',bar:'#0c5f7a',pic:'pics/felix.jpg',kind:'learn',at:'50% 62%',icon:[.5,.36,.47]},
- {name:"Felix's Pearl Quest",id:'skills-quest',bar:'#0c5f7a',pic:'pics/quest.jpg',kind:'learn',at:'50% 90%',icon:[.17,.22,.68]},
- {name:'Block Builder',id:'block-builder',bar:'#0e6f7c',pic:'pics/blocks.jpg',kind:'learn make',at:'50% 90%',icon:[.25,.15,.6]},
+ {name:"Felix's Learning Island",id:'felix-game',bar:'#1f54b8',pic:'pics/felix.jpg',kind:'learn',at:'50% 62%',icon:[.5,.36,.47]},
+ {name:"Felix's Pearl Quest",id:'skills-quest',bar:'#1f54b8',pic:'pics/quest.jpg',kind:'learn',at:'50% 90%',icon:[.17,.22,.68]},
+ {name:'Block Builder',id:'block-builder',bar:'#1f54b8',pic:'pics/blocks.jpg',kind:'learn make',at:'50% 90%',icon:[.25,.15,.6]},
  {name:'Marble Run',id:'marble-run',bar:'#2a2350',pic:'pics/marble.jpg',kind:'learn make',at:'50% 75%',icon:[.29,.2,.71]},
  {name:'Rocket to Neptune',id:'rocket-game',bar:'#0a3a46',pic:'pics/neptune.jpg',kind:'space',at:'50% 40%',icon:[.005,.25,.41]},
  {name:'Octo Piano',id:'octo-piano',bar:'#1a1147',pic:'pics/piano.jpg',kind:'make',at:'50% 80%',icon:[.18,.23,.64]},
- {name:'Reef Band',id:'reef-band',bar:'#0f2a63',pic:'pics/reef.jpg',kind:'learn make',at:'50% 60%',icon:[0,.34,.5]},
+ {name:'Reef Band',id:'reef-band',bar:'#201a5e',pic:'pics/reef.jpg',kind:'learn make',at:'50% 60%',icon:[0,.34,.5]},
  {name:'Crumb Racers',id:'crumb-racers',bar:'#1d1a3d',pic:'pics/racers.jpg',kind:'action',at:'50% 30%',icon:[.46,.17,.37]},
- {name:'Submarine Rescue',id:'submarine-rescue',bar:'#06222e',pic:'pics/submarine.jpg',kind:'learn',at:'50% 40%',icon:[.15,.18,.68]},
+ {name:'Submarine Rescue',id:'submarine-rescue',bar:'#0f0d2b',pic:'pics/submarine.jpg',kind:'learn',at:'50% 40%',icon:[.15,.18,.68]},
  {name:"Felix's Drawing Pad",id:'drawing-pad',bar:'#efefed',pic:'pics/drawing.jpg',kind:'make',at:'50% 90%',icon:[.44,.3,.5]},
  {name:'Peg Knight',id:'peg-knight',bar:'#3a1a10',pic:'pics/peg.jpg',kind:'action',at:'50% 75%',icon:[0,.19,.55]},
- {name:"Felix's Phonics Keyboard",id:'phonics-keyboard',bar:'#07131c',pic:'pics/keyboard.jpg',kind:'learn',at:'50% 40%',icon:[.2,.02,.5]},
+ {name:"Felix's Phonics Keyboard",id:'phonics-keyboard',bar:'#0b0a1f',pic:'pics/keyboard.jpg',kind:'learn',at:'50% 40%',icon:[.2,.02,.5]},
  {name:'Astro Squids',id:'astro-squids',bar:'#1a0b2e',pic:'pics/squids.jpg',pixel:1,kind:'space action',at:'50% 75%',icon:[.23,.17,.55]},
  {name:'Rocket Hopper',id:'rocket-hopper',bar:'#2a0f22',pic:'pics/hopper.png',pixel:1,kind:'space',at:'50% 60%',icon:[.2,.31,.29]}
 ];
@@ -114,7 +118,7 @@ const GAMES=[
 // icon: the square of the picture used as the app icon, [left, top, size] as fractions of the picture's width.
 const KINDS=[
  ['all','All games','<g fill="#f2f8fa"><rect x="5" y="5" width="17" height="17" rx="4"/><rect x="26" y="5" width="17" height="17" rx="4"/><rect x="5" y="26" width="17" height="17" rx="4"/><rect x="26" y="26" width="17" height="17" rx="4"/></g>'],
- ['learn','Letters and numbers','<path d="M24 3a15 15 0 0 0-9 27c2 1.500 2.500 3 2.500 5h13c0-2 .5-3.500 2.500-5a15 15 0 0 0-9-27z" fill="#ffc928"/><path d="M26 9l-8 11h5l-1.500 8L30 17h-5z" fill="#07131c"/><path d="M18 39h12M20 44h8" stroke="#f2f8fa" stroke-width="3.500" stroke-linecap="round"/>'],
+ ['learn','Letters and numbers','<path d="M24 3a15 15 0 0 0-9 27c2 1.500 2.500 3 2.500 5h13c0-2 .5-3.500 2.500-5a15 15 0 0 0-9-27z" fill="#ffc928"/><path d="M26 9l-8 11h5l-1.500 8L30 17h-5z" fill="#0b0a1f"/><path d="M18 39h12M20 44h8" stroke="#f2f8fa" stroke-width="3.500" stroke-linecap="round"/>'],
  ['space','Space','<g transform="rotate(42 24 24)"><path d="M19 38h10l-5 10z" fill="#ff9f0a"/><path d="M15 24L7 35v5l9-4zM33 24l8 11v5l-9-4z" fill="#c4261d"/><path d="M24 0c8 7 10 16 10 23 0 6-2 11-4 15H18c-2-4-4-9-4-15 0-7 2-16 10-23z" fill="#d9dee8"/><path d="M24 0c4 3.500 6.500 7.500 8 11.500H16C17.500 7.500 20 3.500 24 0z" fill="#ff3b30"/><circle cx="24" cy="21" r="5.500" fill="#0a7aff" stroke="#fff" stroke-width="2.500"/></g>'],
  ['action','Racing and battles','<path d="M24 1l5 11 10-7-3 12 12 1-10 7 9 8-12 1 3 12-10-6-4 11-5-11-10 6 3-12-12-1 9-8-9-7 12-1L9 5l10 7z" fill="#ffb800"/><path d="M24 12l3 7 6-3-2 6 6 2-6 3 3 6-7-2-3 6-3-6-6 2 2-6-6-3 6-2-2-6 6 3z" fill="#ff6a00"/>'],
  ['make','Music and drawing','<path d="M24 5C11 5 2 13 2 24s9 19 20 19c4 0 5-3 3.500-6-2-4 1-7 5-7H37c6 0 9-4 9-9C46 11 36 5 24 5z" fill="#d79a5b"/><circle cx="13" cy="21" r="4" fill="#ff3b30"/><circle cx="21" cy="13" r="4" fill="#ffd60a"/><circle cx="32" cy="13" r="4" fill="#34b759"/><circle cx="38.500" cy="21" r="4" fill="#0a7aff"/><circle cx="13" cy="31" r="4" fill="#8e44e8"/>']

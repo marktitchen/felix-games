@@ -247,7 +247,7 @@ async function talk(...lines) {
 // ---------- the quest ----------
 let Q = null, view = 'reef';
 function show(v) { view = v; for (const i of ['reef', 'quest', 'prize', 'adult']) $(i).hidden = i != v; scrollTo(0, 0) }
-const RAYS = '<svg class="rays" viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true"><g fill="#fff" opacity=".07"><path d="M10 0h9L6 70H-14zM36 0h12l-4 70H20zM66 0h8l18 70H72z"/></g><path d="M0 63c20-6 32 3 50 0s34-5 50 0v7H0z" fill="#0a3346"/><path d="M0 67c26-4 40 2 60 0s28-2 40 0v3H0z" fill="#062433"/></svg>';
+const RAYS = '<svg class="rays" viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true"><g fill="#fff" opacity=".07"><path d="M10 0h9L6 70H-14zM36 0h12l-4 70H20zM66 0h8l18 70H72z"/></g><path d="M0 63c20-6 32 3 50 0s34-5 50 0v7H0z" fill="#1b1766"/><path d="M0 67c26-4 40 2 60 0s28-2 40 0v3H0z" fill="#100d3c"/></svg>';
 for (const i of ['reef', 'quest']) $(i).insertAdjacentHTML('afterbegin', RAYS);
 function reef() {
   show('reef'); const n = AREAS.filter(a => won(a.id)).length;

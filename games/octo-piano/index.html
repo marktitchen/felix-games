@@ -53,7 +53,7 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }</style>
 <style>
-:root{color-scheme:dark;--bg:#07131c;--card:#102431;--edge:#24455a;--ink:#f2f8fa;--sub:#a9c3cf;--hot:#ff7a1f;--sun:#ffc928;--a:#ff2f7d;--head:"Russo One","Arial Black",system-ui,sans-serif}
+:root{color-scheme:dark;--bg:#0b0a1f;--card:#17143a;--edge:#3a3480;--ink:#f2f8fa;--sub:#bcc3f0;--hot:#8250ff;--sun:#ffc928;--a:#ff2f7d;--head:"Russo One","Arial Black",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
@@ -69,7 +69,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 #stage{position:fixed;inset:0;container:stage/size}
 .side #stage{inset:auto;left:50%;top:50%;width:var(--sh);height:var(--sw);transform:translate(-50%,-50%) rotate(90deg)}
 #app{position:absolute;top:0;bottom:0;left:50%;width:min(100cqw,72cqh);transform:translateX(-50%);container-type:inline-size;pointer-events:none}
-#turn{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#07131ce0;pointer-events:none;opacity:0;visibility:hidden}
+#turn{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#0b0a1fe0;pointer-events:none;opacity:0;visibility:hidden}
 #turn svg{width:min(56vh,44vw);overflow:visible}
 .side #songs{touch-action:none}
 .side #turn{animation:turnin 4.4s both}
@@ -104,10 +104,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 .stars{display:flex;gap:3px;margin-top:5px}.stars svg{width:23px;height:23px}
 .st{fill:#ffffff2b}.st.on{fill:var(--sun)}
 #credits{margin-top:16px;color:var(--sub);font-size:15px}#credits summary{display:inline-block;padding:10px 0;cursor:pointer}#credits p{margin:0 0 8px}#credits a{color:var(--ink)}
-#mode{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#0a1a25;border-top:1px solid var(--edge)}
+#mode{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#100d2c;border-top:1px solid var(--edge)}
 #mode button{display:grid;justify-items:center;align-content:center;min-height:78px;border-radius:16px;background:var(--card);border:2px solid transparent;color:var(--sub);line-height:1.1}
-#mode i{display:flex}#mode svg{width:34px;height:34px;margin:0 -3px;fill:#5d7886}
-#mode [aria-pressed=true]{background:#3a2412;border-color:var(--hot);color:#fff}#mode [aria-pressed=true] svg{fill:var(--sun)}
+#mode i{display:flex}#mode svg{width:34px;height:34px;margin:0 -3px;fill:#6f6fb8}
+#mode [aria-pressed=true]{background:#2c1a6b;border-color:var(--hot);color:#fff}#mode [aria-pressed=true] svg{fill:var(--sun)}
 
 /* In play */
 #hud{position:fixed;inset:0;pointer-events:none}
@@ -117,7 +117,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 #lives svg{width:36px;height:36px;fill:#ff3355}#lives .no{fill:#ffffff2e}
 #bar{position:absolute;top:24px;left:50%;transform:translateX(-50%);width:min(44cqw,440px);height:10px;border-radius:5px;background:#ffffff2b}
 #fill{height:100%;border-radius:5px;background:var(--sun);width:0}
-#bar svg{position:absolute;top:50%;width:36px;height:36px;margin:-19px 0 0 -18px;fill:#4a6472;stroke:#07131c;stroke-width:1.5}#bar .on{fill:var(--sun)}
+#bar svg{position:absolute;top:50%;width:36px;height:36px;margin:-19px 0 0 -18px;fill:#56519a;stroke:#07131c;stroke-width:1.5}#bar .on{fill:var(--sun)}
 #score{position:absolute;top:50px;left:0;right:0;text-align:center;font:400 clamp(46px,7.5cqh,80px)/1 var(--head);text-shadow:0 2px 14px #000a}
 #combo{position:absolute;top:calc(54px + clamp(46px,7.5cqh,80px));left:0;right:0;text-align:center;font:400 clamp(22px,3.4cqh,36px)/1.1 var(--head);color:var(--sun);text-shadow:0 2px 10px #000c}
 #say{position:absolute;top:36%;left:0;right:0;text-align:center;font:400 clamp(36px,9.4cqw,76px)/1.05 var(--head);text-transform:uppercase;text-shadow:0 4px 24px #000;opacity:0}
@@ -125,14 +125,14 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 @keyframes say{0%{opacity:0;transform:scale(1.5)}14%{opacity:1;transform:none}75%{opacity:1;transform:none}100%{opacity:0}}
 
 /* Loading, pause and finish card */
-#load{position:fixed;inset:0;z-index:2;display:grid;place-items:center;background:#07131cf2;box-shadow:0 0 0 100vmax #07131cf2;text-align:center;padding:20px}#load .octo{width:240px}#load h2{font-size:34px}#load p{font-size:20px;margin:8px 0 18px;color:var(--sub)}#load button{min-height:56px;padding:0 34px;border-radius:16px;background:var(--card);border:1px solid var(--edge)}
+#load{position:fixed;inset:0;z-index:2;display:grid;place-items:center;background:#0b0a1ff2;box-shadow:0 0 0 100vmax #0b0a1ff2;text-align:center;padding:20px}#load .octo{width:240px}#load h2{font-size:34px}#load p{font-size:20px;margin:8px 0 18px;color:var(--sub)}#load button{min-height:56px;padding:0 34px;border-radius:16px;background:var(--card);border:1px solid var(--edge)}
 #card{position:fixed;inset:0;display:grid;place-items:center;background:#040c12c9;box-shadow:0 0 0 100vmax #040c12c9;padding:14px;overflow:auto}
 #card>div{background:var(--card);border:1px solid var(--edge);border-radius:22px;padding:14px 26px 24px;width:min(100%,480px);text-align:center}
 #card .octo{width:210px;display:block;margin:0 auto 6px}
 #card h2{font-size:32px;line-height:1.1}
 #cs{display:flex;justify-content:center;gap:6px;margin:10px 0 2px}#cs svg{width:62px;height:62px}
 #cp{margin:6px 0 16px;font-size:20px;color:var(--sub)}
-#go{width:100%;min-height:68px;border-radius:16px;background:var(--hot);color:#1c0b00;font:400 24px var(--head)}
+#go{width:100%;min-height:68px;border-radius:16px;background:var(--hot);color:#fff;font:400 24px var(--head)}
 #row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 12px}
 #row button{min-height:56px;border-radius:16px;background:#1b3a4c}
 @container stage (max-height:560px){#card .octo{display:none}#hero{min-height:74px;height:74px}#hero>svg{display:none}}
@@ -166,8 +166,8 @@ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
   <path fill="#d8323a" d="M200 26c62 0 96 42 96 92 0 40-20 56-30 82-8 20-124 20-132 0-10-26-30-42-30-82 0-50 34-92 96-92z"/>
   <path fill="#a81f2c" d="M250 38c30 16 46 46 46 80 0 40-20 56-30 82-4 10-34 15-66 15 40-10 62-40 66-84 3-36-2-68-16-93z"/>
   <path fill="#f0605c" d="M136 64c12-14 26-20 40-22-16 9-28 20-34 36-5 8-14-3-6-14z"/>
-  <path fill="none" stroke="#0a1720" stroke-width="15" stroke-linecap="round" d="M99 124C92 -14 308 -14 301 124"/><path fill="none" stroke="#3c5868" stroke-width="4" stroke-linecap="round" d="M112 70C132 4 268 4 288 70"/>
-  <g fill="#0a1720"><rect x="76" y="96" width="36" height="66" rx="15"/><rect x="288" y="96" width="36" height="66" rx="15"/></g><g fill="#ff7a1f"><rect x="70" y="108" width="13" height="42" rx="6"/><rect x="317" y="108" width="13" height="42" rx="6"/></g>
+  <path fill="none" stroke="#0e0c2a" stroke-width="15" stroke-linecap="round" d="M99 124C92 -14 308 -14 301 124"/><path fill="none" stroke="#4f48a8" stroke-width="4" stroke-linecap="round" d="M112 70C132 4 268 4 288 70"/>
+  <g fill="#0e0c2a"><rect x="76" y="96" width="36" height="66" rx="15"/><rect x="288" y="96" width="36" height="66" rx="15"/></g><g fill="#ff7a1f"><rect x="70" y="108" width="13" height="42" rx="6"/><rect x="317" y="108" width="13" height="42" rx="6"/></g>
   <g stroke="#6d0f1b" stroke-width="9" stroke-linecap="round"><path d="M134 86l40 9M266 80l-40 13"/></g>
   <path fill="#050b10" d="M118 104h164q6 0 5 8-4 38-38 38-26 0-36-28-4-8-13-8t-13 8q-10 28-36 28-34 0-38-38-1-8 5-8z"/>
   <path fill="#19d3ff" opacity=".85" d="M136 112h22l-20 26q-8-8-10-20 0-6 8-6zM228 112h20l-22 24q-6-6-8-16 0-8 10-8z"/>
@@ -192,14 +192,14 @@ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
  <div id="hero">
   <svg viewBox="0 0 800 280" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
    <defs><linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--a)" stop-opacity=".75"/><stop offset="1" stop-color="var(--a)" stop-opacity="0"/></linearGradient></defs>
-   <path fill="#0b1f2c" d="M0 0h800v280H0z"/>
+   <path fill="#15113a" d="M0 0h800v280H0z"/>
    <g fill="url(#ray)"><path d="M90 0h16l190 280H150zM250 0h14l90 280H230zM536 0h14l20 280H446zM694 0h16l-60 280H504z"/></g>
-   <g fill="#24455a"><path d="M0 0h800v12H0z"/><rect x="80" y="8" width="36" height="20" rx="4"/><rect x="239" y="8" width="36" height="20" rx="4"/><rect x="525" y="8" width="36" height="20" rx="4"/><rect x="684" y="8" width="36" height="20" rx="4"/></g>
-   <g fill="#0a1720" stroke="#24455a" stroke-width="3"><rect x="70" y="120" width="104" height="170" rx="10"/><rect x="626" y="120" width="104" height="170" rx="10"/></g>
-   <g fill="#16303f" stroke="#3c5868" stroke-width="4"><circle cx="122" cy="156" r="20"/><circle cx="122" cy="226" r="36"/><circle cx="678" cy="156" r="20"/><circle cx="678" cy="226" r="36"/></g>
+   <g fill="#3a3480"><path d="M0 0h800v12H0z"/><rect x="80" y="8" width="36" height="20" rx="4"/><rect x="239" y="8" width="36" height="20" rx="4"/><rect x="525" y="8" width="36" height="20" rx="4"/><rect x="684" y="8" width="36" height="20" rx="4"/></g>
+   <g fill="#0e0c2a" stroke="#3a3480" stroke-width="3"><rect x="70" y="120" width="104" height="170" rx="10"/><rect x="626" y="120" width="104" height="170" rx="10"/></g>
+   <g fill="#1f1b52" stroke="#4f48a8" stroke-width="4"><circle cx="122" cy="156" r="20"/><circle cx="122" cy="226" r="36"/><circle cx="678" cy="156" r="20"/><circle cx="678" cy="226" r="36"/></g>
    <use href="#octo" x="256" y="42" width="288" height="216"/>
-   <path fill="#0a1720" stroke="#24455a" stroke-width="3" d="M206 226h388l14 60H192z"/>
-   <g fill="#16303f" stroke="#3c5868" stroke-width="3"><ellipse cx="282" cy="246" rx="52" ry="15"/><ellipse cx="518" cy="246" rx="52" ry="15"/></g><g fill="var(--a)"><ellipse cx="282" cy="246" rx="15" ry="5"/><ellipse cx="518" cy="246" rx="15" ry="5"/></g>
+   <path fill="#0e0c2a" stroke="#3a3480" stroke-width="3" d="M206 226h388l14 60H192z"/>
+   <g fill="#1f1b52" stroke="#4f48a8" stroke-width="3"><ellipse cx="282" cy="246" rx="52" ry="15"/><ellipse cx="518" cy="246" rx="52" ry="15"/></g><g fill="var(--a)"><ellipse cx="282" cy="246" rx="15" ry="5"/><ellipse cx="518" cy="246" rx="15" ry="5"/></g>
    <g fill="#f2f8fa"><rect x="352" y="238" width="11" height="34" rx="2"/><rect x="365" y="238" width="11" height="34" rx="2"/><rect x="378" y="238" width="11" height="34" rx="2"/><rect x="391" y="238" width="11" height="34" rx="2"/><rect x="404" y="238" width="11" height="34" rx="2"/><rect x="417" y="238" width="11" height="34" rx="2"/><rect x="430" y="238" width="11" height="34" rx="2"/></g>
    <g fill="none" stroke="#d8323a" stroke-width="19" stroke-linecap="round"><path d="M330 210q-26 8-40 32M470 210q26 8 40 32"/></g>
   </svg>
@@ -226,7 +226,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 
 <div id="turn" aria-label="Turn the iPad upright"><svg viewBox="-150 -150 300 300">
  <path d="M96-88A130 130 0 0 0-92-92" fill="none" stroke="#ffc928" stroke-width="13" stroke-linecap="round"/><path d="M-116-66l6-46 40 24z" fill="#ffc928" stroke="#ffc928" stroke-width="6" stroke-linejoin="round"/>
- <g id="pad"><rect x="-92" y="-66" width="184" height="132" rx="16" fill="#0a1720" stroke="#fff" stroke-width="8"/><rect x="-78" y="-52" width="156" height="104" rx="6" fill="#24455a"/><g transform="rotate(90)"><use href="#octo" x="-50" y="-44" width="100" height="75"/></g></g>
+ <g id="pad"><rect x="-92" y="-66" width="184" height="132" rx="16" fill="#0e0c2a" stroke="#fff" stroke-width="8"/><rect x="-78" y="-52" width="156" height="104" rx="6" fill="#3a3480"/><g transform="rotate(90)"><use href="#octo" x="-50" y="-44" width="100" height="75"/></g></g>
 </svg></div>
 
 <script>
@@ -368,7 +368,7 @@ const DANCE=[
   charts:['06b62b24X44U44U44Z46V62U28N84U44U4CNC2e2272CFC4848F8686282CCC6B66U66B62S2CGC4U48G86G6282C7C47C4f42e22e26N62W24X44X42X24W42F24X42V22W28W84542c22522N26W64542X22X26b62N24X44U42U26B64V42V22b28U84742Z22522726V62S24N42Y26N62W24X44X42X24W42F24W42V22W28f84842X22P22726W64B42X22X26f62N24X44d42U26N64N42V22b28S84542f24G42724Z44Z42T28G82G24S46X62S24T46X62F28f84S44f',
    '04b42X22b22X22X24U44U42Z22824V42d22U28N62524U43U31514NB1712e22724F62824Z44863833834862828C62B24g44B44Z83B31A14T44G42G22F24ZA3G33G34G62828762524h44744S84f42e22e22N21F11G12B22W24X44X42X23W33f33X31W12V22W28W21f13N32X24543c31X12N22W21Z13W34542X22X23b33N32N21X11N12X24U42U22B24X43V31N12V22b28U31512Z22Y24743Z31R12722V21f13N34S62Y23N31W12C22W24X43X31X12X22W24X43W31W12V22W28f31N12f22N21813N34X42722W21813W34B42X22X24f62N21X11N12X23d31W12U22N24d43N31N12V22b28S31R12Y22721513U34f42G22721Z13V34Z64G82G22S22d23X33Q32S24T43X33832F28f31B14X44S44f',
    '04b41X11X12b21X11G12X24U44U41Z11Z12823V31U12d22U2CN62524U41U11711714563733N31712e22724F62821Z1383486383383486282CC62B24g71B14Z83B31A14T44G62F21Z14G93G33G34G6282C764563731714S84f42e22e22N21F11G12B22W21X11X12U23X31W12X22W21U11f12F22X21Z11W12V22W2CW21f11N12f22X21513N33c31X12N22W21Z13W32521G11N12X22X23b31N12Q22N21X11N12X22U21d11U12U22B21X11N12G22V21N11N12V22b2CU21511512Z22Y21713Y33Z31R12722V21f13N32S21N11Y12e22Y21N12R21W11C11D12W21X13X33X31X12X22W21X11S12F22W21Z11W12V22W2Cf21N11N12f22N21813N32X21P11W12722W21811W12B23B31N12X22X22f21X11N12P22N21X11N12X23d31W12U22N21d11N12N21N12U21N12V22b2CS31R12Y22721513U32f21G11H12G22721Z11V12N22Z21Z13X34G53G32G21S11T12d23X31Q12X22S24T43X31812V22F2Cf31B12X22B21S13B34f'],
-  ic:'<path fill="#f2f8fa" d="M4 16c14 0 20 6 25 14C31 16 40 6 58 4c-2 12-6 20-14 26l10 4-13 3c-4 12-16 17-29 15l10-8C10 40 4 30 4 16z"/><circle cx="44" cy="33" r="2" fill="#0a1720"/>'},
+  ic:'<path fill="#f2f8fa" d="M4 16c14 0 20 6 25 14C31 16 40 6 58 4c-2 12-6 20-14 26l10 4-13 3c-4 12-16 17-29 15l10-8C10 40 4 30 4 16z"/><circle cx="44" cy="33" r="2" fill="#0e0c2a"/>'},
  {id:"drift",g:6,name:"Drift Away",artist:"Beat Mekanik",c:'#8a3f12',bpm:120.01,len:248,kb:1290,
   url:'https://freemusicarchive.org/music/beat-mekanik/single/drift-away/',
   charts:['04844c44542B22Y24844h44M42M22T28Z84U42D22O24a42e26762d22Y26G64G4C5E2P24a42P28V8CPE2a26a62a22G26G68G88P86G62b2AEACCE4H42a22P24H44Y44542e22Y24M44f44M42a22Y28g84A42722I24f44A44c42f22I24844c44f42e22X24844844M42M22U28T84U42A22P22a24P42724842d22g26d62G24542B22Y22G24C42C24M42a22Y28g84742D22I24A44H44H42A22I24D44G44H42822X24G44844M42722V28T84H42B22P26V62724V42d22g28G84G44g46M68M82X28V88P',
@@ -416,19 +416,19 @@ const DANCE=[
   charts:['04Y44746862824N44B44B42B22F28M84B42S22T24e42K24W42E24544M44844844C44S44B44B42B22B28S84J42S22J24J42J24J42J24542Y26P64C44C44B44V44B42B22V28J84J42J22J24E42J26U62R22724744g44g42h22f26A62R24542Q22F28884J42R22J22Z24C42524H42N22N22724h42h26562d24A44S44W42O22Q28g84e42b22b22E24H42U24e42U22H24g44h44W42g22h24A44e44542c22G28J84J42J22R22Q24J42524I42N22N22724R42h24V44C44A44R44W42N22c28g84e42I22c22E24H42524542U22H24M44844844844K44B44B42B22B28M84b42S22H',
    '02Y22G24742822G22822824N44B42B22B22B22F28M22S24R42B22S22S22T22e22S22K22W22522E24544M42822822822C24C42S22V22B22B24B44B48S22V24V42J22J22S22J22J21J11H12J24J42J24542Y22P24842C22C24C44B42V22B24B42B22V28J22V22J22J22J22J24J44E42J24U62R22722722e22g22V22g22T24h42A22d22e22R24542Q22F28842V22J24J42R22J24Z42J22522H22N22N22N22722h22Z22h24542d22d22A22e24S42W22T22O22Q28g42b22b22e22S24b42E22H22K22U24e42U22H22g22824h42W22T22g22h22A22e22e22T24542c22G28J22R22J22J24J44J42Q22J22K22524I42N22N22722R22C22h24V42C22C22A22R24R42W22V22N22c28g22g24b42e22S24I42E22H22K22524542U22H24M44842822822822822K22B24B42B22B24B48M22S24B42b22B22S22H',
    '02Y22G22721811G12822G22822823N31I14B42B22B21B11B12F2CM22S22R22S21B11J12S22S21T11V12e21S11H12K22W22521E11512522521M11712722822822822C22C22822S21V11N12B22B22B22F24B4CS22V22V22V22J22J22S21J11R12J21J11H12J22J22I22J21511J12522Y21P11J12822822C22C22C22822B21F11C12V22B24B42B22V2CJ22V21J11B12J22J22J22J22J21E13J32J24U51J12R22722722e22g22V22g21T11Z12h21f11R12A22d22e22R22522722Q21F11c1C822R22V22J22J22J21R11J12J21Z11V12C21J11R12522H22N22N22N21711512h21Z11Z12h22522Z22d22d22A22e22S22S22W22T21O11P12Q2Cg11e12E22b22b22e22S22b22b22E22H21K11E12U21e11J12R22U22H22g22822h22g22W22T21g11a11h13g31e11T12e22T22522e21c11R12G2CJ22R22J22J22J22J21J11J12R22Q22J21K11R12522I22T22N21N11F12722R21C11C12h21V11C12C22C22C22A22R22R22e22W22V21N11F12c2Cg22g22b22c22e21S11c12I22c22E21H11H12K21511I12522R22U22H21M11Y12722822822822822822822K21B11N12B22B22B22B24B4CM11g12S22B22B22b22B22S22H'],
-  ic:'<rect x="10" y="4" width="44" height="56" rx="6" fill="#0a1720" stroke="#c48bff" stroke-width="4"/><circle cx="32" cy="18" r="7" fill="#c48bff"/><circle cx="32" cy="41" r="14" fill="#c48bff"/><circle cx="32" cy="41" r="6" fill="#0a1720"/>'},
+  ic:'<rect x="10" y="4" width="44" height="56" rx="6" fill="#0e0c2a" stroke="#c48bff" stroke-width="4"/><circle cx="32" cy="18" r="7" fill="#c48bff"/><circle cx="32" cy="41" r="14" fill="#c48bff"/><circle cx="32" cy="41" r="6" fill="#0e0c2a"/>'},
  {id:"conceited",g:7,name:"Conceited",artist:"Beat Mekanik",c:'#0f4a6b',bpm:119.995,len:248,kb:1290,
   url:'https://freemusicarchive.org/music/beat-mekanik/single/conceited/',
   charts:['04P84742722R22726Q64742d22b28784742G22B22724F42824Q42Q22724P44744844842724B42M24744748784h42822c22824G42724F42F22724f44S48T82S26H68788F88G86B64F46564544744744744744744742822g28884842722M22824e42724842722F28884742722R22726Q64h42d22b28b84b42G22B22824742Q24542Q22Q28F84742722Q22726Q64542Q22D28P84B42822B22724B42Q24742Q22Q24F84742822S24h44844842822Z28884742722Z24742724F42b24G44G44744844744G44844842822728784742722X',
    '02P22724844742722R22722Q22722D24742d22b28722Y24744742G22B22722F22C22824Q42Q22722P22724743831h14842722B24742722N24748744742h22h22822c22822G22722724F42F22722f22g24S44T44S42S24H64744848F44K44G44B44B62F22C24561513d34743731h14742722e24744742822g28822524842822724744841811512724842722F24844842722822722R22722Q22722D24h42d22b28b44842b22G22G22B22822722C22Q24542Q22Q22F22524842722Q22722Q22722Q22822D24542Q22D28P22D24544B42822B22722B22D22Q24742Q22Q24F44842722S22822S22h22B24844842822Z28822d24h44742722Z22722722722F22522b24G42G22h24744842722f22G22B24844842822728721d11h145447447',
    '02P22722822D22722821711712R22722Q22722D22722D21d11d12b2C721Y11Z12722B22722G22G22B21711h12F21C11712822Q22Q21Q11X12722P22722722T23831h11811h12h22722B22722M22722N22722Z2C722T24742h22h21811h12c22822G21711812722F22d21F11812722f22g24S42T22S22S22S22S24H64742822F2CF22524K44G44B44B62F22C22524U41513d32722Z23731h11713h32721e11R12722S22722U22822g2C822522822P22822722722M22822e21811512722822N21711811F13731h11g12822D22722821711712R22722Q22722D22h22N21d11d12b2Cb21Y11Z12822B22b22G22G22B22822721C11812Q22522Q21Q11811Q12U21h12522822D22722Q21711712Q22722Q22821D11R12522N22Q22D2CP21D11M12522B22B22G22822B21711h12B21D11K12Q22722Q21Q11512Q22F22522822R22722S21811f12S22h22B22822d22822b22822Z2C821d11h14h42722c22722Z21711h12721711812F22522b21G11712721G11512h22722822822722722f22G22B22822d22822U21811F1272C721d11h12522d22722722722X'],
-  ic:'<path fill="#0a1720" stroke="#19d3ff" stroke-width="4" stroke-linejoin="round" d="M4 20h56l-4 16q-2 10-12 10T32 30Q30 46 20 46T8 36z"/><path stroke="#fff" stroke-width="4" stroke-linecap="round" d="m14 27-2 6M42 27l-2 6"/>'},
+  ic:'<path fill="#0e0c2a" stroke="#19d3ff" stroke-width="4" stroke-linejoin="round" d="M4 20h56l-4 16q-2 10-12 10T32 30Q30 46 20 46T8 36z"/><path stroke="#fff" stroke-width="4" stroke-linecap="round" d="m14 27-2 6M42 27l-2 6"/>'},
  {id:"obsidian",g:7,name:"Obsidian",artist:"Beat Mekanik",c:'#7a2410',bpm:100.01,len:184,kb:1162,
   url:'https://freemusicarchive.org/music/beat-mekanik/single/obsidian-1/',
   charts:['04G44h44Q84P42b2AbA8P84G42522R24D44f44G42522G24F44544b44F44R44544F42522Z28D84G42522R24D44X44b42f22R24G44544P44h44Q42524b82R28b84P42524e44P46b62X22d24b44b44Q42e22T24P44h44Q42522F28b84b42X22Z24F44b44K42522R24b44X44b42522e24D44X44K42e22R28P84b42h22G24P44544K42522d24d44g44g44e44U44544G42Z22R28F84Q42522R',
    '02G22X24h42Q22P24P42P22b22b24bA8P22L22f22D22G22G24542D22P24f42G22G22522G22F22P22522D22b22Q24F42R22D24542F22d22522Z28D42f22D22G22Z22522R22D22D22X22f22b22G24f42G22b22522b22P22P24h42Q22b22523b34K52R28b22P22b22b22P22S22524e44P43b32X21W12X22d22b22b22b22P22Q22T22e22T22P22b22h22b22Q22d22522F28b22b22522b22b22T22X22Z22F22b22b22N22K22W22522R22b22Q22X22Q22b22G22522e22D22P22X22Q22K22N22e22R28P22b22522b22b22T22h22G22P22X22522P22K22K22522d22d22P24g42g22G22e22R22U22A22522b22G22G24Z48F22D22f22P22Q22P245',
    '02G22X22h22b22Q22P22P22F22P22b22b22b24P8CP11812L22f21D11D12G22G22522R21D11b12P22f21A11A12G22G22522G21F11512P22521D11D12b22Q22F22b22R21D11G12521D11R12F22d22522Z2CD21811b12f21D11D12G22Z22522R22D21D11c12X21f11P12b22G22f22R22G22b22521b11b12P22P22h22G22Q22b22521b12V21K14W42R2Cb11Q12P22b22b21P11P12S21511d11e13e32P22P23b31X11Z11W12X22d21b11b12b22b22P21Q11b12T21e11d11T12e21P11b11P12h21b11P12Q22d21511U11F11N1Cb21b11b12522b21b11P12T21X11R12Z21F11S12b21b11Q12N21K11X12W21511U12R21b11b12Q21X11X12Q21b11d12G21511R12e21D11Q12P21X11b12Q21K11d12N21e11b12R2CP11d12b21511b12b21b11P12T22h22G21P11P12X21511Q12P22K21K11X12521d11d12d22P22g21K11P12g21G11P12e22R22U22A22521b11J12G21G11K12Z22R2CF22D22f21P11512Q22P22522R'],
-  ic:'<path fill="#0a1720" d="M20 6h22l16 20-26 34L6 26z"/><path fill="#3f5a78" d="M20 6h22l-10 20z"/><path fill="#22384e" d="M6 26h26v34z"/><path fill="#5f83a8" d="m42 6 16 20H32z"/>'}
+  ic:'<path fill="#0e0c2a" d="M20 6h22l16 20-26 34L6 26z"/><path fill="#3f5a78" d="M20 6h22l-10 20z"/><path fill="#22384e" d="M6 26h26v34z"/><path fill="#5f83a8" d="m42 6 16 20H32z"/>'}
 ];
 for(const d of DANCE)SONGS.push({u:2,hold:4,bar:8,cl:8,ch:'',dance:1,sp:d.bpm/30,head:.25,onset:.05007,edge:.3,...d});
 // Music styles, picked by picture. g: the song groups in each.
@@ -437,8 +437,8 @@ const STYLES=[
  {id:'house',name:'House',g:[5],a:'#19b8ff',ic:'<path stroke="#a9c3cf" stroke-width="3" d="M32 0v12"/><circle cx="32" cy="37" r="25" fill="#7fdcff"/><path fill="none" stroke="#0b4a78" stroke-width="2.500" d="M7 37h50M11 24h42M11 50h42M32 12v50M32 12q-32 25 0 50M32 12q32 25 0 50"/><path fill="#fff" d="M20 24h10v12H17q1-7 3-12z"/><path fill="#ffc928" d="m54 6 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>'},
  {id:'feel',name:'Feel good',g:[6],a:'#ff7a1f',ic:'<path fill="#ffc928" d="M12 40a20 20 0 0 1 40 0z"/><path stroke="#ffc928" stroke-width="5" stroke-linecap="round" d="M32 4v8M8 16l5 5M56 16l-5 5M2 38h4M58 38h4"/><path fill="none" stroke="#19d3ff" stroke-width="6" stroke-linecap="round" d="M4 48q7-6 14 0t14 0 14 0 14 0M12 60q7-6 14 0t14 0 12 0"/>'},
  {id:'trend',name:'Trending',g:[7],a:'#9b4dff',ic:'<path fill="#ff5a1f" d="M34 2c3 13 20 19 20 38 0 14-10 22-22 22S10 54 10 41c0-9 5-14 9-20 1 6 3 9 7 10 2-11 0-20 8-29z"/><path fill="#ffc928" d="M33 28c2 8 10 11 10 20 0 8-5 13-11 13s-11-5-11-12c0-5 3-8 5-11 1 3 2 4 4 5 1-6 0-10 3-15z"/>'},
- {id:'piano',name:'Piano',g:[0,1,2],a:'#1fc98a',ic:'<rect x="3" y="8" width="58" height="48" rx="6" fill="#f2f8fa"/><path stroke="#0a1720" stroke-width="2.500" d="M17.500 8v48M32 8v48M46.500 8v48"/><g fill="#0a1720"><rect x="12" y="8" width="11" height="28" rx="2"/><rect x="41" y="8" width="11" height="28" rx="2"/><rect x="26.500" y="8" width="11" height="28" rx="2"/></g>'},
- {id:'mine',name:'My songs',g:[4],a:'#ffc928',ic:'<path stroke="#f2f8fa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M18 48V14l26-6v24"/><circle cx="11" cy="49" r="9" fill="#f2f8fa"/><circle cx="47" cy="48" r="15" fill="#ffc928"/><path stroke="#0a1720" stroke-width="5" stroke-linecap="round" d="M47 40v16M39 48h16"/>'}
+ {id:'piano',name:'Piano',g:[0,1,2],a:'#1fc98a',ic:'<rect x="3" y="8" width="58" height="48" rx="6" fill="#f2f8fa"/><path stroke="#0e0c2a" stroke-width="2.500" d="M17.500 8v48M32 8v48M46.500 8v48"/><g fill="#0e0c2a"><rect x="12" y="8" width="11" height="28" rx="2"/><rect x="41" y="8" width="11" height="28" rx="2"/><rect x="26.500" y="8" width="11" height="28" rx="2"/></g>'},
+ {id:'mine',name:'My songs',g:[4],a:'#ffc928',ic:'<path stroke="#f2f8fa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M18 48V14l26-6v24"/><circle cx="11" cy="49" r="9" fill="#f2f8fa"/><circle cx="47" cy="48" r="15" fill="#ffc928"/><path stroke="#0e0c2a" stroke-width="5" stroke-linecap="round" d="M47 40v16M39 48h16"/>'}
 ];
 const inStyle=()=>{const st=STYLES.find(s=>s.id==save.style)||STYLES[0];return SONGS.filter(s=>st.g.includes(s.g))};
 const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
