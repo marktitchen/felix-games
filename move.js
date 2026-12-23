@@ -76,7 +76,7 @@ async function load(x){
 }
 
 // ---------- the screen ----------
-const OWNER={'bassdrop-v1':'bass-drop','squids-v1':'astro-squids','crumb-v1':'crumb-racers','drawing-pad':'drawing-pad','drawing-pad-brush':'drawing-pad','felixGame':'felix-game','marblerun-v1':'marble-run','neon-flip':'neon-flip',
+const OWNER={'voltray-v1':'volt-ray','bassdrop-v1':'bass-drop','squids-v1':'astro-squids','crumb-v1':'crumb-racers','drawing-pad':'drawing-pad','drawing-pad-brush':'drawing-pad','felixGame':'felix-game','marblerun-v1':'marble-run','neon-flip':'neon-flip',
  'octo-piano-v1':'octo-piano','octo-piano':'octo-piano','peg-v1':'peg-knight','phonics-check':'phonics-keyboard','rocket-v1':'rocket-game','hopper-v1':'rocket-hopper',
  'subrescue-v1':'submarine-rescue','thunder-roll':'thunder-roll','pearlquest-v1':'skills-quest','reefband-v1':'reef-band','glitchcube-v1':'glitch-cube','neonknots-v1':'neon-knots','glitchgates-v1':'glitch-gates','lightning-fists':'lightning-fists','neon-knuckles':'neon-knuckles','blockbuilder-v1':'block-builder','pip-v1':'pip-lights'};
 const games=x=>{const h=JSON.parse(x.head),ids=new Set([...Object.keys(h.saved),...h.dbs.map(d=>d.name)].map(k=>OWNER[k]));return GAMES.filter(g=>ids.has(g.id))};
