@@ -37,7 +37,7 @@ const FILES={
 "games/felix-game/voice.mp3": "5a892613c3",
 "games/marble-run/index.html": "e6f68359a4",
 "games/marble-run/voice.mp3": "598f127dfa",
-"games/octo-piano/index.html": "41fcb7a6f0",
+"games/octo-piano/index.html": "b720a5347b",
 "games/octo-piano/music/ascend.mp3": "f20fb7b6b0",
 "games/octo-piano/music/jam.mp3": "821b8c7e5e",
 "games/octo-piano/music/kraken.mp3": "1ae1a8f323",

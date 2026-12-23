@@ -85,14 +85,24 @@ button:focus-visible,a:focus-visible{outline:4px solid var(--sun);outline-offset
 h1,h2{margin:0;font-family:"Titan One","Arial Black",sans-serif;font-weight:400}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 
-/* Always portrait: everything sits in one upright column. Turned sideways, an iPad shows the sea on either side of it.
-   The transform makes this box the frame for the fixed layers inside it. */
-#app{position:fixed;top:0;bottom:0;left:50%;width:min(100vw,72vh);transform:translateX(-50%);container-type:inline-size;pointer-events:none}
+/* Always portrait. On a touch screen held sideways, size() adds the class "side" and the whole stage is drawn a quarter turn round,
+   filling the screen, so the iPad has to be turned upright to play. This also works with the iPad's rotation lock on.
+   On a computer, #app is an upright column in the middle. Its transform makes it the frame for the fixed layers inside it. */
+#stage{position:fixed;inset:0;container:stage/size}
+.side #stage{inset:auto;left:50%;top:50%;width:var(--sh);height:var(--sw);transform:translate(-50%,-50%) rotate(90deg)}
+#app{position:absolute;top:0;bottom:0;left:50%;width:min(100cqw,72cqh);transform:translateX(-50%);container-type:inline-size;pointer-events:none}
+#turn{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#1a1147d9;pointer-events:none;opacity:0;visibility:hidden}
+#turn svg{width:min(56vh,44vw);overflow:visible}
+.side #songs{touch-action:none}
+.side #turn{animation:turnin 4.4s both}
+.side #turn #pad{transform-box:fill-box;transform-origin:center;animation:turnpad 4.4s both ease-in-out}
+@keyframes turnin{0%{opacity:0;visibility:visible}8%,84%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+@keyframes turnpad{0%,18%{transform:none}40%,52%{transform:rotate(-90deg)}53%,56%{transform:none}76%,100%{transform:rotate(-90deg)}}
 #menu,#load,#card{pointer-events:auto}
 
 /* Song menu */
 #menu{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);background:linear-gradient(155deg,#a07bff,#5b7dff 48%,#17b5e6);box-shadow:0 0 0 100vmax #33278f}
-#hero{height:36vh;min-height:236px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;text-align:center}
+#hero{height:36cqh;min-height:236px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;text-align:center}
 #hero h1{position:absolute;top:70px;left:0;right:0;font-size:clamp(44px,9.5cqw,88px);line-height:.88;color:#fff;text-shadow:0 .06em 0 var(--ink)}
 #hero>svg{display:block;height:calc(100% - 118px);flex:none;overflow:visible}
 .allg{display:inline-flex;align-items:center;gap:9px;flex:none;text-decoration:none;white-space:nowrap;min-height:50px;padding:4px 20px 4px 15px;font-weight:700;border-radius:26px;background:var(--ink);color:#fff}
@@ -128,7 +138,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 #bar{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:min(44cqw,440px);height:14px;border-radius:8px;background:#1a114766}
 #fill{height:100%;border-radius:8px;background:var(--sun);width:0}
 #bar svg{position:absolute;top:50%;width:40px;height:40px;margin:-21px 0 0 -20px;fill:#cfc8f5;stroke:var(--ink);stroke-width:1.5}#bar .on{fill:var(--sun)}
-#score{position:absolute;top:44px;left:0;right:0;text-align:center;font:400 clamp(52px,9vh,92px)/1 "Titan One","Arial Black",sans-serif;color:#fff;text-shadow:0 4px 0 #1a1147}
+#score{position:absolute;top:44px;left:0;right:0;text-align:center;font:400 clamp(52px,9cqh,92px)/1 "Titan One","Arial Black",sans-serif;color:#fff;text-shadow:0 4px 0 #1a1147}
 #say{position:absolute;top:34%;left:0;right:0;text-align:center;font:400 clamp(38px,11cqw,84px)/1 "Titan One","Arial Black",sans-serif;color:var(--sun);-webkit-text-stroke:.14em var(--ink);paint-order:stroke fill;opacity:0}
 #say.go{animation:say 1.5s ease-out}
 @keyframes say{0%{opacity:0;transform:scale(.5)}18%{opacity:1;transform:scale(1.08)}28%,75%{opacity:1;transform:none}100%{opacity:0}}
@@ -144,9 +154,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 #go{width:100%;min-height:68px;border-radius:22px;background:var(--coral);color:#2a0710;font-size:26px;font-weight:700}
 #row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 12px}
 #row button{min-height:56px;border-radius:18px;background:#e5e1fb;font-weight:700}
-@media(max-height:560px){#card .octo{display:none}#card>div{padding-top:20px}}
+@container stage (max-height:560px){#card .octo{display:none}#card>div{padding-top:20px}}
 @container (min-width:700px){#hero>svg{height:calc(100% - 160px)}}
-@media(max-height:500px){#hero{min-height:130px}#hero>svg{display:none}}
+@container stage (max-height:500px){#hero{min-height:130px}#hero>svg{display:none}}
 @container (max-width:480px){#mode{padding:10px;gap:8px}#mode button{font-size:17px;gap:7px;padding:6px 8px}#mode small{font-size:13px}#songs{padding:0 10px 20px}.song{min-height:84px}#bar{top:26px;left:47%;width:36cqw}#lives{gap:1px}#lives svg{width:28px;height:28px}#bar svg{width:32px;height:32px;margin:-17px 0 0 -16px}#pause{width:50px;height:50px}#score{top:58px}}
 @media(prefers-reduced-motion:reduce){#say.go{animation-timing-function:steps(1)}}
 </style>
@@ -179,6 +189,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
  </symbol>
 </defs></svg>
 
+<div id="stage">
 <canvas id="cv" aria-label="Falling piano tiles in four lanes"></canvas>
 
 <div id="app">
@@ -222,6 +233,12 @@ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
  <a class="allg" href="#app-home" aria-label="All games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg><span>All games</span></a>
 </div></div>
 </div>
+</div>
+
+<div id="turn" aria-label="Turn the iPad upright"><svg viewBox="-150 -150 300 300">
+ <path d="M96-88A130 130 0 0 0-92-92" fill="none" stroke="#ffd23f" stroke-width="13" stroke-linecap="round"/><path d="M-116-66l6-46 40 24z" fill="#ffd23f" stroke="#ffd23f" stroke-width="6" stroke-linejoin="round"/>
+ <g id="pad"><rect x="-92" y="-66" width="184" height="132" rx="16" fill="#1a1147" stroke="#fff" stroke-width="8"/><rect x="-78" y="-52" width="156" height="104" rx="6" fill="#7f8cff"/><g transform="rotate(90)"><use href="#octo" x="-50" y="-44" width="100" height="75"/></g></g>
+</svg></div>
 
 <script>
 const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -588,8 +605,12 @@ const PAL=[['#c48bff','#7fa0ff','#35c8f2','#e58cff'],['#7b8bff','#3fb4f5','#2fe0
  ['#4a1fb0','#2a3fd0','#0b8fd6','#c026b8'],['#7a1fc0','#c0268f','#3b2bd0','#ff5a7a'],['#0f5fc8','#14a0b8','#5a2fd6','#7b2fe0']];
 const palFor=r=>song.dance?4+(SONGS.indexOf(song)+r-1)%3:(song.g+r-1)%4;
 
+let turned=false;
+// A touch in the game's own upright coordinates, whichever way round it is drawn.
+const spot=e=>turned?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY];
 function size(){
- const d=Math.min(devicePixelRatio||1,2),oldU=upx;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+ const d=Math.min(devicePixelRatio||1,2),side=innerWidth>innerHeight&&navigator.maxTouchPoints>0;W=innerWidth;H=innerHeight;
+ const de=document.documentElement;de.style.setProperty('--sw',W+'px');de.style.setProperty('--sh',H+'px');de.classList.toggle('side',side);if(side)[W,H]=[H,W];turned=side;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
  bw=Math.min(W,H*.72);bx=(W-bw)/2;lw=bw/4;
  bgs={};for(const k in held)release(k);measure();
  if(state=='play'||state=='pause')settle(true);
@@ -841,6 +862,12 @@ $('songs').addEventListener('click',e=>{
   const i=SONGS.findIndex(s=>s.id==x.dataset.rm);if(i>=0)SONGS.splice(i,1);delete save.stars[x.dataset.rm];delete save.best[x.dataset.rm];store();box('readwrite',b=>b.delete(x.dataset.rm)).catch(()=>{});list();return;
  }
  const b=e.target.closest('.song[data-id]');if(b)start(SONGS.find(s=>s.id==b.dataset.id))});
+// Drawn sideways, the song list is dragged by this instead of the browser, which can scroll it the wrong way or not at all.
+{let x0=0,x=0,on=false,v=0,t=0,glide=0;const l=$('songs');
+ l.addEventListener('touchstart',e=>{glide++;on=false;v=0;x0=x=e.touches[0].clientX;t=e.timeStamp},{passive:true});
+ l.addEventListener('touchmove',e=>{if(!turned)return;e.preventDefault();const n=e.touches[0].clientX;if(!on&&Math.abs(n-x0)<8)return;on=true;const d=n-x;l.scrollTop+=d;v=.6*v+.4*d/Math.max(1,e.timeStamp-t);x=n;t=e.timeStamp},{passive:false});
+ l.addEventListener('touchend',e=>{if(!turned||!on||e.timeStamp-t>80)return;const me=++glide;let p=performance.now(),pos=l.scrollTop;const go=q=>{if(me!=glide)return;pos+=v*(q-p);v*=Math.exp(-(q-p)/325);p=q;l.scrollTop=pos;if(Math.abs(v)>.02)requestAnimationFrame(go)};requestAnimationFrame(go)});
+}
 $('easy').onclick=()=>{save.easy=true;store();list()};$('hard').onclick=()=>{save.easy=false;store();list()};
 $('snd').onclick=()=>{save.mute=!save.mute;store();wake();if(out)out.gain.value=save.mute?0:.8;if(!save.mute)note(72,.5,0,.6);list()};
 $('lb').onclick=()=>{loading=null;$('load').hidden=true;if(state!='menu')home()};
@@ -850,7 +877,7 @@ $('pause').onclick=pause;
 {let k='';for(let i=-12;i<32;i++)k+=`<rect x="${i*27-7}" y="282" width="25" height="60" rx="4" fill="#fff"/>`;for(let i=-12;i<32;i++)if(![2,6].includes(((i%7)+7)%7))k+=`<rect x="${i*27+11}" y="282" width="16" height="27" rx="3" fill="#1a1147"/>`;$('keys').innerHTML=k}
 
 /* ---------- Touch, mouse and keyboard ---------- */
-cv.addEventListener('pointerdown',e=>{e.preventDefault();wake();press(e.pointerId,e.clientX,e.clientY)});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();wake();press(e.pointerId,...spot(e))});
 for(const k of ['pointerup','pointercancel'])addEventListener(k,e=>release(e.pointerId));
 for(const k of ['touchend','pointerup','click','keydown'])addEventListener(k,unlock,true);
 for(const k of ['touchstart','touchmove'])cv.addEventListener(k,e=>e.preventDefault(),{passive:false});
