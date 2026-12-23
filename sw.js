@@ -62,7 +62,7 @@ const FILES={
 "games/neon-flip/voice.mp3": "e3919cdad7",
 "games/neon-knots/index.html": "7c9ef9dac1",
 "games/neon-knots/voice.mp3": "364cef57d4",
-"games/octo-piano/index.html": "b944a4d326",
+"games/octo-piano/index.html": "3e1b07e762",
 "games/octo-piano/music/ascend.mp3": "6264adef5d",
 "games/octo-piano/music/bigtime.mp3": "5cbf7c3d5b",
 "games/octo-piano/music/blow.mp3": "ddfec2751b",
