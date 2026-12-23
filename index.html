@@ -40,7 +40,8 @@ h1{margin:0;font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-.02em
 #icons img{position:absolute;max-width:none}
 .pixel{image-rendering:pixelated}
 a:active,#kinds button:active{transform:scale(.95)}
-@media(max-width:640px){#icons,#icons.few{grid-template-columns:repeat(3,minmax(0,1fr));justify-content:normal}#kinds{width:100%;justify-content:space-between}#big a{border-radius:24px}.go{width:64px;height:64px}.go svg{width:34px}}
+@media(orientation:portrait){#icons:not(.few){grid-template-columns:repeat(5,minmax(0,var(--i)))}}
+@media(max-width:640px){#icons:not(.few),#icons,#icons.few{grid-template-columns:repeat(3,minmax(0,1fr));justify-content:normal}#kinds{width:100%;justify-content:space-between}#big a{border-radius:24px}.go{width:64px;height:64px}.go svg{width:34px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <meta name="robots" content="noindex">
@@ -96,6 +97,7 @@ const GAMES=[
  {name:'Marble Run',id:'marble-run',bar:'#2a2350',pic:'pics/marble.jpg',kind:'learn make',at:'50% 75%',icon:[.29,.2,.71]},
  {name:'Rocket to Neptune',id:'rocket-game',bar:'#0a3a46',pic:'pics/neptune.jpg',kind:'space',at:'50% 40%',icon:[.005,.25,.41]},
  {name:'Octo Piano',id:'octo-piano',bar:'#1a1147',pic:'pics/piano.jpg',kind:'make',at:'50% 80%',icon:[.18,.23,.64]},
+ {name:'Reef Band',id:'reef-band',bar:'#1d4fb8',pic:'pics/reef.jpg',kind:'learn make',at:'50% 60%',icon:[0,.34,.5]},
  {name:'Crumb Racers',id:'crumb-racers',bar:'#1d1a3d',pic:'pics/racers.jpg',kind:'action',at:'50% 30%',icon:[.46,.17,.37]},
  {name:'Submarine Rescue',id:'submarine-rescue',bar:'#ffe090',pic:'pics/submarine.jpg',kind:'learn',at:'50% 60%',icon:[.24,.27,.5]},
  {name:"Felix's Drawing Pad",id:'drawing-pad',bar:'#efefed',pic:'pics/drawing.jpg',kind:'make',at:'50% 90%',icon:[.08,.13,.84]},
@@ -126,7 +128,7 @@ function pick(k){
  const list=GAMES.filter(g=>k=='all'||g.kind.split(' ').includes(k));
  for(const b of $('kinds').children)b.setAttribute('aria-pressed',b.dataset.k==k);
  big.innerHTML=list.map(g=>link(g,`<img src="${g.pic}" alt="" class="${g.pixel?'pixel':''}" style="object-position:${g.at}"><span class="go"><svg viewBox="0 0 24 24"><path d="M5 3.500v17a1.500 1.500 0 002.300 1.300l13.400-8.500a1.500 1.500 0 000-2.600L7.300 2.200A1.500 1.500 0 005 3.500z"/></svg></span>`)).join('');
- icons.className=list.length<5?'few':'';icons.style.setProperty('--n',Math.min(7,Math.max(5,Math.ceil(list.length/2)))); // two rows, up to 14 games
+ icons.className=list.length<5?'few':'';icons.style.setProperty('--n',Math.min(8,Math.max(5,Math.ceil(list.length/2)))); // two rows, up to 16 games
  icons.innerHTML=list.map(g=>{const[x,y,s]=g.icon;return link(g,`<img src="${g.pic}" alt="" class="${g.pixel?'pixel':''}" style="width:${100/s}%;left:${-x/s*100}%;top:${-y/s*100}%">`)}).join('');
  big.scrollLeft=0;arrows();
 }
