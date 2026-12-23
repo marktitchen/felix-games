@@ -142,8 +142,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 @container (min-width:640px){.big .song{min-height:136px;gap:18px;padding:14px}.big .song .ic{width:108px;height:108px;padding:12px}.big .song b{font-size:24px}.big .song small{font-size:17px}.big .stars svg{width:28px;height:28px}}
 </style>
 <meta name="robots" content="noindex">
-<style>html,body{overscroll-behavior:none}</style>
+<style>html,body{overscroll-behavior:none}a[href="#app-home"]{display:none!important}</style>
 <script>
+// The app has its own home button above every game, so the games' own "All games" links are hidden.
+// Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
+{const all=[];for(const k of['AudioContext','webkitAudioContext']){const A=self[k];if(A)self[k]=class extends A{constructor(...a){super(...a);all.push(this)}}}
+addEventListener('pagehide',()=>{for(const a of all)try{a.close()}catch(e){}try{speechSynthesis.cancel()}catch(e){}for(const m of document.querySelectorAll('audio,video'))m.pause()})}
 // Inside the app, "All games" and links to other games go back through the app instead of opening a web page.
 document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#app-"]');if(!a)return;e.preventDefault();
  if(parent===self)location.href='../../';else parent.postMessage(a.hash.slice(1).replace(/^app-play-/,'app:play:').replace(/^app-home$/,'app:home'),location.origin)},true);

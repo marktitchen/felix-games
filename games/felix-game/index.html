@@ -116,8 +116,12 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 @media(max-width:760px){.allg{width:56px;padding:0;justify-content:center}.allg span{display:none}}
 </style>
 <meta name="robots" content="noindex">
-<style>html,body{overscroll-behavior:none}</style>
+<style>html,body{overscroll-behavior:none}a[href="#app-home"]{display:none!important}</style>
 <script>
+// The app has its own home button above every game, so the games' own "All games" links are hidden.
+// Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
+{const all=[];for(const k of['AudioContext','webkitAudioContext']){const A=self[k];if(A)self[k]=class extends A{constructor(...a){super(...a);all.push(this)}}}
+addEventListener('pagehide',()=>{for(const a of all)try{a.close()}catch(e){}try{speechSynthesis.cancel()}catch(e){}for(const m of document.querySelectorAll('audio,video'))m.pause()})}
 // Inside the app, "All games" and links to other games go back through the app instead of opening a web page.
 document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#app-"]');if(!a)return;e.preventDefault();
  if(parent===self)location.href='../../';else parent.postMessage(a.hash.slice(1).replace(/^app-play-/,'app:play:').replace(/^app-home$/,'app:home'),location.origin)},true);
@@ -129,8 +133,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 <div id="app">
   <header>
     <a class="allg" href="#app-home" aria-label="All games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg><span>All games</span></a>
-    <button class="round" id="home" aria-label="Home" hidden>
-      <svg width="30" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="#eaf6f7"/></svg>
+    <button class="round" id="home" aria-label="Back" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg>
     </button>
     <h1>Felix's Learning Island</h1>
     <div class="pill" aria-label="Stars"><svg width="30" viewBox="0 0 24 24"><path id="starPath" d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="#ffc928" /></svg><span id="stars">0</span></div>
