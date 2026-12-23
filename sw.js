@@ -160,11 +160,12 @@ const FILES={
 "games/thunder-roll/music/heaven.mp3": "4665bc454b",
 "games/thunder-roll/music/onlynow.mp3": "4f245fc7fd",
 "games/thunder-roll/voice.mp3": "616d264b9c",
-"icon-180.png": "8687e0e715",
-"icon-192.png": "80f8a3e289",
-"icon-512.png": "38dd7a5199",
-"index.html": "e31978235d",
+"icon-180.png": "9b1b6af353",
+"icon-192.png": "8628471da5",
+"icon-512.png": "a15f4b6065",
+"index.html": "405146134d",
 "manifest.webmanifest": "d742e3c657",
+"move.js": "f629f45cf6",
 "pics/blocks.jpg": "2a569843bc",
 "pics/cube.jpg": "8006a265ad",
 "pics/drawing.jpg": "5a442f4b63",
@@ -185,7 +186,7 @@ const FILES={
 "pics/roll.jpg": "4cc1bf7346",
 "pics/squids.jpg": "31b921e451",
 "pics/submarine.jpg": "0240cb58dd",
-"shell.css": "9d16cbff4d",
+"shell.css": "e99bb54fa9",
 "shell.js": "8b244acc6f"
 };
 const CACHE='felix-games',base=self.registration.scope,key=p=>base+p+'?v='+FILES[p];

@@ -33,3 +33,16 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 #add svg{width:22px;height:22px;vertical-align:-4px;fill:none;stroke:#0a6fe8;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #add button{font-size:17px;font-weight:600;color:#0a5fcc;min-height:48px;padding:0 20px;background:none}
 @media(prefers-reduced-motion:reduce){#splash img{animation:none}}
+/* Move progress to a new shortcut */
+#hall #moveopen{display:block;margin:34px auto 6px;min-height:44px;padding:0 18px;font-size:15px;color:#a9a4e0}
+#move{position:fixed;inset:0;z-index:7;display:grid;place-items:center;padding:calc(var(--top) + 16px) 20px 20px;background:#0b0a1fe6;color:#eef0ff;overflow:auto}
+#move[hidden],#movesure[hidden]{display:none}
+#move>div{background:#1a1850;border:2px solid #4a43b0;border-radius:22px;padding:26px 28px 14px;max-width:560px;width:100%;text-align:center;font-size:18px;line-height:1.4}
+#move h2{font-size:28px;line-height:1.15;margin:0 0 10px}#move p{margin:0 0 14px}
+#movepics{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 12px}#movepics img{width:52px;height:52px;object-fit:cover;border-radius:23%}
+#movecode{font-weight:700}#movesay{min-height:1.4em;color:#9fdcff}
+#move .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:0 0 14px}
+#move button{min-height:50px;padding:0 24px;border-radius:14px;font-size:18px;font-weight:700;color:#fff;background:#8250ff}
+#move #moveload{background:#1c6fd0}#move button:disabled{opacity:.4}
+#move #movesure{background:#b8324f;margin:0 auto 6px;display:block}#move #movesure[hidden]{display:none}
+#move #moveclose{background:none;font-weight:600;color:#c9c4ff}
