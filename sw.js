@@ -32,7 +32,7 @@ const FILES={
 "games/block-builder/index.html": "8a02aceb67",
 "games/block-builder/voice.mp3": "17fd73fc17",
 "games/crumb-racers/index.html": "ad23508be7",
-"games/drawing-pad/index.html": "d6857631ad",
+"games/drawing-pad/index.html": "5fb64a53f1",
 "games/felix-game/index.html": "45379ad8a5",
 "games/felix-game/voice.mp3": "5a892613c3",
 "games/marble-run/index.html": "e6f68359a4",

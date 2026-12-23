@@ -30,11 +30,13 @@ button,.home{font:inherit;color:inherit;border:0;padding:0;cursor:pointer;border
 #dot{border-radius:50%}
 #stage{position:relative;min-height:0;cursor:crosshair}
 #paper{position:absolute;background:#fff;border-radius:14px;box-shadow:0 1px 6px #0002}
-#paper.fresh{animation:fresh .3s ease-out}
-@keyframes fresh{from{transform:translateY(-30px);opacity:0}}
+#tools #clear{background:#e0281c;color:#fff;width:min(100%,76px);margin-top:10px}
+#tools #clear:active{background:#a81a10}
+#tools #clear:disabled{opacity:.45}
+.bye{position:absolute;pointer-events:none;border-radius:14px;transition:transform .45s ease-in,opacity .45s ease-in}
 :focus-visible{outline:4px solid #1769e0;outline-offset:3px}
-@media(max-height:560px){#colours,#tools{gap:8px}.home,#tools button{width:min(100%,46px)}}
-@media(prefers-reduced-motion:reduce){#paper.fresh{animation:none}}
+@media(max-height:560px){#colours,#tools{gap:8px}.home,#tools button,#tools #clear{width:min(100%,46px);margin:0}}
+@media(prefers-reduced-motion:reduce){#stage .bye{display:none}}
 </style>
 <meta name="robots" content="noindex">
 <style>html,body{overscroll-behavior:none}</style>
@@ -56,7 +58,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
  <button id="undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M8 4 3 9l5 5M3 9h11a6 6 0 0 1 0 12H9"/></svg></button>
  <div id="size" role="slider" tabindex="0" aria-label="Line thickness" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 30 100" preserveAspectRatio="none"><path d="M0 0H30L17 100H13z"/></svg><div id="thumb"><i id="dot"></i></div></div>
  <button id="eraser" aria-label="Eraser" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m4 14 9-9q1.5-1.5 3 0l4 4q1.5 1.5 0 3l-8 8H9l-5-4q-1-1 0-2zM8.5 9.5l7 7M12 20h8"/></svg></button>
- <button id="fresh" aria-label="New page"><svg viewBox="0 0 24 24"><path d="M14 3H5v18h14V8zM14 3v5h5M12 11v6M9 14h6"/></svg></button>
+ <button id="clear" aria-label="Clear the page"><svg viewBox="0 0 24 24"><path d="M4 6.5h16M9 6.5V3.5h6v3M6 6.5l1 14h10l1-14M10 10.5v6M14 10.5v6"/></svg></button>
 </div>
 <script>
 {
@@ -136,7 +138,7 @@ function redraw(){
  for(const s of live.values())whole(cx,s);
  buttons();
 }
-function buttons(){$('undo').disabled=!strokes.length&&!before;$('fresh').disabled=empty()}
+function buttons(){$('undo').disabled=!strokes.length&&!before;$('clear').disabled=empty()&&!live.size}
 function keep(s){
  strokes.push(s);
  if(strokes.length>KEEP){                // paint the oldest stroke into the base picture
@@ -154,7 +156,7 @@ stage.addEventListener('pointerdown',e=>{
  }else if([...live.values()].some(s=>!s.touch))return;
  try{stage.setPointerCapture(e.pointerId)}catch{}
  const s={c:brush.erase?'#ffffff':brush.colour,w:width()/scale,p:[at(e)],touch:e.pointerType==='touch'};
- live.set(e.pointerId,s);pen(cx,s);piece(cx,s,0);
+ live.set(e.pointerId,s);$('clear').disabled=false;pen(cx,s);piece(cx,s,0);
 });
 stage.addEventListener('pointermove',e=>{
  const s=live.get(e.pointerId);if(!s)return;
@@ -166,17 +168,25 @@ function lift(e){const s=live.get(e.pointerId);if(!s)return;live.delete(e.pointe
 for(const n of['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(n,lift);
 
 $('undo').addEventListener('click',()=>{
- if(live.size)return;
+ live.clear();                            // a hand resting on the page must not block the button
  if(strokes.length)strokes.pop();
  else if(before){({W,H,base,strokes}=before);before=null;setPaper(W,H);fit()}
  redraw();save();
 });
-$('fresh').addEventListener('click',()=>{  // Undo brings the old page back
- if(live.size||empty())return;
+$('clear').addEventListener('click',()=>{  // wipes everything; Undo brings it back until the app is closed
+ live.clear();if(empty()){redraw();return}
+ toBin();
  before={W,H,base,strokes};base=null;strokes=[];
  setPaper(stage.clientWidth,stage.clientHeight);fit();redraw();save();
- cv.classList.remove('fresh');void cv.offsetWidth;cv.classList.add('fresh');
 });
+function toBin(){                         // the old picture shrinks into the bin
+ const o=document.createElement('canvas'),a=cv.getBoundingClientRect(),b=$('clear').getBoundingClientRect();
+ o.className='bye';o.width=cv.width/DPR;o.height=cv.height/DPR;o.getContext('2d').drawImage(cv,0,0,o.width,o.height);
+ for(const k of['left','top','width','height'])o.style[k]=cv.style[k];
+ stage.append(o);void o.offsetWidth;
+ o.style.transform=`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(.04)`;o.style.opacity=.4;
+ setTimeout(()=>o.remove(),470);
+}
 
 /* ---------- Keep the picture on this device ---------- */
 const db=new Promise((ok,no)=>{try{const r=indexedDB.open('drawing-pad',1);r.onupgradeneeded=()=>r.result.createObjectStore('page');r.onsuccess=()=>ok(r.result);r.onerror=no}catch(e){no(e)}});
