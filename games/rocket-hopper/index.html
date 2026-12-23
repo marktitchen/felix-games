@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rocket Hopper</title>
+<style>@font-face {
+  font-family: 'Jersey 15';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../../fonts/faca6cd49303.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Jersey 15';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../../fonts/de774fab8ce4.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}</style>
+<style>
+:root{color-scheme:dark;--rock:#2a0f22;--ink:#2a0f22;--mint:#3fe0b0;--mintd:#1a8f78;--pale:#fff4e2}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{height:100%}
+body{margin:0;background:var(--rock);color:var(--pale);font:400 22px/1.2 "Jersey 15",ui-monospace,monospace;overflow:hidden;position:relative;touch-action:manipulation}
+[hidden]{display:none!important}
+canvas,.px{image-rendering:pixelated}
+#game{position:absolute;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+h1,h2{margin:0;font-weight:400;line-height:.8}
+p{margin:0}
+.go{background:var(--mint);color:#08322b;font-weight:400;font-size:32px;line-height:1.1;padding:12px 28px 14px;box-shadow:inset 0 -6px 0 var(--mintd),0 0 0 4px var(--ink)}
+.go:active{box-shadow:inset 0 5px 0 var(--mintd),0 0 0 4px var(--ink)}
+#menu{position:absolute;inset:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:20px 40px;align-items:center;align-content:center;padding:20px max(20px,5vw)}
+#head{display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+h1{font-size:clamp(64px,13vw,170px);text-shadow:0 .06em 0 #7c1f46}
+#head p{font-size:26px;max-width:32ch;text-shadow:0 2px 0 #54173c}
+#side{display:flex;flex-direction:column;align-items:center;gap:14px}
+#hero{width:clamp(110px,24vh,200px);animation:bob 1.6s steps(6) infinite alternate}
+@keyframes bob{to{transform:translateY(-14px)}}
+#levels{width:100%;background:var(--ink);padding:12px;display:grid;gap:10px}
+#levels h2{font-size:22px;font-weight:400;margin-bottom:5px}
+#levels div div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#levels button{height:50px;background:var(--c);color:#21101f;font-weight:400;font-size:28px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.28)}
+#levels button:disabled{background:#4b2b42;color:#cdb0c0;cursor:default}
+#levels .now{outline:4px solid var(--pale);outline-offset:-1px}
+#levels i{display:flex;gap:2px;height:12px}#levels i img{height:12px}
+.off{opacity:.28;filter:grayscale(1)}
+#hud{position:absolute;display:flex;align-items:center;gap:14px;padding:4px 10px;pointer-events:none;font-weight:400;font-size:26px;height:44px}
+#hud span{display:flex;gap:3px}#hud img{height:22px;display:block}
+#hud b{margin-right:auto;font-weight:400;white-space:nowrap}
+#hud button,#mute{pointer-events:auto;width:44px;height:40px;display:grid;place-items:center;flex:none}
+#hud button svg,#mute svg{width:26px;height:26px;fill:var(--pale)}
+#mm{position:absolute;top:10px;right:12px}
+#tip{position:absolute;text-align:center;font-weight:400;font-size:clamp(23px,3.2vw,36px);line-height:1.15;pointer-events:none;padding:0 24px;text-shadow:0 2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink);text-wrap:balance}
+#keys{position:absolute;inset:0;pointer-events:none;--k:150px;--cy:100px}
+#pad,#fly{position:absolute;bottom:0;height:76%;pointer-events:auto;touch-action:none}
+#pad{left:0;width:50%}#fly{right:0;width:45%}
+#ring{position:absolute;width:150px;height:150px;margin:-75px;background:rgba(255,244,226,.16);box-shadow:inset 0 0 0 6px #ffb43c,0 0 0 4px var(--ink);pointer-events:none}
+#knob{position:absolute;left:41px;top:41px;width:68px;height:68px;background:#ffb43c;box-shadow:inset 0 -8px 0 #c9661d,0 0 0 4px var(--ink)}
+#up{position:absolute;right:max(34px,3vw);bottom:calc(var(--cy) - var(--k)/2);width:var(--k);height:var(--k);background:var(--mint);color:#08322b;font-size:38px;line-height:.8;box-shadow:inset 0 calc(var(--k)*-.09) 0 var(--mintd),0 0 0 4px var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding-bottom:8px;pointer-events:none}
+#up svg{width:38%;fill:#08322b}
+#up.on{transform:translateY(4px);filter:brightness(1.15)}
+#keys.over #up{opacity:.8}
+body.t .kb,body:not(.t) .tc{display:none}
+#card{position:absolute;inset:0;display:grid;place-items:center;padding:14px;background:rgba(30,8,26,.55)}
+#card>div{background:var(--pale);color:#3a1230;padding:24px 28px;width:min(100%,430px);text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 0 0 6px var(--ink),0 14px 0 6px var(--ink)}
+#card h2{font-size:54px}#card p{font-size:25px;text-wrap:balance}
+#got{display:flex;gap:10px}#got img{height:44px}
+#home{min-height:44px;padding:4px 16px;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){#menu{grid-template-columns:minmax(0,1fr);align-content:space-evenly;padding:16px}h1{font-size:clamp(64px,23vw,130px)}#head{gap:12px}#side{gap:8px}#hero{position:absolute;right:16px;top:58px;width:84px}#head p{font-size:23px;max-width:none}}
+@media(max-height:500px){#menu{padding:8px 24px;gap:20px}#hero{display:none}h1{font-size:76px}#head{gap:10px}#head p{font-size:21px}#levels{gap:5px;padding:8px}#levels button{height:44px}#levels h2{font-size:18px;margin-bottom:2px}#card>div{padding:12px 22px;gap:7px}#card h2{font-size:36px}#got img{height:32px}}
+@media(prefers-reduced-motion:reduce){#hero{animation:none}}
+/* back to the games dashboard */
+.allg{display:inline-flex;align-items:center;gap:9px;flex:none;text-decoration:none;white-space:nowrap;color:inherit;-webkit-touch-callout:none}.allg svg{width:26px;height:26px;flex:none;fill:currentColor}
+.allg{min-height:46px;padding:4px 16px;font-size:26px;background:rgba(58,18,48,.12)}#menu .allg{position:absolute;top:12px;left:max(16px,2vw);background:#ffb43c;color:#4a1626;padding:2px 18px 6px 14px;box-shadow:inset 0 -5px 0 #c9661d,0 0 0 4px var(--ink)}
+@media(min-width:761px){#menu{padding-top:72px}}@media(max-width:760px){#menu{padding-top:70px}}
+</style>
+<meta name="robots" content="noindex">
+<style>html,body{overscroll-behavior:none}</style>
+<script>
+// Inside the app, "All games" and links to other games go back through the app instead of opening a web page.
+document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#app-"]');if(!a)return;e.preventDefault();
+ if(parent===self)location.href='../../';else parent.postMessage(a.hash.slice(1).replace(/^app-play-/,'app:play:').replace(/^app-home$/,'app:home'),location.origin)},true);
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+</script>
+</head>
+<body>
+<canvas id="game" aria-label="Rocket game. Hold up to fly, left and right to steer."></canvas>
+<div id="menu">
+  <a class="allg" href="#app-home" aria-label="All games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg><span>All games</span></a>
+  <div id="head">
+    <h1>Rocket Hopper</h1>
+    <p><span class="tc">Hold FLY to go up and steer with the joystick.</span><span class="kb">Hold the up arrow to fly, left and right to steer.</span> Let go and you sink. Cross each cave from the left pad to the right one, and don't touch the rocks.</p>
+    <button class="go" id="start">Play</button>
+  </div>
+  <div id="side"><canvas id="hero" width="21" height="30" aria-hidden="true"></canvas><div id="levels"></div></div>
+</div>
+<div id="hud" hidden><span id="hp" role="img"></span><span id="gems" role="img"></span><b id="name"></b><button id="pause" aria-label="Pause"><svg viewBox="0 0 12 12"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg></button></div>
+<div id="mm"><button id="mute"></button></div>
+<div id="tip" hidden></div>
+<div id="keys" hidden>
+  <div id="pad"><div id="ring"><div id="knob"></div></div></div>
+  <div id="fly"><div id="up"><svg viewBox="0 0 9 6"><path d="M0 4v2h9V4H8V3H7V2H6V1H5V0H4v1H3v1H2v1H1v1z"/></svg>FLY</div></div>
+</div>
+<div id="card" role="dialog" aria-labelledby="ct" hidden><div><h2 id="ct"></h2><div id="got"></div><p id="cp"></p><button class="go" id="next"></button><button id="home">Choose a level</button><a class="allg" href="#app-home" aria-label="All games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg><span>All games</span></a></div></div>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('game'),c=cv.getContext('2d'),R=Math.random,TAU=Math.PI*2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+R()*(b-a),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const W=384,H=216,SEA=198; // every cave is one 384 x 216 pixel screen; SEA is the top of the lava
+
+// ---------- worlds and levels ----------
+const WORLDS=[
+ {name:'Lava caves',c:'#ff9a4a',sky:['#54173c','#8f2348','#cf3f48','#f4744a','#ffb066'],sun:'#ffd98a',hill:['#a52f4b','#6f1d43'],rock:['#2a0f22','#3b1530','#511d3c'],edge:'#8d3350',top:['#ff8a5c','#c44a50'],sea:['#fff0a0','#ffb52e','#f4611f','#b52a1e'],dies:'You fell in the lava.'},
+ {name:'Slime hollow',c:'#a6dc4c',sky:['#123c4a','#17605f','#2a8a72','#67b57a','#b9dc8a'],sun:'#f3f7b0',hill:['#1f7268','#175058'],rock:['#241338','#351d4e','#4a2a66'],edge:'#7a4a96',top:['#e58ad0','#a5519f'],sea:['#f4ffa8','#b6ec3e','#62b52c','#2f7a32'],dies:'You fell in the slime.'},
+ {name:'Frost deep',c:'#8fd8f4',sky:['#7fb4dc','#a3cfe8','#c8e4ee','#ecebe4','#ffdcc4'],sun:'#ffffff',hill:['#9cc3dd','#7ea6cc'],rock:['#1d2b5c','#28397a','#375097'],edge:'#5b7fc4',top:['#ffffff','#b5dcf4'],sea:['#e8ffff','#5fd0e8','#2a8fc8','#1c5a9e'],dies:'You fell in the icy water.'}];
+// f floor line, c ceiling line, s/g height of the start and goal pads, k crystals, r floating rocks [x,y,w,h],
+// F leaping blobs [x,height,seconds,offset], b bats [x,y,sway x,sway y,seconds], G gates [x,top,bottom,length,seconds], w wind [x,y,w,h,push]
+const LV=[
+ {n:'First hop',t:'Hold up to fly. Land on the pad with the flag.',tt:'Hold FLY to go up. Land on the pad with the flag.',s:168,g:168,f:[[0,168],[50,170],[78,214],[150,214],[186,146],[222,214],[300,214],[330,168],[384,168]],c:[[0,24],[120,30],[186,26],[260,32],[384,24]],k:[[95,120],[186,90],[285,120]]},
+ {n:'Under and over',t:'Bumping a rock costs a heart. Lava ends the flight.',s:160,g:150,f:[[0,160],[50,162],[72,214],[190,214],[212,112],[244,106],[262,214],[318,214],[334,150],[384,150]],c:[[0,24],[88,28],[108,112],[136,116],[152,30],[384,26]],k:[[122,158],[228,66],[298,150]]},
+ {n:'Fireball alley',t:'Wait for the fireballs to drop',s:150,g:150,f:[[0,150],[44,152],[62,214],[322,214],[340,150],[384,150]],c:[[0,24],[100,40],[190,30],[280,42],[384,24]],F:[[110,100,3.4,0],[190,125,3.4,1.2],[270,100,3.4,2.2]],k:[[110,112],[190,150],[270,112]]},
+ {n:'The big zigzag',t:'',s:150,g:140,f:[[0,150],[44,152],[60,214],[158,214],[172,88],[198,84],[214,214],[322,214],[338,140],[384,140]],c:[[0,24],[80,28],[96,140],[120,146],[136,30],[232,30],[250,140],[274,144],[290,30],[384,26]],k:[[108,172],[185,56],[262,170]]},
+ {n:'Fire islands',t:'',s:120,g:110,f:[[0,120],[42,122],[58,214],[326,214],[340,110],[384,110]],c:[[0,24],[90,34],[190,26],[290,36],[384,24]],r:[[120,128,46,24],[212,92,44,22],[288,144,40,24]],F:[[166,120,3.2,0],[250,120,3.2,1.6]],b:[[205,142,28,0,4.5]],k:[[120,92],[148,170],[288,106]]},
+ {n:'Bat patrol',t:'New danger: bats',s:160,g:160,f:[[0,160],[46,162],[70,214],[150,214],[168,180],[190,214],[310,214],[334,160],[384,160]],c:[[0,24],[100,30],[200,40],[300,30],[384,24]],b:[[115,112,0,42,4.6],[195,112,0,42,4.2],[272,112,0,42,3.9]],k:[[90,150],[155,70],[234,150]]},
+ {n:'Sliding gates',t:'New danger: gates that slide up and down',s:140,g:140,f:[[0,140],[44,142],[60,214],[92,214],[108,158],[290,156],[306,214],[324,214],[338,140],[384,140]],c:[[0,24],[84,28],[104,66],[288,64],[304,28],[384,24]],G:[[150,66,158,46,5],[236,64,158,46,4.2]],k:[[112,84],[193,140],[280,84]]},
+ {n:'The squeeze',t:'',s:170,g:100,f:[[0,170],[46,172],[66,214],[96,214],[112,140],[214,132],[230,214],[318,214],[334,100],[384,100]],c:[[0,24],[64,26],[84,88],[200,84],[218,28],[384,24]],b:[[268,110,0,48,3.4]],k:[[60,60],[162,112],[268,172]]},
+ {n:'Slime fountains',t:'',s:120,g:150,f:[[0,120],[40,122],[56,214],[176,214],[188,140],[206,140],[218,214],[322,214],[338,150],[384,150]],c:[[0,24],[80,30],[180,34],[300,30],[384,24]],F:[[86,130,3,0],[136,130,3,1],[298,120,2.8,.6]],G:[[197,34,140,60,4.6]],k:[[86,150],[160,60],[260,168]]},
+ {n:'High road, low road',t:'Two ways across. Which is safer?',s:112,g:112,f:[[0,112],[42,114],[56,214],[328,214],[342,112],[384,112]],c:[[0,24],[90,28],[290,28],[384,24]],r:[[192,112,206,18]],G:[[192,28,104,40,4]],F:[[140,58,2.8,0],[196,58,2.8,.9],[252,58,2.8,1.8]],b:[[250,64,28,0,4]],k:[[130,60],[196,150],[304,170]]},
+ {n:'Updraft',t:'New danger: wind. Watch which way it blows',s:150,g:150,f:[[0,150],[44,152],[60,214],[324,214],[340,150],[384,150]],c:[[0,24],[90,30],[116,64],[142,30],[210,34],[236,66],[262,34],[384,24]],w:[[92,84,46,114,-68],[186,34,46,164,38],[270,60,40,138,-68]],k:[[115,160],[209,70],[290,170]]},
+ {n:'Icicles',t:'',s:120,g:130,f:[[0,120],[40,122],[54,214],[84,214],[96,168],[128,164],[142,214],[214,214],[228,120],[248,120],[262,214],[322,214],[336,130],[384,130]],c:[[0,24],[60,26],[76,100],[88,30],[112,116],[136,30],[166,140],[190,30],[238,60],[290,130],[306,30],[384,24]],b:[[205,120,0,36,3]],k:[[112,140],[166,168],[290,160]]},
+ {n:'Windy bats',t:'',s:160,g:90,f:[[0,160],[44,162],[60,214],[150,214],[166,130],[190,126],[206,214],[320,214],[336,90],[384,90]],c:[[0,24],[100,30],[180,28],[290,34],[384,24]],w:[[76,40,56,158,38],[222,64,66,134,-68]],b:[[104,112,22,0,3],[178,78,0,24,3],[256,120,28,0,2.8]],k:[[82,70],[178,60],[256,172]]},
+ {n:'Frozen machine',t:'',s:150,g:150,f:[[0,150],[44,152],[58,214],[80,214],[94,150],[146,146],[160,214],[224,214],[238,104],[298,104],[310,214],[326,214],[340,150],[384,150]],c:[[0,24],[74,26],[90,60],[150,58],[182,114],[198,116],[212,28],[384,24]],G:[[122,58,150,46,4.4],[268,28,104,34,4]],F:[[192,34,2.8,0]],k:[[98,80],[192,166],[240,56]]},
+ {n:'The last cave',t:'Everything at once. Good luck!',s:170,g:80,f:[[0,170],[44,172],[58,214],[142,214],[156,96],[180,92],[194,214],[326,214],[338,80],[384,80]],c:[[0,24],[70,28],[88,124],[108,128],[122,30],[210,30],[226,104],[246,108],[262,30],[384,24]],F:[[98,30,2.6,0],[206,100,2.6,.8]],G:[[168,28,94,24,4.2]],w:[[268,34,44,164,48]],b:[[290,130,20,0,2.6]],k:[[98,160],[168,72],[236,160]]}];
+
+// ---------- pixel sprites ----------
+const PAL={k:'#241026',w:'#ffffff',s:'#b9c6e4',y:'#ffd84a',o:'#f09a24',m:'#3fe0b0',n:'#1a9c84',c:'#7fe4ff',e:'#241026',g:'#9cf06a',d:'#6a6a8c',r:'#ff4668',p:'#ffc0cc',q:'#c01f4c',u:'#36c6f4',v:'#1478c4',x:'#6a3aa0',z:'#a46ae0'};
+const sprite=rows=>{const a=document.createElement('canvas');a.width=rows[0].length;a.height=rows.length;const g=a.getContext('2d');rows.forEach((r,y)=>[...r].forEach((h,x)=>{if(PAL[h]){g.fillStyle=PAL[h];g.fillRect(x,y,1,1)}}));return a};
+const SHIP=sprite(['......k......','.....kyk.....','....kyyok....','....kyyok....','...kwwwwsk...','...kwwwwsk...','..kwwkkkwsk..','..kwkcccksk..','..kwkgggksk..','..kwkegeksk..','..kwwkkkwsk..','..kmmmmmmnk..','.kkwwwwwwskk.','kmkwwwwwwsknk','kmmkwwwwsknnk','kmmkkkkkkknnk','kk..kdddk..kk','....kkkkk....']);
+const HEART=sprite(['.kk.kk.','kprkrrk','krrrrrk','krrrrqk','.krrqk.','..kqk..','...k...']);
+const GEM=sprite(['...kkkkk...','..kwwuuuk..','.kwwuuuuvk.','kwwuuuuuvvk','kkkkkkkkkkk','kwuuwuuuvvk','.kuuwuuvvk.','..kuwuuvk..','...kuuvk...','....kvk....','.....k.....']);
+const BAT=[['kk.........kk','kzk..k.k..kzk','kzzk.kxk.kzzk','kzxzkxxxkzxzk','.kzxxwxwxxzk.','..kkxexexkk..','....kxxxk....','.....kkk.....'],['.............','.....k.k.....','.....kxk.....','.kkkkxxxkkkk.','kzxxxwxwxxxzk','kzzkxexexkzzk','kzk.kxxxk.kzk','kk...kkk...kk']].map(sprite);
+const url=s=>s.toDataURL(),HI=url(HEART),GI=url(GEM);
+const icons=(src,n,on)=>Array.from({length:n},(_,i)=>`<img class="px ${i<on?'':'off'}" src="${src}" alt="">`).join('');
+
+// ---------- saved progress ----------
+let save={done:LV.map(()=>0),best:LV.map(()=>0),mute:false}; // done: 0 not finished, else 1 + crystals
+try{const s=JSON.parse(localStorage.getItem('hopper-v1'));if(s&&Array.isArray(s.done))save={done:LV.map((_,i)=>clamp(+s.done[i]||0,0,4)),best:LV.map((_,i)=>+(s.best||[])[i]||0),mute:!!s.mute}}catch(e){}
+const store=()=>{try{localStorage.setItem('hopper-v1',JSON.stringify(save))}catch(e){}};
+const upto=()=>{const i=save.done.indexOf(0);return i<0?LV.length-1:i};
+
+// ---------- cave building ----------
+let mask,cave,sky; // mask: 0 air, 1 rock, 2 safe pad
+const lineAt=(p,x)=>{for(let i=1;i<p.length;i++)if(x<=p[i][0]){const a=p[i-1],b=p[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}return p[p.length-1][1]};
+const hash=(x,y)=>{let h=x*374761393+y*668265263;h=(h^(h>>13))*1274126177;return((h^(h>>16))>>>0)/4294967296};
+const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const floor=y=>y>206?H:Math.round(y); // deep ground is left open so the lava reaches the bottom
+const inPad=x=>x<40?1:x>344?2:0;
+function build(i,g_menu){
+ const l=LV[i],w=WORLDS[i/5|0];mask=new Uint8Array(W*H);
+ for(let x=0;x<W;x++){const j=Math.round(hash(x>>2,i)*4-2),k=Math.round(hash(x>>2,i+50)*4-2),p=inPad(x),fy=p?(p==1?l.s:l.g):floor(lineAt(l.f,x)+j),cy=Math.round(lineAt(l.c,x))+k;
+  for(let y=0;y<H;y++)if(y<cy||y>=fy)mask[y*W+x]=p&&y>=fy?2:1}
+ for(const[a,b,rw,rh]of l.r||[])for(let y=b-rh;y<b+rh;y++)for(let x=a-rw;x<a+rw;x++){const u=Math.abs(x-a)/(rw/2),v=(y-b)/(rh/2)+(hash(x>>2,b)-.5)*.3;if(u**4+(v>0?v*v*(1+u):v**4)<1)mask[y*W+x]=1}
+ // distance from the nearest air, up to 9, shades the rock
+ const dep=new Uint8Array(W*H).fill(9);for(let q=0;q<W*H;q++)if(!mask[q])dep[q]=0;
+ for(let n=0;n<2;n++){for(let y=1;y<H;y++)for(let x=1;x<W;x++){const q=y*W+x;dep[q]=Math.min(dep[q],dep[q-1]+1,dep[q-W]+1)}for(let y=H-2;y>=0;y--)for(let x=W-2;x>=0;x--){const q=y*W+x;dep[q]=Math.min(dep[q],dep[q+1]+1,dep[q+W]+1)}}
+ cave=document.createElement('canvas');cave.width=W;cave.height=H;let g=cave.getContext('2d');const im=g.createImageData(W,H),rk=w.rock.map(rgb),ed=rgb(w.edge),tp=w.top.map(rgb);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const q=y*W+x;if(!mask[q])continue;let up=0;while(up<5&&y-up>0&&mask[q-up*W])up++;const d=dep[q],br=hash((x+((y>>3)&1)*6)/12|0,y>>3),seam=(y&7)==7||(x+((y>>3)&1)*6)%12==11;
+  let col=up<=2&&y>up?tp[0]:up<=3+hash(x>>1,7)*2&&y>5?tp[1]:d<=1?ed:d<5+((x^y)&1)?(seam?rk[0]:br>.5?rk[2]:rk[1]):(seam||br<.72?rk[0]:rk[1]);
+  im.data.set([...col,255],q*4)}
+ g.putImageData(im,0,0);
+ for(const[x,y]of[[8,l.s],[346,l.g]]){g.fillStyle='#241026';g.fillRect(x-1,y-1,32,6);g.fillStyle='#dfe6f6';g.fillRect(x,y,30,2);g.fillStyle='#8a94b8';g.fillRect(x,y+2,30,2);g.fillStyle=x>99?'#3fe0b0':'#ffd84a';for(let k=2;k<30;k+=7)g.fillRect(x+k,y+2,3,2)}
+ sky=document.createElement('canvas');sky.width=W;sky.height=H;g=sky.getContext('2d');const n=w.sky.length;
+ for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){const t=y/H*(n-1),b=[0,.5,.75,.25][(x>>1&1)+(y>>1&1)*2];g.fillStyle=w.sky[Math.min(n-1,(t|0)+(t%1>.3+b*.55?1:0))];g.fillRect(x,y,2,2)}
+ g.fillStyle=w.sun;const sx=g_menu?300:90+i*53%220;for(let y=-26;y<=26;y++)if(y<6||(y&3)>((y-6)>>3)){const h=Math.round(Math.sqrt(26*26-y*y));g.fillRect(sx-h,96+y,h*2,1)}
+ w.hill.forEach((f,k)=>{g.fillStyle=f;for(let x=0;x<W;x+=2){const y=150+k*22-Math.abs(Math.sin(x/(46-k*12)+i+k*2))*(46-k*14)-Math.abs(Math.sin(x/17+i*2))*9;g.fillRect(x,y>>1<<1,2,H)}});
+}
+
+// ---------- sound ----------
+let ac,out,jet;
+const noise=d=>{const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0);let v=0;for(let i=0;i<a.length;i++){if(i%9==0)v=R()*2-1;a[i]=v}return b};
+function wake(){if(!ac){try{ac=new(window.AudioContext||webkitAudioContext)();out=ac.createGain();out.gain.value=save.mute?0:.5;out.connect(ac.destination);const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=noise(1);s.loop=true;f.type='lowpass';f.frequency.value=520;jet=ac.createGain();jet.gain.value=0;s.connect(f);f.connect(jet);jet.connect(out);s.start()}catch(e){ac=null;return}}if(ac.state!='running')ac.resume().catch(()=>{})}
+// ---- sound in silent mode ----
+// iPhone and iPad mute Web Audio in silent mode. Two things switch the page to "playback" sound, which is heard anyway:
+// the audio session type (newer iOS), and a silent looping clip started by a tap (iOS 18 and earlier).
+// iOS only lets sound start as a finger lifts, so this runs on every lift, tap and key press.
+function silentModeFix(getPlayer,dropPlayer,wakePlayer){
+  const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+  const playback=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}};
+  let clip=null,checking=0;
+  function silentClip(){
+    if(!IOS)return;
+    if(!clip){
+      const n=22050,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
+      w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,n,true);v.setUint32(28,n,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+      let t='';for(const x of b)t+=String.fromCharCode(x);
+      clip=document.createElement('audio');clip.setAttribute('playsinline','');clip.setAttribute('x-webkit-airplay','deny');clip.disableRemotePlayback=true;clip.preload='auto';clip.loop=true;clip.src='data:audio/wav;base64,'+btoa(t);
+    }
+    if(clip.paused){const q=clip.play();if(q)q.catch(()=>{})}
+  }
+  function unlock(){
+    playback();silentClip();wakePlayer();
+    const a=getPlayer();if(!a||checking)return;
+    const t0=a.currentTime;
+    checking=setTimeout(()=>{checking=0;       // a player that says it runs but is stuck is swapped for a new one
+      if(a===getPlayer()&&!document.hidden&&a.state=='running'&&a.currentTime==t0){try{a.close()}catch(e){}dropPlayer();wakePlayer()}},900);
+  }
+  playback();
+  for(const k of['touchend','pointerup','click','keydown'])addEventListener(k,unlock,true);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clip?.pause()});
+}
+silentModeFix(()=>ac,()=>{ac=null},wake);
+function beep(f,d=.1,at=0,to=f,v=.13,type='square'){if(!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d)}
+function boom(){if(!ac)return;const s=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime;s.buffer=noise(.8);g.gain.setValueAtTime(.6,t);g.gain.exponentialRampToValueAtTime(.001,t+.8);s.connect(g);g.connect(out);s.start()}
+
+// ---------- game ----------
+const keys={up:0,left:0,right:0};
+const g={mode:'menu',lv:0,t:0,clock:0,x:23,y:100,vx:0,vy:0,hp:3,safe:0,shake:0,bits:[],gems:[],end:0,why:'',paused:false,go:false};
+let VW=W,cam=0;
+const bit=(x,y,vx,vy,f,r,life,gr=0)=>g.bits.push({x,y,vx,vy,f,r,life,max:life,gr});
+const hud=()=>{$('hp').innerHTML=icons(HI,3,g.hp);$('hp').setAttribute('aria-label',g.hp+' of 3 hearts');const n=g.gems.filter(o=>o.got).length;$('gems').innerHTML=icons(GI,3,n);$('gems').setAttribute('aria-label',n+' of 3 crystals')};
+function menu(){g.mode='menu';g.paused=false;g.lv=upto();g.bits=[];build(g.lv,true);tint();$('menu').hidden=$('mm').hidden=false;for(const i of['hud','keys','card','tip'])$(i).hidden=true;
+ $('start').textContent='Play level '+(g.lv+1);
+ $('levels').innerHTML=WORLDS.map((w,k)=>`<div style="--c:${w.c}"><h2>${w.name}</h2><div>${LV.slice(k*5,k*5+5).map((l,j)=>{const i=k*5+j,d=save.done[i],shut=i>g.lv;return`<button data-i="${i}" ${shut?'disabled':''} class="${i==g.lv?'now':''}" aria-label="Level ${i+1}, ${l.n}${shut?', locked':d?`, ${d-1} of 3 crystals`:''}">${i+1}${d?`<i>${icons(GI,3,d-1)}</i>`:''}</button>`}).join('')}</div></div>`).join('');size()}
+const tint=()=>document.documentElement.style.setProperty('--rock',WORLDS[g.lv/5|0].rock[0]);
+function play(i){wake();const l=LV[i];Object.assign(g,{mode:'fly',lv:i,t:0,x:23,y:l.s-9,vx:0,vy:0,hp:3,safe:0,shake:0,bits:[],gems:l.k.map(([x,y])=>({x,y})),end:0,paused:false,go:false});build(i);tint();
+ $('menu').hidden=$('card').hidden=$('mm').hidden=true;$('hud').hidden=false;$('name').textContent=`${i+1}. ${l.n}`;$('tip').hidden=!l.t;$('tip').textContent=touch&&l.tt||l.t;hud();document.activeElement?.blur();size();cam=0;[262,330,392].forEach((f,k)=>beep(f,.09,k*.09))}
+function card(h,p,b,gems){$('ct').textContent=h;$('cp').textContent=p;$('next').textContent=b;$('got').hidden=gems==null;$('got').innerHTML=gems==null?'':icons(GI,3,gems);$('card').hidden=false;$('next').focus({preventScroll:true})}
+function pause(on){if(g.mode!='fly')return;g.paused=on;clearKeys();if(on)card('Paused',LV[g.lv].n,'Keep flying');else{$('card').hidden=true;document.activeElement?.blur()}}
+function crash(why){if(g.mode!='fly')return;g.mode='crash';g.end=0;g.hp=0;g.why=why;hud();g.shake=calm?0:1;$('tip').hidden=true;boom();beep(300,.6,0,40,.2,'sawtooth');for(let i=0;i<70;i++){const a=R()*TAU,v=rnd(10,110);bit(g.x,g.y,Math.cos(a)*v,Math.sin(a)*v-20,['#fff','#ffd84a','#ff8a3c','#ff4668','#3fe0b0','#6a6a8c'][i%6],1+R()*3|0,rnd(.5,1.4),70)}}
+function hurt(why){if(g.safe>0||g.mode!='fly')return;g.hp--;hud();if(g.hp<=0){crash(why);return}g.safe=1.6;g.shake=calm?0:.4;beep(220,.25,0,70,.2);for(let i=0;i<12;i++)bit(g.x,g.y,rnd(-60,60),rnd(-60,30),i%2?'#fff':'#ff4668',2,.5,80)}
+function win(){g.mode='win';g.end=0;$('tip').hidden=true;[523,659,784,1047,1319].forEach((f,k)=>beep(f,.14,k*.1))}
+function won(){g.mode='done';const n=g.gems.filter(o=>o.got).length,b=save.best[g.lv],rec=!b||g.t<b;save.done[g.lv]=Math.max(save.done[g.lv],n+1);if(rec)save.best[g.lv]=+g.t.toFixed(1);store();const last=g.lv==LV.length-1;
+ card(last?'Every cave crossed!':'Landed!',`${g.t.toFixed(1)} seconds. ${rec&&b?'A new best time!':b?`Your best is ${b.toFixed(1)}.`:''}`,last?'Fly it again':'Next cave',n)}
+
+const HULL=[[0,-9],[-3,-5],[3,-5],[-4,0],[4,0],[-6,5],[6,5],[-5,8],[5,8],[0,8]];
+const hits=(x,y)=>{let r=0;for(const[a,b]of HULL){const u=Math.round(x+a),v=Math.round(y+b);const m=u<0||u>=W?1:v<0?1:v>=H?0:mask[v*W+u];if(m==1)return 1;r=r||m}return r};
+const batAt=b=>{const a=g.clock*TAU/b[4]+b[0];return[b[0]+Math.sin(a)*b[2],b[1]+Math.sin(a)*b[3]]};
+const gateAt=o=>o[1]+(o[2]-o[1]-o[3])*(.5-.5*Math.cos(g.clock*TAU/o[4]+o[0]));
+// a blob rests, bubbles for the last half second, then leaps up and falls back
+const blobAt=o=>{const p=((g.clock+o[3])%o[2])/o[2],air=.55;return p<air?{y:SEA+6-o[1]*4*(p/air)*(1-p/air),up:p<air/2}:{y:null,warn:p>.82}};
+
+function step(d){
+ g.clock+=d;const l=LV[g.lv],w=WORLDS[g.lv/5|0];
+ for(const b of g.bits){b.x+=b.vx*d;b.y+=b.vy*d;b.vy+=b.gr*d;b.life-=d}g.bits=g.bits.filter(b=>b.life>0);g.shake=Math.max(0,g.shake-d*2);
+ if(R()<d*5)bit(rnd(50,335),SEA,0,-rnd(8,20),w.sea[1],1,rnd(.5,1.3));
+ if(g.mode=='crash'){g.end+=d;if(g.end>1.3){g.mode='over';card('Crash!',g.why,'Try again')}return}
+ if(g.mode=='win'){g.end+=d;g.x+=(361-g.x)*Math.min(1,d*5);g.y=Math.min(l.g-9,g.y+d*34);g.vx*=.95;if(R()<d*60&&!calm)bit(rnd(340,382),l.g-rnd(0,50),0,-rnd(20,50),['#3fe0b0','#ffd84a','#fff'][R()*3|0],2,.7);if(g.end>1.5)won();return}
+ if(g.mode!='fly')return;
+ if(!g.go){if(keys.up)g.go=true;else return} // the clock starts with the first push
+ g.t+=d;g.safe=Math.max(0,g.safe-d);if(g.t>3.5)$('tip').hidden=true;
+ let push=0;for(const o of l.w||[])if(g.x>o[0]&&g.x<o[0]+o[2]&&g.y>o[1]&&g.y<o[1]+o[3])push=o[4];
+ const side=keys.right-keys.left||pad.x,onPad=hits(g.x,g.y+1)==2;
+ g.vy=clamp(g.vy+(62+push-(keys.up?165:0))*d,-68,push>0?62:42);
+ if(onPad&&!keys.up)g.vx*=1-Math.min(1,d*8);else g.vx=clamp(g.vx+side*150*d,-62,62)*(1-(side?0:1.3)*d);
+ const nx=g.x+g.vx*d;let h=hits(nx,g.y);if(h){g.vx=(nx>g.x?-1:1)*(h==1?46:0);if(h==1)hurt('You hit the rocks too many times.')}else g.x=nx;
+ const ny=g.y+g.vy*d;h=hits(g.x,ny);if(h==1){g.vy=ny>g.y?-50:38;hurt('You hit the rocks too many times.')}else if(h==2)g.vy=0;else g.y=ny;
+ if(keys.up&&R()<d*70)bit(g.x+rnd(-2,2)-g.vx*.03,g.y+10,rnd(-9,9)-g.vx*.2,rnd(45,80),['#fff4a0','#ffd84a','#ff8a3c'][R()*3|0],R()<.4?3:2,rnd(.15,.4));
+ if(Math.abs(side)>.2&&R()<d*30)bit(g.x-Math.sign(side)*7,g.y+3,-side*rnd(30,60),rnd(-6,6),'#fff',1,.25);
+ if(g.y+6>SEA){for(let i=0;i<20;i++)bit(g.x+rnd(-8,8),SEA,rnd(-30,30),-rnd(30,90),w.sea[i%3],2,1,130);crash(w.dies);return}
+ for(const o of g.gems)if(!o.got&&Math.hypot(o.x-g.x,o.y-g.y)<14){o.got=1;hud();[660,880,1320].forEach((f,k)=>beep(f,.08,k*.06));for(let i=0;i<12;i++)bit(o.x,o.y,rnd(-50,50),rnd(-50,50),i%2?'#36c6f4':'#fff',2,.45)}
+ for(const b of l.b||[]){const[x,y]=batAt(b);if(Math.abs(x-g.x)<10&&Math.abs(y-g.y)<11){if(g.safe<=0){g.vx=(g.x<x?-1:1)*48}hurt('The bats got you.')}}
+ for(const o of l.G||[]){const y=gateAt(o);if(Math.abs(g.x-o[0])<12&&g.y+8>y&&g.y-9<y+o[3]){g.vx=(g.x<o[0]?-1:1)*50;hurt('The gate squashed your rocket.')}}
+ for(const o of l.F||[]){const f=blobAt(o);if(f.y!=null&&Math.hypot(o[0]-g.x,f.y-g.y)<11){if(g.safe<=0)g.vx=(g.x<o[0]?-1:1)*45;hurt('Splat! You flew into a blob.')}}
+ if(g.mode=='fly'&&g.x>347&&g.y>l.g-26&&g.y<l.g)win()}
+
+function rect(x,y,w,h,f){c.fillStyle=f;c.fillRect(x|0,y|0,w,h)}
+function draw(){
+ const l=LV[g.lv],w=WORLDS[g.lv/5|0],T=g.clock,view=g.mode!='menu';
+ const want=view?clamp(g.x-VW*.42,0,W-VW):0;cam+=(want-cam)*.12;if(Math.abs(want-cam)<.3)cam=want;
+ c.setTransform(1,0,0,1,0,0);const sh=g.shake*4;c.translate(-Math.round(cam-(sh?rnd(-sh,sh):0)),Math.round(sh?rnd(-sh,sh):0));
+ c.drawImage(sky,0,0);
+ for(const o of l.w||[]){const n=o[2]*o[3]/170|0;for(let i=0;i<n;i++){const x=o[0]+hash(i,3)*o[2],q=(hash(i,9)*o[3]+T*Math.sign(o[4])*(40+hash(i,5)*40))%o[3],y=o[1]+(q<0?q+o[3]:q);rect(x,y,1,6,i%3?'#ffffff':'#3b6fb8')}}
+ for(const o of l.F||[]){const f=blobAt(o);if(f.warn)for(let i=0;i<4;i++)rect(o[0]-7+i*4,SEA-2-(T*30+i*3)%6,3,3,w.sea[0]);
+  if(f.y!=null){const y=f.y|0,x=o[0];rect(x-4,y-6,8,12,w.sea[3]);rect(x-6,y-4,12,8,w.sea[3]);rect(x-3,y-5,6,10,w.sea[2]);rect(x-5,y-3,10,6,w.sea[2]);rect(x-3,y-3,5,5,w.sea[1]);rect(x-2,y-2,2,2,w.sea[0]);for(let i=1;i<4;i++)rect(x-2+(i&1)*2,y+(f.up?5+i*4:-6-i*4),3-(i>2),3-(i>2),w.sea[1])}}
+ // the sea
+ for(let x=0;x<W;x+=2){const y=SEA+Math.round(Math.sin(x/13+T*2)*1.5+Math.sin(x/7-T*1.3));rect(x,y,2,H-y,w.sea[2]);rect(x,y,2,2,w.sea[0]);rect(x,y+2,2,2,w.sea[1]);rect(x,y+10+Math.round(Math.sin(x/19-T)*2),2,H,w.sea[3]);if((x/2+(T*3|0))%9==0)rect(x,y+6,4,1,w.sea[1])}
+ for(const o of l.G||[]){const y=gateAt(o)|0,x=o[0]-6;rect(o[0]-1,o[1]-8,2,o[2]-o[1]+16,'#241026');rect(x-1,y-1,14,o[3]+2,'#241026');rect(x,y,12,o[3],'#ffd84a');c.fillStyle='#4a2a3e';for(let k=0;k<o[3];k++)for(let q=0;q<12;q++)if((k+q)%10<4)c.fillRect(x+q,y+k,1,1);rect(x,y,12,4,'#b9c6e4');rect(x,y+o[3]-4,12,4,'#8a94b8');rect(x+10,y,2,o[3],'rgba(36,16,38,.35)')}
+ c.drawImage(cave,0,0);
+ // goal flag
+ const fx=374,fy=l.g;rect(fx,fy-26,2,26,'#241026');for(let i=0;i<12;i++)rect(fx-1-i,fy-26+Math.round(Math.sin(T*5+i/2)*1.2),1,8,i%6<3?'#3fe0b0':'#fff');
+ for(const o of g.gems)if(!o.got&&view){const y=o.y-5+Math.round(Math.sin(T*3+o.x)*2);c.drawImage(GEM,o.x-5,y);if((T*2+o.x)%3<.3){rect(o.x+3,y-2,1,5,'#fff');rect(o.x+1,y,5,1,'#fff')}}
+ for(const b of l.b||[]){const[x,y]=batAt(b);c.drawImage(BAT[(T*7+b[0]|0)&1],x-6|0,y-4|0)}
+ if(view&&g.mode!='crash'&&g.mode!='over'&&!(g.safe>0&&(T*14|0)&1)){
+  const x=Math.round(g.x)-6,y=Math.round(g.y)-9,lean=clamp(g.vx/62,-1,1)*3;
+  if(keys.up&&g.mode=='fly'&&!g.paused){const f=(T*20|0)&1;rect(x+4-lean/2,y+17,5,4+f*2,'#ff8a3c');rect(x+5-lean/2,y+17,3,3+f*2,'#ffd84a');rect(x+6-lean/2,y+17,1,2+f*2,'#fff')}
+  for(let r=0;r<18;r++)c.drawImage(SHIP,0,r,13,1,x+Math.round(lean*(9-r)/9),y+r,13,1)}
+ for(const b of g.bits)rect(b.x-b.r/2,b.y-b.r/2,b.life<b.max*.35?Math.max(1,b.r-1):b.r,b.life<b.max*.35?Math.max(1,b.r-1):b.r,b.f);
+}
+
+// ---------- screen fit ----------
+let touch=matchMedia('(pointer:coarse)').matches,cy=100;
+function size(){document.body.classList.toggle('t',touch);const w=document.body.clientWidth,h=document.body.clientHeight;if(!w||!h)return;const st=cv.style;
+ if(g.mode=='menu'){VW=W;cv.width=W;cv.height=H;st.cssText='left:0;top:0;width:100%;height:100%;object-fit:cover';return}
+ let gw,gh,x=0,y=0,over=false;VW=W;
+ if(h>w*1.05){VW=Math.round(clamp(H*w/(h*.56),190,W));gw=w;gh=w*H/VW}
+ else{const s=Math.min(w/W,(h-(touch&&h>=560?182:0))/H);gw=W*s;gh=H*s;x=(w-gw)/2;over=touch&&h<560} // on an iPad the cave sits above the controls, so thumbs never cover it
+ if(!touch)y=(h-gh)/2;
+ cv.width=VW;cv.height=H;st.cssText=`left:${x}px;top:${y}px;width:${gw}px;height:${gh}px`;
+ const q=$('keys');q.hidden=!touch;q.className=over?'over':'';q.style.setProperty('--k',over?'112px':'150px');cy=over?96:clamp((h-gh)/2,94,150);q.style.setProperty('--cy',cy+'px');rest();
+ $('hud').style.cssText=`left:${x}px;top:${y}px;width:${gw}px`;$('tip').style.cssText=`left:${x}px;width:${gw}px;top:${y+gh*.23}px`}
+addEventListener('resize',size);
+
+// ---------- controls ----------
+// Joystick: rests in the left corner, or appears under the thumb wherever it lands on the left side.
+// Dead zone 9, full push at 55, and past 82 the whole stick follows the thumb.
+const pad={id:null,x:0,y:0,ox:0,oy:0},ring=$('ring'),knob=$('knob');
+const spot=(x,y,o)=>{ring.style.left=x+'px';ring.style.top=y+'px';ring.style.opacity=o};
+const home=()=>[innerWidth<500?98:122,$('pad').clientHeight-cy];
+function rest(){if(pad.id!=null)return;pad.x=pad.y=0;spot(...home(),.75);knob.style.transform=''}
+function push(e){let x=e.clientX-pad.ox,y=e.clientY-pad.oy,d=Math.hypot(x,y);if(d>82){pad.ox+=x*(1-82/d);pad.oy+=y*(1-82/d);x*=82/d;y*=82/d;d=82;const b=$('pad').getBoundingClientRect();spot(pad.ox-b.left,pad.oy-b.top,1)}
+ knob.style.transform=`translate(${x*.7}px,${y*.7}px)`;const f=d>9?Math.min(1,(d-9)/46)/d:0;pad.x=x*f;pad.y=y*f;sync()}
+$('pad').addEventListener('pointerdown',e=>{if(pad.id!=null)return;wake();pad.id=e.pointerId;try{$('pad').setPointerCapture(e.pointerId)}catch(_){}
+ const b=$('pad').getBoundingClientRect(),[hx,hy]=home(),near=Math.hypot(e.clientX-b.left-hx,e.clientY-b.top-hy)<90;
+ pad.ox=near?b.left+hx:e.clientX;pad.oy=near?b.top+hy:e.clientY;spot(pad.ox-b.left,pad.oy-b.top,1);push(e)});
+$('pad').addEventListener('pointermove',e=>{if(e.pointerId==pad.id)push(e)});
+for(const n of['pointerup','pointercancel','lostpointercapture'])$('pad').addEventListener(n,e=>{if(e.pointerId==pad.id){pad.id=null;rest();sync()}});
+// FLY: anywhere on the right side counts, so a small thumb can't miss. Pushing the stick well up flies too.
+const thumbs=new Set(),held=new Set();
+function clearKeys(){thumbs.clear();held.clear();pad.id=null;rest();sync()}
+function sync(){for(const k in keys)keys[k]=+held.has(k);if(thumbs.size||pad.y<-.6)keys.up=1;$('up').classList.toggle('on',!!keys.up)}
+$('fly').addEventListener('pointerdown',e=>{wake();thumbs.add(e.pointerId);try{$('fly').setPointerCapture(e.pointerId)}catch(_){}sync()});
+for(const n of['pointerup','pointercancel','lostpointercapture'])$('fly').addEventListener(n,e=>{if(thumbs.delete(e.pointerId))sync()});
+for(const id of['game','keys'])for(const n of['touchstart','touchmove'])$(id).addEventListener(n,e=>e.preventDefault(),{passive:false});
+addEventListener('pointerdown',e=>{wake();const t=e.pointerType!='mouse';if(t!=touch){touch=t;size()}},true);
+addEventListener('contextmenu',e=>e.preventDefault());
+const MAP={ArrowUp:'up',KeyW:'up',Space:'up',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.code=='Escape'||e.code=='KeyP'){pause(!g.paused);return}const k=MAP[e.code];if(!k||g.mode=='menu'||!$('card').hidden)return;e.preventDefault();wake();if(touch){touch=false;size()}held.add(k);sync()});
+addEventListener('keyup',e=>{const k=MAP[e.code];if(k&&held.delete(k))sync()});
+addEventListener('blur',clearKeys);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!g.paused)pause(true)});
+$('start').onclick=()=>play(g.lv);
+$('levels').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)play(+b.dataset.i)};
+$('pause').onclick=()=>pause(true);
+$('pause').addEventListener('pointerdown',e=>{if(e.pointerType=='touch')pause(true)}); // an iPad sends no click while a thumb is on the joystick
+$('home').onclick=menu;
+$('next').onclick=()=>{if(g.paused)pause(false);else play(g.mode=='done'&&g.lv<LV.length-1?g.lv+1:g.lv)};
+const speaker=()=>{$('mute').innerHTML=`<svg viewBox="0 0 12 12"><path d="M0 4h2V3h1V2h1V1h2v10H4v-1H3V9H2V8H0z${save.mute?'M7 4h1v1h1v1h1V5h1V4h1v1h-1v1h-1v1h1v1h1v1h-1V8h-1V7H9v1H8v1H7V8h1V7h1V6H8V5H7z':'M7 4h1v4H7zM9 2h1v8H9z'}"/></svg>`;$('mute').setAttribute('aria-label',save.mute?'Turn sound on':'Turn sound off')};
+$('mute').onclick=()=>{save.mute=!save.mute;store();wake();if(out)out.gain.value=save.mute?0:.5;speaker()};
+
+// ---------- go ----------
+{const h=$('hero').getContext('2d');h.drawImage(SHIP,4,2);h.fillStyle='#ff8a3c';h.fillRect(8,19,5,7);h.fillStyle='#ffd84a';h.fillRect(9,19,3,6);h.fillStyle='#fff';h.fillRect(10,19,1,4);h.fillStyle='#ff8a3c';h.fillRect(9,27,1,2);h.fillRect(12,28,1,1)}
+speaker();menu();
+let last=0,acc=0;
+function frame(t){const d=Math.min(.05,(t-last)/1000||0);last=t;if(!g.paused){acc+=d;while(acc>=1/120){step(1/120);acc-=1/120}}
+ if(jet)jet.gain.setTargetAtTime(keys.up&&g.mode=='fly'&&!g.paused?.3:0,ac.currentTime,.04);draw();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+// if a new version reloads the page mid-flight, start that same level again
+window.claude?.hot?.snapshot?.(()=>({lv:g.mode=='menu'?-1:g.lv}));
+window.claude?.hot?.ready?.(d=>{if(d&&d.lv>=0&&d.lv<LV.length){play(d.lv);pause(true)}});
+/*TEST*/
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+// Written by build.py. FILES lists every file with a fingerprint, so an update only fetches what changed.
+const FILES={
+"fonts/04f6a677b990.woff2": "6e5d91b880",
+"fonts/0bc4139f4818.woff2": "da86489501",
+"fonts/1c7f7a224762.woff2": "109748cd9f",
+"fonts/2a30139e9eea.woff2": "141ac42619",
+"fonts/2d81a5052a7d.woff2": "6f07a78dcf",
+"fonts/306815e76fd7.woff2": "f30b46d991",
+"fonts/57f464a47252.woff2": "c67f965735",
+"fonts/6087bc492644.woff2": "d50c77216b",
+"fonts/691403978adb.woff2": "4ac069c02e",
+"fonts/70302b28e400.woff2": "45087ba86e",
+"fonts/704929a4a85b.woff2": "18d3a1b3ec",
+"fonts/752b9e1a2d40.woff2": "3de355383f",
+"fonts/7b6d6cd124e1.woff2": "08189e4fe5",
+"fonts/86d54e83a38c.woff2": "909ab64421",
+"fonts/9607c6ecd9b5.woff2": "cc789b39d2",
+"fonts/983902d8e059.woff2": "195f2e7bfd",
+"fonts/a1bdbbe6939c.woff2": "5f32ce3bcc",
+"fonts/a329905f94d6.woff2": "3fd1856fdd",
+"fonts/b48af819f222.woff2": "f58741b64d",
+"fonts/b5a7e427be1d.woff2": "03ca576cbd",
+"fonts/c30478848d37.woff2": "f8ab41e607",
+"fonts/c57139b3174c.woff2": "57044ac146",
+"fonts/de774fab8ce4.woff2": "921e47f437",
+"fonts/e54f8e4289da.woff2": "77a2519968",
+"fonts/edfd9d29212e.woff2": "07a72999ea",
+"fonts/f7d52ff5ba4e.woff2": "61aae28534",
+"fonts/fa22333e170d.woff2": "90adc273f0",
+"fonts/faca6cd49303.woff2": "6f72345021",
+"games/astro-squids/index.html": "9eed92ed42",
+"games/block-builder/index.html": "8a02aceb67",
+"games/block-builder/voice.mp3": "17fd73fc17",
+"games/crumb-racers/index.html": "ad23508be7",
+"games/drawing-pad/index.html": "d6857631ad",
+"games/felix-game/index.html": "45379ad8a5",
+"games/felix-game/voice.mp3": "5a892613c3",
+"games/marble-run/index.html": "e6f68359a4",
+"games/marble-run/voice.mp3": "598f127dfa",
+"games/octo-piano/index.html": "41fcb7a6f0",
+"games/octo-piano/music/ascend.mp3": "f20fb7b6b0",
+"games/octo-piano/music/jam.mp3": "821b8c7e5e",
+"games/octo-piano/music/kraken.mp3": "1ae1a8f323",
+"games/octo-piano/music/over.mp3": "1d00076d12",
+"games/octo-piano/music/reef.mp3": "d2b9cac176",
+"games/octo-piano/music/temple.mp3": "04c058b796",
+"games/octo-piano/music/trance.mp3": "298d6efe62",
+"games/octo-piano/music/utopia.mp3": "4ed8c87b53",
+"games/peg-knight/index.html": "ecd4cd4d21",
+"games/phonics-keyboard/index.html": "5b084286ea",
+"games/phonics-keyboard/phonics.js": "5c00be6c8a",
+"games/phonics-keyboard/voice/index.js": "3ed7b4818c",
+"games/phonics-keyboard/voice/sounds.wav": "892f5c59a6",
+"games/phonics-keyboard/voice/words-a.mp3": "21b404867b",
+"games/phonics-keyboard/voice/words-b.mp3": "6d16adaf4d",
+"games/phonics-keyboard/voice/words-c.mp3": "605fcf2243",
+"games/phonics-keyboard/voice/words-d.mp3": "2c0664fc77",
+"games/phonics-keyboard/voice/words-e.mp3": "4a7db3b891",
+"games/phonics-keyboard/voice/words-f.mp3": "2c47adc1b3",
+"games/phonics-keyboard/voice/words-g.mp3": "0e29fb53aa",
+"games/phonics-keyboard/voice/words-h.mp3": "6e614132d5",
+"games/phonics-keyboard/voice/words-i.mp3": "f3f258539e",
+"games/phonics-keyboard/voice/words-j.mp3": "519a59c800",
+"games/phonics-keyboard/voice/words-k.mp3": "244b087830",
+"games/phonics-keyboard/voice/words-l.mp3": "76dea802c5",
+"games/phonics-keyboard/voice/words-m.mp3": "8d543e7bbf",
+"games/phonics-keyboard/voice/words-n.mp3": "02beec34f8",
+"games/phonics-keyboard/voice/words-o.mp3": "2a3dcfe396",
+"games/phonics-keyboard/voice/words-p.mp3": "ad0faf6841",
+"games/phonics-keyboard/voice/words-q.mp3": "eec304c09d",
+"games/phonics-keyboard/voice/words-r.mp3": "55111d1384",
+"games/phonics-keyboard/voice/words-s.mp3": "c3cee07786",
+"games/phonics-keyboard/voice/words-t.mp3": "22955c2718",
+"games/phonics-keyboard/voice/words-u.mp3": "c2369f441c",
+"games/phonics-keyboard/voice/words-v.mp3": "182a42605b",
+"games/phonics-keyboard/voice/words-w.mp3": "7447214a77",
+"games/phonics-keyboard/voice/words-x.mp3": "e69263472c",
+"games/phonics-keyboard/voice/words-y.mp3": "294595b318",
+"games/phonics-keyboard/voice/words-z.mp3": "1662edd099",
+"games/pip-lights/index.html": "364ca818e7",
+"games/rocket-game/index.html": "31716d9dd4",
+"games/rocket-hopper/index.html": "9de836a3d7",
+"games/skills-quest/clips.js": "22cd5cebf8",
+"games/skills-quest/data.js": "58f0c298f5",
+"games/skills-quest/index.html": "c1a6efc463",
+"games/skills-quest/quest.js": "85a17693bb",
+"games/skills-quest/voice.mp3": "7964ea0d6b",
+"games/submarine-rescue/index.html": "2cb405bde1",
+"games/submarine-rescue/voice.mp3": "87a46c4467",
+"icon-180.png": "3b76c7621c",
+"icon-192.png": "d188100385",
+"icon-512.png": "df68c66f3f",
+"index.html": "c8ae7a9b30",
+"manifest.webmanifest": "ba4b370c1e",
+"pics/blocks.jpg": "2a569843bc",
+"pics/drawing.jpg": "37fe68caa7",
+"pics/felix.jpg": "7a25cdd62c",
+"pics/hopper.png": "df37006e53",
+"pics/keyboard.jpg": "070e97af29",
+"pics/marble.jpg": "3782802fb2",
+"pics/neptune.jpg": "38833fd139",
+"pics/peg.jpg": "4a7773cc43",
+"pics/piano.jpg": "6db4056f7e",
+"pics/pip.jpg": "2500fa966d",
+"pics/quest.jpg": "a4242a5717",
+"pics/racers.jpg": "cd748f433b",
+"pics/squids.jpg": "31b921e451",
+"pics/submarine.jpg": "158ed6bcc0",
+"shell.css": "6260725f36",
+"shell.js": "016b93628a"
+};
+const CACHE='felix-games',base=self.registration.scope,key=p=>base+p+'?v='+FILES[p];
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const c=await caches.open(CACHE),todo=Object.keys(FILES);
+ const worker=async()=>{for(let p;p=todo.shift();){
+  if(await c.match(key(p)))continue;                      // a download that was cut off carries on where it stopped
+  const r=await fetch(base+p,{cache:'no-cache'});if(!r.ok)throw Error(p+' '+r.status);
+  await c.put(key(p),r)}};
+ await Promise.all([worker(),worker(),worker(),worker()]);
+})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ const c=await caches.open(CACHE),keep=new Set(Object.keys(FILES).map(key));
+ for(const r of await c.keys())if(!keep.has(r.url))await c.delete(r);
+ await self.clients.claim();
+})()));
+self.addEventListener('fetch',e=>{
+ if(e.request.method!='GET')return;
+ const u=new URL(e.request.url);u.search=u.hash='';
+ if(!u.href.startsWith(base))return;
+ let p=decodeURIComponent(u.href.slice(base.length));if(!p||p.endsWith('/'))p+='index.html';
+ if(p in FILES)e.respondWith(caches.open(CACHE).then(c=>c.match(key(p))).then(r=>r||fetch(e.request)));
+});

@@ -1,0 +1,44 @@
+// The app around the games. Each game runs in its own frame below the clock strip, so it never leaves the app.
+{
+const $=i=>document.getElementById(i),stage=$('stage'),hall=$('hall');
+const standalone=navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let frame=null,from='inset(0)',busy=false;
+
+function play(id,el){
+ const g=GAMES.find(g=>g.id==id);if(!g||busy||frame)return;
+ busy=true;
+ const b=el?.getBoundingClientRect();
+ from=b?`inset(${Math.max(0,b.top)}px ${Math.max(0,innerWidth-b.right)}px ${Math.max(0,innerHeight-b.bottom)}px ${Math.max(0,b.left)}px round 28px)`:'inset(40% round 28px)';
+ stage.className='';stage.style.cssText=`background:${g.bar};clip-path:${calm?'inset(0)':from}`;
+ stage.innerHTML='';
+ const img=new Image;img.src=g.pic;img.alt='';if(g.pixel)img.className='pixel';
+ frame=document.createElement('iframe');frame.title=g.name;frame.allow='autoplay; fullscreen';
+ const f=frame,show=()=>{if(f!==frame||stage.classList.contains('on'))return;stage.classList.add('on');try{f.contentWindow.focus()}catch(e){}};
+ frame.onload=()=>setTimeout(show,calm?0:260);
+ frame.src='games/'+g.id+'/index.html';
+ stage.append(frame,img);stage.hidden=false;stage.offsetWidth;
+ stage.style.clipPath='inset(0)';
+ setTimeout(()=>{busy=false},500);
+}
+function home(next){
+ if(!frame||busy)return;
+ busy=true;const f=frame;
+ try{f.contentWindow.dispatchEvent(new Event('pagehide'))}catch(e){}      // lets the drawing pad save first
+ stage.style.opacity=0;
+ setTimeout(()=>{f.remove();frame=null;stage.hidden=true;stage.innerHTML='';stage.style.cssText='';busy=false;if(next)play(next)},700);
+}
+hall.addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(b)play(b.dataset.play,b)});
+addEventListener('message',e=>{if(e.origin!==location.origin||!frame||e.source!==frame.contentWindow)return;
+ if(e.data=='app:home')home();else if(typeof e.data=='string'&&e.data.startsWith('app:play:'))home(e.data.slice(9))});
+for(const n of['gesturestart','dblclick'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
+
+const splash=$('splash');
+setTimeout(()=>{splash.style.opacity=0;setTimeout(()=>splash.hidden=true,360)},calm?200:900);
+if(!standalone&&/iPad|iPhone|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)$('add').hidden=false;
+$('skip').onclick=()=>$('add').hidden=true;
+
+// Keeps a copy of every game on the device, so they open at once and work with no internet.
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+navigator.storage?.persist?.().catch(()=>{});
+}

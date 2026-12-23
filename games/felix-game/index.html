@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Felix's Learning Island</title>
+<style>@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(../../fonts/b5a7e427be1d.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(../../fonts/983902d8e059.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../../fonts/b5a7e427be1d.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../../fonts/983902d8e059.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(../../fonts/b5a7e427be1d.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(../../fonts/983902d8e059.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}</style>
+<style>
+:root{color-scheme:light;--sky:#5ec4f0;--sky2:#a9e2f8;--sun:#ffc928;--grass:#4cc261;--grass2:#2f9e48;--ink:#1d2b4f;--card:#fff;--pink:#ff5d8f;--orange:#ff8a1f}
+:root[data-theme=dark]{--sky:#24407a;--sky2:#3a5fa6;--grass:#2f8f48;--grass2:#1f6a33;--card:#fdfbf4}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%}
+body{margin:0;font:600 18px/1.3 "Baloo 2",system-ui,sans-serif;color:var(--ink);background:linear-gradient(var(--sky) 0%,var(--sky2) 62%,var(--grass) 62%,var(--grass2) 100%);overflow:hidden;padding:0px env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+#app{height:100%;display:flex;flex-direction:column;max-width:1240px;margin:0 auto;padding:12px 16px 16px}
+header{display:flex;align-items:center;gap:12px;min-height:64px}
+h1{font-size:clamp(28px,4.5vw,48px);line-height:1.05;margin:0;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.18);flex:1}
+.pill{background:#fff;border-radius:40px;padding:6px 16px;display:flex;align-items:center;gap:6px;font-size:24px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.round{width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.15);display:grid;place-items:center;font-size:26px}
+.round:active,.tile:active,.big:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.15)}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;position:relative}
+/* home */
+.levels{display:flex;gap:10px;background:rgba(255,255,255,.55);padding:6px;border-radius:40px}
+.levels button{padding:8px 22px;border-radius:30px;font-size:20px;font-weight:700}
+.levels button[aria-pressed=true]{background:var(--ink);color:#fff}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;width:min(100%,820px)}
+.big{background:var(--card);border-radius:28px;padding:16px;display:flex;align-items:center;gap:14px;box-shadow:0 6px 0 rgba(0,0,0,.15);text-align:left;font-size:clamp(20px,2.6vw,28px);font-weight:800;min-height:120px}
+.big svg{width:clamp(64px,9vw,96px);height:auto;flex:none}
+.big small{display:block;font-size:16px;font-weight:600;opacity:.7}
+.big[disabled]{opacity:.45}
+/* play */
+.bubble{background:#fff;border-radius:26px;padding:12px 22px;font-size:clamp(24px,3.6vw,38px);font-weight:800;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.12);display:flex;align-items:center;gap:12px;max-width:100%}
+.stage{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:10px;min-height:150px;max-width:900px}
+.stage svg{width:clamp(56px,9vw,96px);height:auto}
+.answers{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.tile{width:clamp(110px,17vw,160px);aspect-ratio:1;border-radius:30px;background:var(--card);font-size:clamp(56px,9vw,92px);font-weight:800;box-shadow:0 6px 0 rgba(0,0,0,.15);display:grid;place-items:center;transition:transform .1s}
+.tile svg{width:72%;height:auto}
+.tile.right{background:#b8f5c4;animation:pop .4s}
+.tile.wrong{animation:shake .4s;background:#ffd6d6}
+@keyframes pop{50%{transform:scale(1.15)}}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.owl{position:absolute;left:0;bottom:0;width:clamp(90px,14vw,150px)}
+.owl.happy{animation:hop .6s 2}
+@keyframes hop{50%{transform:translateY(-24px) rotate(-6deg)}}
+.dots{display:grid;grid-template-columns:repeat(5,22px);gap:6px}
+.dots i{width:22px;height:22px;border-radius:50%;background:var(--orange)}
+.dots.b i{background:var(--pink)}
+.sum{display:flex;align-items:center;gap:18px;font-size:clamp(48px,8vw,84px);font-weight:800;background:#fff;border-radius:30px;padding:10px 28px;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+.progress{display:flex;gap:8px}
+.progress span{width:28px;height:28px}
+/* celebrate */
+#vlist{overflow-y:auto;display:grid;gap:8px;padding:4px}
+#party{position:fixed;inset:0;display:none;place-items:center;background:rgba(29,43,79,.55);z-index:5}
+#party.on{display:grid}
+#party .card{background:#fff;border-radius:36px;padding:28px 36px;text-align:center;max-width:90vw}
+#party h2{font-size:clamp(36px,6vw,56px);margin:0;line-height:1.05}
+#party .big{justify-content:center;margin-top:16px;background:var(--sun)}
+.confetti{position:fixed;top:-20px;width:14px;height:20px;border-radius:3px;z-index:6;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (max-width:560px){.games{grid-template-columns:1fr}.big{min-height:90px}.owl{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* back to the games dashboard */
+.allg{display:inline-flex;align-items:center;gap:9px;flex:none;text-decoration:none;white-space:nowrap;color:inherit;-webkit-touch-callout:none}.allg svg{width:26px;height:26px;flex:none;fill:currentColor}
+.allg{background:#fff;color:var(--ink);border-radius:40px;height:56px;padding:0 20px 0 14px;font-size:20px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.15)}.allg:active{transform:translateY(3px)}[hidden]{display:none!important}
+@media(max-width:760px){.allg{width:56px;padding:0;justify-content:center}.allg span{display:none}}
+</style>
+<meta name="robots" content="noindex">
+<style>html,body{overscroll-behavior:none}</style>
+<script>
+// Inside the app, "All games" and links to other games go back through the app instead of opening a web page.
+document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#app-"]');if(!a)return;e.preventDefault();
+ if(parent===self)location.href='../../';else parent.postMessage(a.hash.slice(1).replace(/^app-play-/,'app:play:').replace(/^app-home$/,'app:home'),location.origin)},true);
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+</script>
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="allg" href="#app-home" aria-label="All games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg><span>All games</span></a>
+    <button class="round" id="home" aria-label="Home" hidden>
+      <svg width="30" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="#1d2b4f"/></svg>
+    </button>
+    <h1>Felix's Learning Island</h1>
+    <div class="pill" aria-label="Stars"><svg width="30" viewBox="0 0 24 24"><path id="starPath" d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="#ffc928" stroke="#e0a400" stroke-width="1.2"/></svg><span id="stars">0</span></div>
+    <button class="round" id="sound" aria-label="Sound on or off">
+      <svg width="30" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#1d2b4f"/><path id="waves" d="M16 8c1.5 1.2 1.5 6.8 0 8M18.5 5.5c3 2.5 3 10.5 0 13" stroke="#1d2b4f" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+  <main id="main"></main>
+</div>
+<div id="party" role="dialog" aria-modal="true"><div class="card">
+  <h2>Well done, Felix!</h2>
+  <p id="partyMsg" style="font-size:22px;margin:10px 0 0"></p>
+  <button class="big" id="again">Play again</button>
+</div></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const main = $('#main');
+const COLORS = {red:'#ef3b3b',blue:'#2f7bf2',yellow:'#ffd21f',green:'#3bbf52',orange:'#ff8a1f',purple:'#9b4fe0',pink:'#ff6fae'};
+const SHAPES = ['circle','square','triangle','star','heart'];
+/* Phonics: [sound as the voice should say it, example word]. Order follows UK "Letters and Sounds" phase 2 then 3. */
+const PHONICS = {s:['sss','snake'],a:['a','ant'],t:['tuh','tiger'],p:['puh','pig'],i:['ih','insect'],n:['nnn','nest'],m:['mmm','moon'],d:['duh','dog'],g:['guh','goat'],o:['o','octopus'],c:['kuh','cat'],k:['kuh','kite'],e:['eh','egg'],u:['uh','umbrella'],r:['rrr','rabbit'],h:['huh','hat'],b:['buh','ball'],f:['fff','fish'],l:['lll','lion'],j:['juh','jelly'],v:['vvv','van'],w:['wuh','web'],y:['yuh','yo-yo'],z:['zzz','zebra']};
+const LITTLE_SOUNDS = 'satpinmdgo'.split('');
+const ROUND = 5;
+
+let state = {stars:0, level:'little', soundOn:true};
+try { Object.assign(state, JSON.parse(localStorage.getItem('felixGame')||'{}')); } catch(e){}
+const save = () => { try { localStorage.setItem('felixGame', JSON.stringify(state)); } catch(e){} };
+
+let game=null, q=null, done=0, busy=false;
+
+/* ---------- drawing ---------- */
+const shapeSvg = (shape, fill) => {
+  const s = {
+    circle:`<circle cx="50" cy="50" r="40"/>`,
+    square:`<rect x="12" y="12" width="76" height="76" rx="8"/>`,
+    triangle:`<path d="M50 8 92 88H8z" stroke-linejoin="round"/>`,
+    star:`<path d="M50 6l12 27 29 3-22 20 7 29-26-15-26 15 7-29L9 36l29-3z"/>`,
+    heart:`<path d="M50 88S8 62 8 34c0-14 11-24 23-24 9 0 15 5 19 12 4-7 10-12 19-12 12 0 23 10 23 24 0 28-42 54-42 54z"/>`
+  }[shape];
+  return `<svg viewBox="0 0 100 100"><g fill="${fill}" stroke="rgba(0,0,0,.25)" stroke-width="3">${s}</g></svg>`;
+};
+const balloon = c => `<svg viewBox="0 0 60 110"><path d="M30 78q-4 14 2 30" stroke="#555" stroke-width="2" fill="none"/><ellipse cx="30" cy="38" rx="26" ry="32" fill="${c}"/><path d="M26 70h8l-4 8z" fill="${c}"/><ellipse cx="20" cy="26" rx="6" ry="10" fill="#fff" opacity=".45"/></svg>`;
+const owlSvg = `<svg class="owl" id="owl" viewBox="0 0 120 140" aria-hidden="true">
+  <path d="M30 128h60" stroke="#7a4a1c" stroke-width="8" stroke-linecap="round"/>
+  <ellipse cx="60" cy="78" rx="44" ry="50" fill="#a0612c"/>
+  <ellipse cx="60" cy="92" rx="28" ry="32" fill="#f4d7a8"/>
+  <path d="M20 40 28 14l16 20M100 40 92 14 76 34" fill="#a0612c"/>
+  <circle cx="42" cy="56" r="17" fill="#fff"/><circle cx="78" cy="56" r="17" fill="#fff"/>
+  <circle cx="45" cy="58" r="8" fill="#1d2b4f"/><circle cx="75" cy="58" r="8" fill="#1d2b4f"/>
+  <circle cx="47" cy="55" r="2.5" fill="#fff"/><circle cx="77" cy="55" r="2.5" fill="#fff"/>
+  <path d="M54 70h12l-6 10z" fill="#ff9d1f"/>
+  <path d="M46 124l-6 6M52 124v8M68 124v8M74 124l6 6" stroke="#ff9d1f" stroke-width="4" stroke-linecap="round"/>
+</svg>`;
+const star = (on) => `<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="${on?'#ffc928':'rgba(255,255,255,.6)'}" stroke="${on?'#e0a400':'rgba(0,0,0,.15)'}" stroke-width="1.2"/></svg>`;
+
+/* ---------- sound & voice ---------- */
+const beep = (notes) => {
+  if(!state.soundOn) return;
+  try {
+    wake(); const ctx=vctx;   // effects share the voice's player, so one tap unlocks both
+    notes.forEach(([f,t,d=.15]) => {
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type='triangle'; o.frequency.value=f; o.connect(g); g.connect(ctx.destination);
+      const s=ctx.currentTime+t; g.gain.setValueAtTime(.25,s); g.gain.exponentialRampToValueAtTime(.001,s+d);
+      o.start(s); o.stop(s+d);
+    });
+  } catch(e){}
+};
+const yay = () => beep([[523,0],[659,.1],[784,.2,.3]]);
+const oops = () => beep([[300,0,.2],[220,.15,.25]]);
+/* ---------- recorded voice ----------
+   voice.mp3 holds every spoken line, one small mp3 after another. CLIPS says where each one is: slug of its words
+   -> [first byte, length]. talk() plays one line, or a list of lines one after another, and resolves when it has
+   finished. If a recording can't load, the device's voice reads it. */
+const CLIPS = {"how-many-balloons-can-you-count":[0,23771],"yes-1-balloon":[23771,22727],"yes-2-balloons":[46498,24033],"yes-3-balloons":[70531,24294],"yes-4-balloons":[94825,24033],"yes-5-balloons":[118858,25078],"yes-6-balloons":[143936,24033],"yes-7-balloons":[167969,24816],"yes-8-balloons":[192785,23510],"yes-9-balloons":[216295,24294],"yes-10-balloons":[240589,23771],"which-letter-says":[264360,18547],"yes":[282907,11233],"sss":[294140,10710],"snake":[304850,11494],"a":[316344,8882],"ant":[325226,9927],"tuh":[335153,7053],"tiger":[342206,11233],"puh":[353439,7053],"pig":[360492,8359],"ih":[368851,6531],"insect":[375382,11755],"nnn":[387137,10710],"nest":[397847,10971],"mmm":[408818,10188],"moon":[419006,10188],"duh":[429194,6008],"dog":[435202,8882],"guh":[444084,6008],"goat":[450092,9404],"o":[459496,7314],"octopus":[466810,13061],"kuh":[479871,7053],"cat":[486924,9404],"kite":[496328,10188],"eh":[506516,7314],"egg":[513830,8359],"uh":[522189,7314],"umbrella":[529503,11233],"rrr":[540736,9143],"rabbit":[549879,10710],"huh":[560589,5747],"hat":[566336,9404],"buh":[575740,6008],"ball":[581748,7314],"fff":[589062,7837],"fish":[596899,9927],"lll":[606826,10710],"lion":[617536,11233],"juh":[628769,6531],"jelly":[635300,9404],"vvv":[644704,10710],"van":[655414,10449],"wuh":[665863,7053],"web":[672916,9927],"yuh":[682843,7053],"yo-yo":[689896,11233],"zzz":[701129,10710],"zebra":[711839,10971],"can-you-tap-the-red-circle":[722810,21420],"yes-thats-the-red-circle":[744230,25861],"can-you-tap-the-red-square":[770091,21682],"yes-thats-the-red-square":[791773,25600],"can-you-tap-the-red-triangle":[817373,23249],"yes-thats-the-red-triangle":[840622,27429],"can-you-tap-the-red-star":[868051,21420],"yes-thats-the-red-star":[889471,25600],"can-you-tap-the-red-heart":[915071,21420],"yes-thats-the-red-heart":[936491,25339],"can-you-tap-the-blue-circle":[961830,21420],"yes-thats-the-blue-circle":[983250,25861],"can-you-tap-the-blue-square":[1009111,21420],"yes-thats-the-blue-square":[1030531,25339],"can-you-tap-the-blue-triangle":[1055870,22988],"yes-thats-the-blue-triangle":[1078858,27167],"can-you-tap-the-blue-star":[1106025,20898],"yes-thats-the-blue-star":[1126923,25339],"can-you-tap-the-blue-heart":[1152262,21420],"yes-thats-the-blue-heart":[1173682,25339],"can-you-tap-the-yellow-circle":[1199021,21682],"yes-thats-the-yellow-circle":[1220703,26122],"can-you-tap-the-yellow-square":[1246825,20376],"yes-thats-the-yellow-square":[1267201,26645],"can-you-tap-the-yellow-triangle":[1293846,22988],"yes-thats-the-yellow-triangle":[1316834,28212],"can-you-tap-the-yellow-star":[1345046,21420],"yes-thats-the-yellow-star":[1366466,26122],"can-you-tap-the-yellow-heart":[1392588,21943],"yes-thats-the-yellow-heart":[1414531,26122],"can-you-tap-the-green-circle":[1440653,22204],"yes-thats-the-green-circle":[1462857,26645],"can-you-tap-the-green-square":[1489502,21682],"yes-thats-the-green-square":[1511184,26384],"can-you-tap-the-green-triangle":[1537568,23249],"yes-thats-the-green-triangle":[1560817,27951],"can-you-tap-the-green-star":[1588768,21420],"yes-thats-the-green-star":[1610188,25861],"can-you-tap-the-green-heart":[1636049,21420],"yes-thats-the-green-heart":[1657469,26122],"can-you-tap-the-orange-circle":[1683591,22727],"yes-thats-the-orange-circle":[1706318,27167],"can-you-tap-the-orange-square":[1733485,22204],"yes-thats-the-orange-square":[1755689,26645],"can-you-tap-the-orange-triangle":[1782334,24294],"yes-thats-the-orange-triangle":[1806628,27167],"can-you-tap-the-orange-star":[1833795,22204],"yes-thats-the-orange-star":[1855999,27167],"can-you-tap-the-orange-heart":[1883166,21943],"yes-thats-the-orange-heart":[1905109,26906],"can-you-tap-the-purple-circle":[1932015,22465],"yes-thats-the-purple-circle":[1954480,26906],"can-you-tap-the-purple-square":[1981386,20637],"yes-thats-the-purple-square":[2002023,26906],"can-you-tap-the-purple-triangle":[2028929,23510],"yes-thats-the-purple-triangle":[2052439,28735],"can-you-tap-the-purple-star":[2081174,21420],"yes-thats-the-purple-star":[2102594,26906],"can-you-tap-the-purple-heart":[2129500,21420],"yes-thats-the-purple-heart":[2150920,26906],"can-you-tap-the-pink-circle":[2177826,21159],"yes-thats-the-pink-circle":[2198985,26122],"can-you-tap-the-pink-square":[2225107,21159],"yes-thats-the-pink-square":[2246266,26122],"can-you-tap-the-pink-triangle":[2272388,22465],"yes-thats-the-pink-triangle":[2294853,27951],"can-you-tap-the-pink-star":[2322804,20898],"yes-thats-the-pink-star":[2343702,25861],"can-you-tap-the-pink-heart":[2369563,21159],"yes-thats-the-pink-heart":[2390722,26122],"what-is-1-plus-1":[2416844,21943],"yes-1-plus-1-is-2":[2438787,30302],"what-is-1-plus-2":[2469089,21420],"yes-1-plus-2-is-3":[2490509,30302],"what-is-1-plus-3":[2520811,20898],"yes-1-plus-3-is-4":[2541709,30563],"what-is-1-plus-4":[2572272,20898],"yes-1-plus-4-is-5":[2593170,31869],"what-is-1-plus-5":[2625039,22204],"yes-1-plus-5-is-6":[2647243,31608],"what-is-1-plus-6":[2678851,21943],"yes-1-plus-6-is-7":[2700794,30825],"what-is-1-plus-7":[2731619,19331],"yes-1-plus-7-is-8":[2750950,30563],"what-is-1-plus-8":[2781513,21420],"yes-1-plus-8-is-9":[2802933,30041],"what-is-1-plus-9":[2832974,20376],"yes-1-plus-9-is-10":[2853350,30563],"what-is-2-plus-1":[2883913,20898],"yes-2-plus-1-is-3":[2904811,29780],"what-is-2-plus-2":[2934591,20114],"yes-2-plus-2-is-4":[2954705,29518],"what-is-2-plus-3":[2984223,20114],"yes-2-plus-3-is-5":[3004337,30825],"what-is-2-plus-4":[3035162,20376],"yes-2-plus-4-is-6":[3055538,30825],"what-is-2-plus-5":[3086363,21420],"yes-2-plus-5-is-7":[3107783,30563],"what-is-2-plus-6":[3138346,21682],"yes-2-plus-6-is-8":[3160028,30563],"what-is-2-plus-7":[3190591,20637],"yes-2-plus-7-is-9":[3211228,30563],"what-is-2-plus-8":[3241791,20898],"yes-2-plus-8-is-10":[3262689,30302],"what-is-3-plus-1":[3292991,20637],"yes-3-plus-1-is-4":[3313628,30302],"what-is-3-plus-2":[3343930,20376],"yes-3-plus-2-is-5":[3364306,31086],"what-is-3-plus-3":[3395392,20376],"yes-3-plus-3-is-6":[3415768,31347],"what-is-3-plus-4":[3447115,20637],"yes-3-plus-4-is-7":[3467752,30563],"what-is-3-plus-5":[3498315,19853],"yes-3-plus-5-is-8":[3518168,31347],"what-is-3-plus-6":[3549515,22204],"yes-3-plus-6-is-9":[3571719,31608],"what-is-3-plus-7":[3603327,20637],"yes-3-plus-7-is-10":[3623964,31608],"what-is-4-plus-1":[3655572,20114],"yes-4-plus-1-is-5":[3675686,31086],"what-is-4-plus-2":[3706772,19853],"yes-4-plus-2-is-6":[3726625,31347],"what-is-4-plus-3":[3757972,20114],"yes-4-plus-3-is-7":[3778086,30563],"what-is-4-plus-4":[3808649,19853],"yes-4-plus-4-is-8":[3828502,30302],"what-is-4-plus-5":[3858804,21420],"yes-4-plus-5-is-9":[3880224,30563],"what-is-4-plus-6":[3910787,21420],"yes-4-plus-6-is-10":[3932207,30563],"what-is-5-plus-1":[3962770,20114],"yes-5-plus-1-is-6":[3982884,31347],"what-is-5-plus-2":[4014231,20114],"yes-5-plus-2-is-7":[4034345,31086],"what-is-5-plus-3":[4065431,20376],"yes-5-plus-3-is-8":[4085807,30825],"what-is-5-plus-4":[4116632,20376],"yes-5-plus-4-is-9":[4137008,30563],"what-is-5-plus-5":[4167571,21420],"yes-5-plus-5-is-10":[4188991,30563],"what-is-6-plus-1":[4219554,19853],"yes-6-plus-1-is-7":[4239407,30563],"what-is-6-plus-2":[4269970,18547],"yes-6-plus-2-is-8":[4288517,31347],"what-is-6-plus-3":[4319864,20376],"yes-6-plus-3-is-9":[4340240,31608],"what-is-6-plus-4":[4371848,20114],"yes-6-plus-4-is-10":[4391962,31086],"what-is-7-plus-1":[4423048,20376],"yes-7-plus-1-is-8":[4443424,30825],"what-is-7-plus-2":[4474249,20376],"yes-7-plus-2-is-9":[4494625,30825],"what-is-7-plus-3":[4525450,20376],"yes-7-plus-3-is-10":[4545826,30825],"what-is-8-plus-1":[4576651,20114],"yes-8-plus-1-is-9":[4596765,30563],"what-is-8-plus-2":[4627328,20376],"yes-8-plus-2-is-10":[4647704,30041],"what-is-9-plus-1":[4677745,20376],"yes-9-plus-1-is-10":[4698121,30302],"oops-try-again":[4728423,21159],"well-done-felix-you-are-a-superstar":[4749582,38922],"big-kid-mode":[4788504,15412],"little-kid-mode":[4803916,14890]};
+const slug = t => t.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
+let vctx, turn=0, playing=null;
+const wake = () => { try {
+  vctx ??= new (window.AudioContext||window.webkitAudioContext)();
+  if(vctx.state!=='running') vctx.resume();
+} catch(e){} };
+for(const ev of ['pointerdown','touchend','keydown']) addEventListener(ev, wake, true);
+// ---- sound in silent mode ----
+// iPhone and iPad mute Web Audio in silent mode. Two things switch the page to "playback" sound, which is heard anyway:
+// the audio session type (newer iOS), and a silent looping clip started by a tap (iOS 18 and earlier).
+// iOS only lets sound start as a finger lifts, so this runs on every lift, tap and key press.
+function silentModeFix(getPlayer,dropPlayer,wakePlayer){
+  const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+  const playback=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}};
+  let clip=null,checking=0;
+  function silentClip(){
+    if(!IOS)return;
+    if(!clip){
+      const n=22050,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
+      w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,n,true);v.setUint32(28,n,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+      let t='';for(const x of b)t+=String.fromCharCode(x);
+      clip=document.createElement('audio');clip.setAttribute('playsinline','');clip.setAttribute('x-webkit-airplay','deny');clip.disableRemotePlayback=true;clip.preload='auto';clip.loop=true;clip.src='data:audio/wav;base64,'+btoa(t);
+    }
+    if(clip.paused){const q=clip.play();if(q)q.catch(()=>{})}
+  }
+  function unlock(){
+    playback();silentClip();wakePlayer();
+    const a=getPlayer();if(!a||checking)return;
+    const t0=a.currentTime;
+    checking=setTimeout(()=>{checking=0;       // a player that says it runs but is stuck is swapped for a new one
+      if(a===getPlayer()&&!document.hidden&&a.state=='running'&&a.currentTime==t0){try{a.close()}catch(e){}dropPlayer();wakePlayer()}},900);
+  }
+  playback();
+  for(const k of['touchend','pointerup','click','keydown'])addEventListener(k,unlock,true);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clip?.pause()});
+}
+silentModeFix(()=>vctx,()=>{vctx=null},wake);
+let pack;
+const fetchPack = () => pack ??= fetch('voice.mp3').then(r => { if(!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { pack=null; return null; });
+fetchPack();
+// a copy of voice.mp3 can gain a tag at its front, so count from the end of the file
+const packSize = Math.max(0,...Object.values(CLIPS).map(c=>c[0]+c[1]));
+const load = async t => { const c=CLIPS[slug(t)], all=c && await fetchPack(); if(!all) return null;
+  const at=all.byteLength-packSize+c[0]; return all.slice(at,at+c[1]); };
+const quiet = () => { turn++; try { playing?.stop(); } catch(e){} playing=null; try { speechSynthesis.cancel(); } catch(e){} };
+const robot = t => new Promise(done => { try {
+  const u=new SpeechSynthesisUtterance(t); u.lang='en-GB'; u.rate=.9; u.onend=u.onerror=done; speechSynthesis.speak(u); setTimeout(done,8000);
+} catch(e){ done(); } });
+const talk = async lines => {
+  quiet(); wake(); const my=turn; lines=[].concat(lines);
+  for(const t of lines){
+    const raw=await load(t); if(my!==turn) return;
+    let buf=null; try { buf = raw && await vctx.decodeAudioData(raw); } catch(e){}
+    if(my!==turn) return;
+    if(!buf){ await robot(t); if(my!==turn) return; continue; }
+    await new Promise(done => { playing=vctx.createBufferSource(); playing.buffer=buf; playing.connect(vctx.destination);
+      playing.onended=done; playing.start(); setTimeout(done, buf.duration*1000+400); });
+    if(my!==turn) return;
+  }
+};
+const say = lines => state.soundOn ? talk(lines) : Promise.resolve();
+
+/* ---------- helpers ---------- */
+const rnd = n => Math.floor(Math.random()*n);
+const pick = a => a[rnd(a.length)];
+const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const options = (right, pool, n) => shuffle([right, ...shuffle(pool.filter(x=>x!==right)).slice(0,n-1)]);
+const big = () => state.level==='big';
+
+/* ---------- games ---------- */
+const GAMES = {
+  count:{name:'Counting', sub:'How many balloons?', icon:balloon('#ff5d8f'), make(){
+    const max = big()?10:5, n = 1+rnd(max), c = pick(Object.values(COLORS));
+    const nums = Array.from({length:max+1},(_, i)=>i).slice(1);
+    return {text:'How many balloons?', speak:'How many balloons can you count?',
+      stage:Array.from({length:n},()=>balloon(c)).join(''),
+      choices:options(n, nums, big()?4:3).map(v=>({v, html:v})), answer:n,
+      praise:`Yes! ${n} balloon${n>1?'s':''}!`};
+  }},
+  letters:{name:'Letter sounds', sub:'Phonics: which letter says it?', icon:`<svg viewBox="0 0 100 100"><rect x="8" y="8" width="84" height="84" rx="20" fill="#2f7bf2"/><text x="50" y="72" font-size="64" font-family="Baloo 2,sans-serif" font-weight="800" fill="#fff" text-anchor="middle">s</text></svg>`, make(){
+    const pool = big()? Object.keys(PHONICS).filter(x=>x!=='k') : LITTLE_SOUNDS;
+    const L = pick(pool), [snd, word] = PHONICS[L];
+    // c and k make the same sound, so never offer both
+    const others = pool.filter(x => !(L==='c'&&x==='k') && !(L==='k'&&x==='c'));
+    return {text:'Which letter makes this sound?', speak:['Which letter says', snd, snd, snd, word],
+      stage:'', choices:options(L,others,big()?4:3).map(v=>({v, html:v})), answer:L,
+      praise:['Yes!', snd, snd, word]};
+  }},
+  shapes:{name:'Colours & shapes', sub:'Tap the right one', icon:shapeSvg('star','#ffd21f'), make(){
+    const cols = big()? Object.keys(COLORS) : ['red','blue','yellow','green'];
+    const shapes = big()? SHAPES : ['circle','square','triangle','star'];
+    const items = new Map();
+    while(items.size < (big()?4:3)){ const c=pick(cols), s=pick(shapes); items.set(c+' '+s,{c,s}); }
+    const list=[...items.values()], t=pick(list);
+    return {text:`Tap the ${t.c} ${t.s}`, speak:`Can you tap the ${t.c} ${t.s}?`, stage:'',
+      choices:shuffle(list).map(x=>({v:x.c+x.s, html:shapeSvg(x.s,COLORS[x.c])})), answer:t.c+t.s,
+      praise:`Yes! That's the ${t.c} ${t.s}!`};
+  }},
+  adding:{name:'Adding', sub:'Put them together', icon:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#3bbf52"/><path d="M50 26v48M26 50h48" stroke="#fff" stroke-width="12" stroke-linecap="round"/></svg>`, make(){
+    const lim = big()?10:5, a=1+rnd(lim-1), b=1+rnd(lim-a);
+    const dots = (n,cls) => `<div class="dots ${cls}">${'<i></i>'.repeat(n)}</div>`;
+    const nums = Array.from({length:lim+1},(_, i)=>i).slice(1);
+    return {text:`What is ${a} + ${b}?`, speak:`What is ${a} plus ${b}?`,
+      stage:`<div class="sum">${dots(a,'')}<span>+</span>${dots(b,'b')}</div>`,
+      choices:options(a+b, nums, big()?4:3).map(v=>({v, html:v})), answer:a+b,
+      praise:`Yes! ${a} plus ${b} is ${a+b}!`};
+  }}
+};
+
+/* ---------- screens ---------- */
+const showHome = () => {
+  game=null; $('#home').hidden=true; $('.allg').hidden=false;
+  main.innerHTML = `
+    <div class="levels" role="group" aria-label="Level">
+      <button data-l="little" aria-pressed="${state.level==='little'}">Little (3 to 4)</button>
+      <button data-l="big" aria-pressed="${state.level==='big'}">Big (5 to 6)</button>
+    </div>
+    <div class="games">${Object.entries(GAMES).map(([k,g])=>
+      `<button class="big" data-g="${k}">${g.icon}<span>${g.name}<small>${g.sub}</small></span></button>`).join('')}
+    </div>${owlSvg}`;
+};
+const showQuestion = () => {
+  busy=false; q = GAMES[game].make();
+  main.innerHTML = `
+    <div class="progress">${Array.from({length:ROUND},(_, i)=>`<span>${star(i<done)}</span>`).join('')}</div>
+    <div class="bubble"><span>${q.text}</span>
+      <button class="round" id="again-say" aria-label="Say it again" style="width:48px;height:48px;flex:none">
+        <svg width="24" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#1d2b4f"/></svg></button></div>
+    <div class="stage">${q.stage}</div>
+    <div class="answers">${q.choices.map(c=>`<button class="tile" data-v="${c.v}">${c.html}</button>`).join('')}</div>
+    ${owlSvg}`;
+  say(q.speak);
+};
+const start = (g) => { game=g; done=0; $('#home').hidden=false; $('.allg').hidden=true; showQuestion(); };
+
+const answer = (btn) => {
+  if(busy) return;
+  if(btn.dataset.v == q.answer){
+    busy=true; btn.classList.add('right'); $('#owl')?.classList.add('happy');
+    yay(); const said=say(q.praise), round=q; state.stars++; done++; save(); $('#stars').textContent=state.stars;
+    const pause = ms => new Promise(r=>setTimeout(r,ms));
+    // let the owl finish before moving on, unless Felix has gone home meanwhile
+    Promise.all([pause(1700), Promise.race([said, pause(6000)])]).then(()=>{ if(game && q===round) done>=ROUND ? celebrate() : showQuestion(); });
+  } else {
+    btn.classList.remove('wrong'); void btn.offsetWidth; btn.classList.add('wrong');
+    oops(); say('Oops, try again!');
+  }
+};
+const celebrate = () => {
+  $('#partyMsg').textContent = `You finished ${GAMES[game].name}! You have ${state.stars} stars.`;
+  $('#party').classList.add('on');
+  beep([[523,0],[659,.12],[784,.24],[1047,.36,.5]]);
+  say(`Well done Felix! You are a superstar!`);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    for(let i=0;i<60;i++){ const d=document.createElement('i'); d.className='confetti';
+      d.style.left=Math.random()*100+'vw'; d.style.background=pick(Object.values(COLORS));
+      d.style.animationDuration=(1.5+Math.random()*2)+'s'; d.style.animationDelay=Math.random()*.6+'s';
+      document.body.appendChild(d); setTimeout(()=>d.remove(),4500); }
+};
+
+/* ---------- events ---------- */
+main.addEventListener('click', e => {
+  const l=e.target.closest('[data-l]'), g=e.target.closest('[data-g]'), t=e.target.closest('.tile');
+  if(l){ state.level=l.dataset.l; save(); showHome(); beep([[660,0]]); say(l.dataset.l==='big'?'Big kid mode!':'Little kid mode!'); }
+  else if(g) start(g.dataset.g);
+  else if(t) answer(t);
+  else if(e.target.closest('#again-say')) say(q.speak);
+});
+$('#home').onclick = () => { quiet(); showHome(); };
+$('#again').onclick = () => { $('#party').classList.remove('on'); start(game); };
+const paintSound = () => { $('#waves').style.opacity = state.soundOn?1:.15; };
+$('#sound').onclick = () => { state.soundOn=!state.soundOn; save(); paintSound(); if(!state.soundOn) quiet(); };
+
+$('#stars').textContent = state.stars; paintSound(); showHome();
+}
+</script>
+</body>
+</html>

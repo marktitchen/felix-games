@@ -1,0 +1,30 @@
+/* The app around the games: opening screen, the game area and the "add me" card. */
+:root{--top:env(safe-area-inset-top,0px)}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+#hall{position:fixed;inset:0;overflow:hidden auto;overscroll-behavior:contain;padding-top:var(--top);padding-bottom:max(20px,env(safe-area-inset-bottom));background:var(--bg);-webkit-overflow-scrolling:touch}
+#hall::-webkit-scrollbar{display:none}
+#hall button{background:none}#hall #kinds button{background:var(--pill)}#hall #kinds [aria-pressed=true]{background:var(--on)}#hall .arr{background:#fff}
+#big button{flex:none;height:clamp(280px,41vh,560px);max-height:74vw;aspect-ratio:1.14;border-radius:28px;overflow:hidden;position:relative;scroll-snap-align:start;box-shadow:0 8px 22px #00000030}
+#icons button{width:100%;aspect-ratio:1;border-radius:23%;overflow:hidden;position:relative;box-shadow:0 4px 12px #0000002b;transition:transform .15s}
+#icons button::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #00000024}
+#big button:active,#icons button:active{transform:scale(.95)}
+@media(orientation:portrait) and (min-width:700px){#big button{height:49vh;max-height:78vw}}
+@media(max-width:640px){#big button{border-radius:24px}}
+#stage{position:fixed;inset:0;z-index:5;padding-top:var(--top);background:#000;clip-path:inset(0);transition:clip-path .38s cubic-bezier(.3,.7,.2,1),opacity .22s}
+#stage[hidden]{display:none}
+#stage iframe{display:block;border:0;width:100%;height:100%;opacity:0;transition:opacity .25s}
+#stage.on iframe{opacity:1}
+#stage>img{position:absolute;left:50%;top:50%;width:min(46vmin,340px);aspect-ratio:1;object-fit:cover;border-radius:23%;transform:translate(-50%,-50%);transition:opacity .25s}
+#stage.on>img{opacity:0}
+#splash{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#ffbb33;transition:opacity .35s}
+#splash img{width:min(38vmin,300px);border-radius:23%;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.6)}}
+#add{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:20px;background:#ffbb33;color:#1b1140;overflow:auto}
+#add[hidden],#splash[hidden]{display:none}
+#add>div{background:#fff;border-radius:36px;padding:30px 32px 24px;max-width:520px;text-align:center}
+#add img{width:120px;border-radius:23%;margin:0 auto 14px}
+#add h2{font-size:32px;line-height:1.1;margin:0 0 16px}
+#add ol{margin:0 0 20px;padding:0 0 0 1.3em;text-align:left;font-size:19px;line-height:1.4}#add li{margin:8px 0}
+#add svg{width:22px;height:22px;vertical-align:-4px;fill:none;stroke:#0a6fe8;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#add button{font-size:17px;font-weight:600;color:#0a5fcc;min-height:48px;padding:0 20px;background:none}
+@media(prefers-reduced-motion:reduce){#splash img{animation:none}}

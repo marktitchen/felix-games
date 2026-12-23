@@ -1,0 +1,4 @@
+# felix-games
+
+Home-made games for an iPad, as one app that works with no internet.
+The files here are built from their sources by a script, so changes made here directly are overwritten.

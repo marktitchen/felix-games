@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Felix's Drawing Pad</title>
+<style>
+:root{color-scheme:light;--ink:#22242b;--rail:#efefed;--left:clamp(88px,min(14vw,20vh),150px);--right:clamp(60px,9vw,88px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--rail);color:var(--ink)}
+body{position:fixed;inset:0;display:grid;grid-template-columns:var(--left) minmax(0,1fr) var(--right);gap:12px;padding:12px}
+#colours,#tools{display:flex;flex-direction:column;align-items:center;gap:14px;min-height:0}
+#wheel{position:relative;width:100%;aspect-ratio:1;flex:none;border-radius:50%;cursor:pointer;
+ background:radial-gradient(closest-side,#fff 6%,#fff0 96%),conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red)}
+#pin{position:absolute;width:30px;height:30px;margin:-15px;border-radius:50%;border:4px solid #fff;box-shadow:0 1px 5px #0008;pointer-events:none}
+#swatches{flex:1;width:100%;min-height:0;container-type:size}
+#swatches>div{--s:min(43cqw,14.4cqh);height:100%;display:grid;grid-template-columns:var(--s) var(--s);grid-auto-rows:var(--s);justify-content:space-around;align-content:space-between}
+@container (max-aspect-ratio:1/5){#swatches>div{--s:min(74cqw,7.4cqh);grid-template-columns:var(--s)}}
+button,.home{font:inherit;color:inherit;border:0;padding:0;cursor:pointer;border-radius:50%}
+#swatches button{background:var(--c)}
+#swatches button[aria-pressed=true]{box-shadow:0 0 0 3px var(--rail),0 0 0 7px var(--ink)}
+.home,#tools button{flex:none;width:min(100%,64px);aspect-ratio:1;display:grid;place-items:center;background:#fff}
+#tools svg{width:54%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tools button:active{background:#d9d9d6}
+#tools button:disabled{opacity:.35}
+#tools #eraser[aria-pressed=true]{background:var(--ink);color:#fff}
+#size{position:relative;flex:1;width:100%;min-height:90px;cursor:pointer}
+#size svg{position:absolute;left:50%;top:0;width:30px;height:100%;transform:translateX(-50%);fill:#c9c9c5;stroke:none}
+#thumb{position:absolute;left:50%;width:min(100%,68px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff;box-shadow:0 2px 8px #0004;display:grid;place-items:center;pointer-events:none}
+#dot{border-radius:50%}
+#stage{position:relative;min-height:0;cursor:crosshair}
+#paper{position:absolute;background:#fff;border-radius:14px;box-shadow:0 1px 6px #0002}
+#paper.fresh{animation:fresh .3s ease-out}
+@keyframes fresh{from{transform:translateY(-30px);opacity:0}}
+:focus-visible{outline:4px solid #1769e0;outline-offset:3px}
+@media(max-height:560px){#colours,#tools{gap:8px}.home,#tools button{width:min(100%,46px)}}
+@media(prefers-reduced-motion:reduce){#paper.fresh{animation:none}}
+</style>
+<meta name="robots" content="noindex">
+<style>html,body{overscroll-behavior:none}</style>
+<script>
+// Inside the app, "All games" and links to other games go back through the app instead of opening a web page.
+document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#app-"]');if(!a)return;e.preventDefault();
+ if(parent===self)location.href='../../';else parent.postMessage(a.hash.slice(1).replace(/^app-play-/,'app:play:').replace(/^app-home$/,'app:home'),location.origin)},true);
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+</script>
+</head>
+<body>
+<div id="colours">
+ <div id="wheel" role="slider" tabindex="0" aria-label="Colour wheel" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"><i id="pin" hidden></i></div>
+ <div id="swatches"><div></div></div>
+</div>
+<div id="stage"><canvas id="paper" role="img" aria-label="Drawing page"></canvas></div>
+<div id="tools">
+ <a class="home" href="#app-home" aria-label="All games"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg></a>
+ <button id="undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M8 4 3 9l5 5M3 9h11a6 6 0 0 1 0 12H9"/></svg></button>
+ <div id="size" role="slider" tabindex="0" aria-label="Line thickness" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 30 100" preserveAspectRatio="none"><path d="M0 0H30L17 100H13z"/></svg><div id="thumb"><i id="dot"></i></div></div>
+ <button id="eraser" aria-label="Eraser" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m4 14 9-9q1.5-1.5 3 0l4 4q1.5 1.5 0 3l-8 8H9l-5-4q-1-1 0-2zM8.5 9.5l7 7M12 20h8"/></svg></button>
+ <button id="fresh" aria-label="New page"><svg viewBox="0 0 24 24"><path d="M14 3H5v18h14V8zM14 3v5h5M12 11v6M9 14h6"/></svg></button>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const COLOURS=[['Red','#e8291c'],['Orange','#ff8a00'],['Yellow','#ffd500'],['Light green','#7ed321'],['Green','#118a3c'],['Light blue','#35b8f5'],['Blue','#1c4fd8'],['Purple','#7b2fd0'],['Pink','#ff6fb5'],['Peach','#f7bf95'],['Brown','#7a4520'],['Black','#16161a']];
+const MIN=3,MAX=56,KEEP=60;            // line widths in px; how many strokes Undo can go back
+const brush={colour:'#1c4fd8',t:.4,pin:null,erase:false};
+try{Object.assign(brush,JSON.parse(localStorage.getItem('drawing-pad-brush')),{erase:false})}catch{}
+const width=()=>MIN+(MAX-MIN)*brush.t**1.6;
+
+/* ---------- Controls ---------- */
+const sw=$('swatches').firstElementChild;
+sw.innerHTML=COLOURS.map(([n,c])=>`<button style="--c:${c}" data-c="${c}" aria-label="${n}"></button>`).join('');
+function show(){
+ for(const b of sw.children)b.setAttribute('aria-pressed',!brush.erase&&!brush.pin&&b.dataset.c===brush.colour);
+ $('pin').hidden=!brush.pin||brush.erase;
+ if(brush.pin){$('pin').style.cssText=`left:${50+brush.pin[0]*50}%;top:${50+brush.pin[1]*50}%;background:${brush.colour}`}
+ $('eraser').setAttribute('aria-pressed',brush.erase);
+ const d=width(),s=$('dot').style;
+ s.width=s.height=d+'px';s.background=brush.erase?'#fff':brush.colour;s.boxShadow=brush.erase||pale(brush.colour)?'0 0 0 2px #8a8a86':'none';
+ // The thumb stays inside the track: 34px is half its height
+ $('thumb').style.top=`calc(34px + (100% - 68px)*${1-brush.t})`;
+ $('size').setAttribute('aria-valuenow',Math.round(brush.t*100));
+ try{localStorage.setItem('drawing-pad-brush',JSON.stringify(brush))}catch{}
+}
+const pale=c=>{const n=parseInt(c.slice(1),16);return Math.min(n>>16,n>>8&255,n&255)>225};
+sw.addEventListener('click',e=>{const b=e.target.closest('button');if(b){brush.colour=b.dataset.c;brush.pin=null;brush.erase=false;show()}});
+$('eraser').addEventListener('click',()=>{brush.erase=!brush.erase;show()});
+
+function wheelAt(x,y){                   // x and y from -1 to 1, centre is white, edge is full colour
+ let r=Math.hypot(x,y);if(r>.93){x*=.93/r;y*=.93/r;r=.93}
+ const h=(Math.atan2(x,-y)*180/Math.PI+360)%360,s=Math.max(0,Math.min(1,(r-.06)/.84));
+ const f=k=>{const q=(k+h/60)%6;return Math.round(255*(1-s*Math.max(0,Math.min(q,4-q,1))))};
+ brush.colour='#'+[f(5),f(3),f(1)].map(v=>v.toString(16).padStart(2,'0')).join('');
+ brush.pin=[x,y];brush.erase=false;$('wheel').setAttribute('aria-valuenow',Math.round(h));show();
+}
+function drag(el,fn){
+ let id=null;
+ el.addEventListener('pointerdown',e=>{if(id!==null)return;id=e.pointerId;el.setPointerCapture(id);fn(e,el.getBoundingClientRect())});
+ el.addEventListener('pointermove',e=>{if(e.pointerId===id)fn(e,el.getBoundingClientRect())});
+ for(const n of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(n,e=>{if(e.pointerId===id)id=null});
+}
+drag($('wheel'),(e,b)=>wheelAt((e.clientX-b.left)/b.width*2-1,(e.clientY-b.top)/b.height*2-1));
+const setT=t=>{brush.t=Math.max(0,Math.min(1,t));show()};
+drag($('size'),(e,b)=>setT(1-(e.clientY-b.top-34)/(b.height-68)));
+$('size').addEventListener('keydown',e=>{const d={ArrowUp:.05,ArrowRight:.05,ArrowDown:-.05,ArrowLeft:-.05}[e.key];if(d){e.preventDefault();setT(brush.t+d)}});
+$('wheel').addEventListener('keydown',e=>{const d={ArrowRight:10,ArrowLeft:-10}[e.key];if(!d)return;e.preventDefault();
+ const p=brush.pin||[0,-.9],r=Math.hypot(...p)||.9,a=Math.atan2(p[0],-p[1])+d*Math.PI/180;wheelAt(Math.sin(a)*r,-Math.cos(a)*r)});
+
+/* ---------- Page ---------- */
+// The page keeps its own size, so turning the iPad shrinks the picture to fit and never cuts it off.
+const cv=$('paper'),cx=cv.getContext('2d'),stage=$('stage'),DPR=Math.min(2,devicePixelRatio||1);
+let W=0,H=0,scale=1,base=null,strokes=[],before=null,ready=false;
+const live=new Map();
+const empty=()=>!base&&!strokes.length;
+function setPaper(w,h){W=w;H=h;cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR)}
+function fit(){
+ const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
+ if(empty()&&!before&&!live.size){setPaper(w,h);redraw()}
+ scale=Math.min(w/W,h/H);
+ Object.assign(cv.style,{width:W*scale+'px',height:H*scale+'px',left:(w-W*scale)/2+'px',top:(h-H*scale)/2+'px'});
+}
+function pen(c,s){c.setTransform(DPR,0,0,DPR,0,0);c.lineCap=c.lineJoin='round';c.strokeStyle=c.fillStyle=s.c;c.lineWidth=s.w}
+const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+function piece(c,s,i){                   // the part of the line that point i adds
+ const p=s.p;c.beginPath();
+ if(!i){c.arc(...p[0],s.w/2,0,7);c.fill();return}
+ const a=i>1?mid(p[i-2],p[i-1]):p[0],b=mid(p[i-1],p[i]);
+ c.moveTo(...a);c.quadraticCurveTo(...p[i-1],...b);c.stroke();
+}
+function tail(c,s){const n=s.p.length;if(n<2)return;c.beginPath();c.moveTo(...mid(s.p[n-2],s.p[n-1]));c.lineTo(...s.p[n-1]);c.stroke()}
+function whole(c,s){pen(c,s);for(let i=0;i<s.p.length;i++)piece(c,s,i);tail(c,s)}
+function redraw(){
+ cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
+ if(base)cx.drawImage(base,0,0,cv.width,cv.height);
+ for(const s of strokes)whole(cx,s);
+ for(const s of live.values())whole(cx,s);
+ buttons();
+}
+function buttons(){$('undo').disabled=!strokes.length&&!before;$('fresh').disabled=empty()}
+function keep(s){
+ strokes.push(s);
+ if(strokes.length>KEEP){                // paint the oldest stroke into the base picture
+  if(!base){base=document.createElement('canvas');base.width=cv.width;base.height=cv.height;const b=base.getContext('2d');b.fillStyle='#fff';b.fillRect(0,0,base.width,base.height)}
+  whole(base.getContext('2d'),strokes.shift());before=null;
+ }
+ buttons();save();
+}
+const at=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]};
+stage.addEventListener('pointerdown',e=>{
+ if(!ready||e.button>0)return;
+ if(e.pointerType==='pen'){              // a hand resting on the glass must not draw next to the pencil
+  let palm=false;for(const[id,s]of live)if(s.touch){live.delete(id);palm=true}
+  if(palm)redraw();
+ }else if([...live.values()].some(s=>!s.touch))return;
+ try{stage.setPointerCapture(e.pointerId)}catch{}
+ const s={c:brush.erase?'#ffffff':brush.colour,w:width()/scale,p:[at(e)],touch:e.pointerType==='touch'};
+ live.set(e.pointerId,s);pen(cx,s);piece(cx,s,0);
+});
+stage.addEventListener('pointermove',e=>{
+ const s=live.get(e.pointerId);if(!s)return;
+ pen(cx,s);
+ let list=e.getCoalescedEvents?.();if(!list?.length)list=[e];
+ for(const q of list){const p=at(q),l=s.p[s.p.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<1)continue;s.p.push(p);piece(cx,s,s.p.length-1)}
+});
+function lift(e){const s=live.get(e.pointerId);if(!s)return;live.delete(e.pointerId);pen(cx,s);tail(cx,s);keep(s)}
+for(const n of['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(n,lift);
+
+$('undo').addEventListener('click',()=>{
+ if(live.size)return;
+ if(strokes.length)strokes.pop();
+ else if(before){({W,H,base,strokes}=before);before=null;setPaper(W,H);fit()}
+ redraw();save();
+});
+$('fresh').addEventListener('click',()=>{  // Undo brings the old page back
+ if(live.size||empty())return;
+ before={W,H,base,strokes};base=null;strokes=[];
+ setPaper(stage.clientWidth,stage.clientHeight);fit();redraw();save();
+ cv.classList.remove('fresh');void cv.offsetWidth;cv.classList.add('fresh');
+});
+
+/* ---------- Keep the picture on this device ---------- */
+const db=new Promise((ok,no)=>{try{const r=indexedDB.open('drawing-pad',1);r.onupgradeneeded=()=>r.result.createObjectStore('page');r.onsuccess=()=>ok(r.result);r.onerror=no}catch(e){no(e)}});
+db.catch(()=>{});
+let timer=0,job=0;
+function save(){clearTimeout(timer);timer=setTimeout(store,500)}
+async function store(){
+ clearTimeout(timer);timer=0;const n=++job;
+ try{
+  let page=null;
+  if(!empty()){const w=W,h=H,blob=await new Promise(r=>cv.toBlob(r));page={w,h,png:await blob.arrayBuffer()}}
+  const d=await db;if(n===job)d.transaction('page','readwrite').objectStore('page').put(page,'now');
+ }catch{}
+}
+addEventListener('pagehide',()=>timer&&store());
+document.addEventListener('visibilitychange',()=>document.hidden&&timer&&store());
+async function load(){
+ const d=await db,page=await new Promise((ok,no)=>{const r=d.transaction('page').objectStore('page').get('now');r.onsuccess=()=>ok(r.result);r.onerror=no});
+ if(!page)return null;
+ const url=URL.createObjectURL(new Blob([page.png],{type:'image/png'})),im=new Image();
+ im.src=url;await im.decode();
+ const c=document.createElement('canvas');c.width=Math.round(page.w*DPR);c.height=Math.round(page.h*DPR);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ URL.revokeObjectURL(url);return{w:page.w,h:page.h,c};
+}
+show();fit();
+Promise.race([load().catch(()=>null),new Promise(r=>setTimeout(r,2500,null))]).then(o=>{
+ if(o){base=o.c;setPaper(o.w,o.h)}
+ ready=true;fit();redraw();
+});
+new ResizeObserver(fit).observe(stage);
+// Stop Safari zooming, selecting or scrolling while drawing
+for(const n of['touchstart','touchmove'])stage.addEventListener(n,e=>e.preventDefault(),{passive:false});
+for(const n of['gesturestart','contextmenu','selectstart'])document.addEventListener(n,e=>e.preventDefault());
+}
+</script>
+</body>
+</html>

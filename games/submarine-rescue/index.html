@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Submarine Rescue</title>
+<style>@font-face {
+  font-family: 'Lilita One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../../fonts/691403978adb.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lilita One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../../fonts/2d81a5052a7d.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../../fonts/2a30139e9eea.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../../fonts/57f464a47252.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url(../../fonts/2a30139e9eea.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url(../../fonts/57f464a47252.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}</style>
+<style>
+:root{color-scheme:light;--ink:#0b2b45;--sun:#ffc83a;--sun2:#e59a12;--coral:#f4513a;--coral2:#b92f1f;--cream:#fff6df;--w1:#23b9cf;--w2:#0f86b3}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#0d5f8c;color:var(--ink);font:700 18px/1.35 Nunito,system-ui,sans-serif;touch-action:manipulation}
+h1,h2,h3{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+svg{display:block}
+[hidden]{display:none!important}
+.view{position:absolute;inset:0;padding:0px env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.round{flex:none;width:52px;height:52px;border-radius:50%;background:var(--cream);display:grid;place-items:center;box-shadow:0 4px 0 #0b2b4555}
+.round svg{width:28px;height:28px}
+.btn{background:var(--cream);border-radius:26px;min-height:52px;padding:8px 22px;font:400 21px/1.1 "Lilita One",Nunito,sans-serif;box-shadow:0 4px 0 #0b2b4555}
+.btn.go{background:var(--coral);color:#fff;box-shadow:0 5px 0 var(--coral2)}
+.round:active,.btn:active,.key:active{transform:translateY(3px);box-shadow:none}
+
+/* map */
+#map{overflow-y:auto;display:flex;flex-direction:column}
+.top{flex:none;position:relative;background:linear-gradient(#ffdf8e,#ffeebf);display:flex;align-items:center;gap:14px;padding:12px max(20px,3vw) 26px;overflow:hidden}
+.top>svg{width:clamp(84px,12vw,132px);flex:none;margin-bottom:-22px;animation:bob 4s ease-in-out infinite}
+.top h1{font-size:clamp(32px,5vw,52px);color:var(--ink);flex:1}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:18px;background:radial-gradient(circle at 24px -8px,#0000 21px,#27c0d2 22px) 0 0/48px 18px}
+.top>*{z-index:1}
+.zone{flex:1 0 auto;display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,4.6fr);align-items:center;gap:16px;padding:12px max(20px,3vw);color:#fff}
+.zone h2{font-size:clamp(23px,2.7vw,32px)}
+.zone p{font-size:16px;line-height:1.25;margin-top:4px}
+.ports{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.6vw,20px);justify-items:center}
+.port{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;max-width:112px}
+.port i{display:block;width:100%;max-width:min(92px,11.5vh);min-width:52px;aspect-ratio:1;border-radius:50%;background:#ffffff2e;border:5px solid var(--sun);box-shadow:0 4px 0 #0003,inset 0 5px 0 #0002;padding:8%;transition:transform .15s}
+.port:hover i{transform:scale(1.05)}
+.port i svg{width:100%;height:100%}
+.port b{font-size:15px;line-height:1.1;height:17px;display:flex;gap:3px;align-items:center}
+.port.sil i{background:#fff4;border-color:#ffffffb0}
+.port.sil svg *{fill:#08304c!important;stroke:none!important}
+.port.sil svg{opacity:.55}
+.port.lock i{border-color:#ffffff55;background:#ffffff14}
+.port.lock svg{opacity:.3}
+.port.next i{border-color:#fff;animation:glow 1.6s ease-in-out infinite}
+.pearl{width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 20%,#ffd3e2 75%)}
+.pearl.off{background:#0b2b4555}
+
+/* play */
+#play{display:flex;flex-direction:column;background:linear-gradient(var(--w1),var(--w2))}
+#sea{position:absolute;inset:0;width:100%;height:100%}
+#play>*:not(#sea){position:relative}
+.bar{display:flex;align-items:center;gap:12px;padding:10px max(14px,2vw) 4px}
+#msg{flex:1;display:flex;align-items:center;gap:12px;justify-content:center;text-align:left;background:var(--cream);border-radius:26px;min-height:52px;padding:6px 18px;font-size:clamp(16px,2vw,21px);line-height:1.2;box-shadow:0 4px 0 #0b2b4533}
+#msg svg{width:26px;height:26px;flex:none}
+#msg.bad{background:#ffdcd3}
+#wrap{flex:1;min-height:0;padding:8px 16px 10px}
+#board{width:100%;height:100%;overflow:visible}
+.console{margin:0 max(10px,1.4vw) 10px;background:linear-gradient(#ffd257,var(--sun));border-radius:30px;box-shadow:inset 0 -7px 0 var(--sun2),inset 0 4px 0 #fff6,0 6px 0 #0b2b4533;padding:14px 18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:16px;align-items:center}
+#tray{background:#0e3a57;border-radius:20px;box-shadow:inset 0 5px 0 #0004;min-height:136px;max-height:204px;height:100%;overflow-y:auto;padding:12px;display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;gap:8px;cursor:pointer}
+.card,.gap{width:50px;height:50px;border-radius:13px;flex:none}
+.card{background:var(--cream);display:grid;place-items:center;box-shadow:0 4px 0 #b9a878}
+.card svg{width:32px;height:32px}
+.gap{border:3px dashed #ffffff3d}
+.cur{width:6px;height:46px;border-radius:3px;background:var(--sun);animation:blink 1s steps(2,jump-none) infinite;flex:none}
+.loop{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#ff8f6b;border-radius:18px;padding:6px;margin:-3px 0;box-shadow:0 4px 0 #b4502f}
+.loop.on{box-shadow:0 4px 0 #b4502f,0 0 0 4px var(--sun)}
+.loop .n{height:50px;min-width:66px;border-radius:13px;background:var(--coral2);color:#fff;font:400 25px/1 "Lilita One",Nunito,sans-serif;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 9px}
+.loop .n svg{width:22px;height:22px}
+.loop .x{width:44px;height:50px;display:grid;place-items:center;color:#5d1a0e}
+.loop .x svg{width:24px;height:24px}
+.loop .void{width:50px;height:50px;border-radius:13px;border:3px dashed #5d1a0e66}
+.live{background:#fff!important;transform:scale(1.14);box-shadow:0 0 0 5px var(--sun)!important}
+.oops{background:#ff9c88!important;animation:shake .45s 2}
+.key{width:62px;height:62px;border-radius:17px;background:var(--cream);display:grid;place-items:center;box-shadow:0 5px 0 #a8730a;font-size:15px;line-height:1}
+.key svg{width:36px;height:36px}
+#pad{display:grid;grid-template-columns:repeat(3,62px);gap:9px}
+#pad [data-k=U]{grid-area:1/2}#pad [data-k=L]{grid-area:2/1}#pad [data-k=D]{grid-area:2/2}#pad [data-k=R]{grid-area:2/3}
+#side{display:grid;grid-template-columns:repeat(2,62px);gap:9px}
+#side .wide{grid-column:span 2;width:auto;grid-auto-flow:column;place-content:center;gap:8px;background:var(--coral2);color:#fff;font:400 20px/1 "Lilita One",Nunito,sans-serif;box-shadow:0 5px 0 #741c11}
+#side .wide svg{width:28px;height:28px}
+#side small,#pad small{font-size:13px}
+#go{width:122px;height:122px;border-radius:50%;background:radial-gradient(circle at 38% 28%,#ff7d63,var(--coral) 62%);color:#fff;font:400 36px/1 "Lilita One",Nunito,sans-serif;box-shadow:0 8px 0 var(--coral2),0 0 0 7px #fff5}
+#go:active{transform:translateY(5px);box-shadow:0 3px 0 var(--coral2),0 0 0 7px #fff5}
+#go.stop{background:var(--ink);box-shadow:0 8px 0 #041522,0 0 0 7px #fff5}
+.pulse{animation:pulse 1.1s ease-in-out infinite}
+.flow{animation:flow 1s linear infinite}
+.sway{animation:bob 2.6s ease-in-out infinite}
+.beam{animation:beam 7s ease-in-out infinite alternate}
+
+/* rescued */
+#win{position:absolute;inset:0;background:#06243bcc;display:grid;place-items:center;padding:16px;overflow:auto;z-index:5}
+.prize{background:var(--cream);border-radius:34px;width:min(100%,760px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);overflow:hidden;box-shadow:0 10px 0 #0005}
+.prize .pic{display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 45%,#8eeaf0,var(--w1) 70%)}
+.prize .pic svg{width:min(100%,270px);animation:pop .6s}
+.prize .txt{padding:26px 26px 28px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.prize h2{font-size:clamp(28px,4vw,42px)}
+.prize .fact{font-size:20px}
+.prize .pearls{display:flex;gap:8px}
+.prize .pearl{width:34px;height:34px;box-shadow:0 2px 0 #0002}
+.prize .pearl.off{background:#0b2b4522}
+.prize .n{font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.prize .btn:not(.go){background:#fff}
+
+/* aquarium */
+#tank{background:linear-gradient(#2cc3d6,#0f7fb0 55%,#133a7c);display:flex;flex-direction:column;overflow:hidden}
+#tank .bar h2{flex:1;color:#fff;font-size:clamp(28px,4vw,42px)}
+#swim{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:4px;padding:6px 2vw}
+#swim button{display:grid;place-items:center;min-height:0;animation:drift 5s ease-in-out infinite alternate}
+#swim svg{width:100%;height:100%;max-height:150px}
+#fact{margin:6px max(14px,3vw) 14px;background:var(--cream);border-radius:24px;padding:14px 22px;min-height:76px;font-size:19px;display:flex;flex-direction:column;justify-content:center}
+#fact b{font:400 24px/1.1 "Lilita One",Nunito,sans-serif}
+
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes drift{from{transform:translate(-7%,4%)}to{transform:translate(7%,-5%)}}
+@keyframes glow{50%{box-shadow:0 0 0 9px #ffffff4d}}
+@keyframes blink{50%{opacity:.25}}
+@keyframes pulse{50%{transform:scale(1.09)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.12)}}
+@keyframes flow{from{transform:translateX(-14px);opacity:.25}50%{opacity:1}to{transform:translateX(14px);opacity:.25}}
+@keyframes beam{to{transform:translateX(50px);opacity:.5}}
+
+@media(max-width:900px){
+ .console{grid-template-columns:auto auto 1fr;padding:12px 14px 18px;gap:12px;justify-items:center}
+ #tray{grid-column:1/-1;width:100%;min-height:76px;height:auto;max-height:146px}
+}
+@media(max-width:640px){
+ .zone{grid-template-columns:minmax(0,1fr)}.ports{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .top{flex-wrap:wrap}.top h1{flex:1 0 60%}
+ .prize{grid-template-columns:minmax(0,1fr)}.prize .pic{padding:10px}.prize .pic svg{width:130px}
+ #swim{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:480px){
+ .key{width:48px;height:48px}.key svg{width:28px;height:28px}#pad{grid-template-columns:repeat(3,48px);gap:6px}
+ #side{grid-template-columns:repeat(2,48px);gap:6px}#side .wide{font-size:17px}#go{width:74px;height:74px;font-size:24px}
+ .console{gap:8px;padding:10px 10px 16px}.bar{flex-wrap:wrap;gap:8px}#msg{order:9;flex:1 0 100%}.bar .sp{flex:1}
+}
+@media(max-height:620px) and (min-width:901px){
+ #tray{min-height:112px;max-height:136px}.key{width:52px;height:52px}#pad{grid-template-columns:repeat(3,52px)}#side{grid-template-columns:repeat(2,52px)}#go{width:100px;height:100px;font-size:30px}.console{padding:10px 16px 16px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* back to the games dashboard */
+.allg{display:inline-flex;align-items:center;gap:9px;flex:none;text-decoration:none;white-space:nowrap;color:inherit;-webkit-touch-callout:none}.allg svg{width:26px;height:26px;flex:none;fill:currentColor}
+.allg{background:var(--cream);color:var(--ink);border-radius:26px;height:52px;padding:0 20px 0 14px;font:400 20px/1 "Lilita One",Nunito,sans-serif;box-shadow:0 4px 0 #0b2b4555}.allg:active{transform:translateY(3px)}
+@media(max-width:780px){.allg{width:52px;padding:0;justify-content:center}.allg span{display:none}}
+</style>
+<meta name="robots" content="noindex">
+<style>html,body{overscroll-behavior:none}</style>
+<script>
+// Inside the app, "All games" and links to other games go back through the app instead of opening a web page.
+document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#app-"]');if(!a)return;e.preventDefault();
+ if(parent===self)location.href='../../';else parent.postMessage(a.hash.slice(1).replace(/^app-play-/,'app:play:').replace(/^app-home$/,'app:home'),location.origin)},true);
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+</script>
+</head>
+<body>
+<section id="map" class="view">
+  <div class="top"><a class="allg" href="#app-home" aria-label="All games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg><span>All games</span></a><span id="logo"></span><h1>Submarine Rescue</h1><button class="btn" id="toTank">My aquarium</button><button class="round snd" aria-label="Sound on or off"></button></div>
+  <div id="zones" style="display:contents"></div>
+</section>
+
+<section id="play" class="view" hidden>
+  <svg id="sea" preserveAspectRatio="xMidYMax slice" viewBox="0 0 1200 800" aria-hidden="true"></svg>
+  <div class="bar">
+    <button class="round" id="back" aria-label="Back to the map"></button>
+    <button id="msg" aria-live="polite"></button><span class="sp"></span>
+    <button class="btn" id="hint">Hint</button>
+    <button class="round snd" aria-label="Sound on or off"></button>
+  </div>
+  <div id="wrap"><svg id="board" role="img" aria-label="The sea, with your submarine"></svg></div>
+  <div class="console">
+    <div id="tray" aria-label="Your plan"></div>
+    <div id="pad"></div>
+    <div id="side"></div>
+    <button id="go">Go</button>
+  </div>
+</section>
+
+<section id="tank" class="view" hidden>
+  <div class="bar"><button class="round" id="back2" aria-label="Back to the map"></button><h2>My aquarium</h2><button class="round snd" aria-label="Sound on or off"></button></div>
+  <div id="swim"></div>
+  <p id="fact" aria-live="polite"></p>
+</section>
+
+<div id="win" hidden></div>
+
+<script>
+{
+const D={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]}, CUR={'^':'U','v':'D','<':'L','>':'R'};
+// Turns the rows of a level into something the rules can use.
+function parse(rows){
+  const h=rows.length,w=rows[0].length,L={w,h,rows,want:0,pals:[]};
+  rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(c=='S')L.start=[x,y];if(c=='C'){L.pals.push([x,y]);L.want=L.want*2+1}}));
+  return L;
+}
+const fresh=L=>({x:L.start[0],y:L.start[1],keys:0,got:0});
+// Moves the submarine one command. s is changed in place; the answer lists each square visited, or what it hit.
+function step(L,s,dir){
+  const out=[];
+  let d=dir;
+  for(let n=0;n<24;n++){
+    const x=s.x+D[d][0],y=s.y+D[d][1],c=(L.rows[y]||'')[x];
+    const hit=!c?'edge':c=='#'?'rock':c=='A'&&!(s.keys&1)||c=='B'&&!(s.keys&2)?'gate':'';
+    if(hit){if(n==0)return{hit,x,y,out};break}
+    s.x=x;s.y=y;
+    if(c=='a')s.keys|=1;if(c=='b')s.keys|=2;
+    if(c=='C')s.got|=1<<L.pals.findIndex(p=>p[0]==x&&p[1]==y);
+    out.push({x,y,dir:d,push:n>0,keys:s.keys,got:s.got});
+    if(s.got==L.want||!CUR[c])break;
+    d=CUR[c];
+  }
+  return{out,win:s.got==L.want};
+}
+// "R3(UR)D" to a list of cards and back again.
+function read(t){const p=[];t.replace(/(\d)\(([UDLR]*)\)|[UDLR]/g,(m,n,b)=>p.push(n?{n:+n,body:[...b]}:m));return p}
+const write=p=>p.map(c=>c.n?c.n+'('+c.body.join('')+')':c).join('');
+const count=p=>p.reduce((a,c)=>a+(c.n?1+c.body.length:1),0);
+const flat=p=>p.flatMap((c,i)=>c.n?Array.from({length:c.n},(_,k)=>c.body.map((d,j)=>({d,i,j,k}))).flat():[{d:c,i}]);
+// ---- levels -------------------------------------------------------------
+// S start, C creature, # rock, a and b keys, A and B their gates, ^ v < > currents.
+// par is the fewest cards that can solve it, room is how many cards fit, sol is one best answer (used by hints).
+const LV=[
+ {rows:["....","S..C","...."],par:3,room:6,sol:'RRR',say:"Tap the arrows to plan the trip, then press Go."},
+ {rows:["S...","....","...C"],par:5,room:8,sol:'DDRRR',say:"This creature is further away. Plan the whole trip first."},
+ {rows:["S.#..","..#.C","....."],par:7,room:10,sol:'DDRRRUR',say:"Rocks are in the way. Plan a path around them."},
+ {rows:[".##S.#",".###.#",".C#..#","....#."],par:8,room:12,sol:'RDDLDLLU'},
+ {rows:["#..C.#","##.#.C",".S#...","......"],par:10,room:14,sol:'DRRURURLUL'},
+ {rows:["...#C#.",".......","##..#..","#C.#..#","###.S.."],par:12,room:16,sol:'URUULUDLDLDL'},
+ {rows:[".......","S....C.","......."],par:2,room:2,sol:'5(R)',say:"Only 2 cards fit! Tap Repeat, then the arrow you want to repeat."},
+ {rows:["S.....","#....#","##...#","###.C#"],par:3,room:3,sol:'4(RD)',say:"You can put two arrows inside one repeat. Can you see the pattern?"},
+ {rows:["S#....",".....#",".#...#","...#.C"],par:4,room:4,sol:'3(DRR)'},
+ {rows:["C.##..S","...#...","....#..","......#","##....."],par:6,room:7,sol:'L4(D)5(LU)'},
+ {rows:["....S..","#...###","...#..#",".....C.","C.##..."],par:6,room:7,sol:'4(LD)U5(R)'},
+ {rows:[".S.#..C.","#..#.#..",".#....##","#.....#.","#..#.C##"],par:8,room:9,sol:'4(DR)L4(U)2(R)'},
+ {rows:["S..a.","####.","C.A..","####."],par:6,room:10,sol:'4(R)2(D)4(L)',say:"The gate is locked. Get the key with the same shape first."},
+ {rows:["#S...#","#....#","C#..##",".A..a."],par:6,room:8,sol:'3(DR)4(L)U'},
+ {rows:[".###.a.",".#...#.",".....A.","....#..","C#..#S."],par:8,room:10,sol:'R4(U)3(LLD)D'},
+ {rows:["..####.",".C##..C","..#....",".A....a","S......"],par:10,room:12,sol:'3(U)RL3(D)3(RRU)'},
+ {rows:["......#","b...#S#","#...A.#","..a.#B.","...#.C."],par:9,room:12,sol:'U5(L)DU5(R)4(D)',say:"Two keys and two gates! Which key can you reach first?"},
+ {rows:["S...A.#.","#.#.#a.b","..#.....",".#B.C###",".C.##..."],par:11,room:14,sol:'3(R)2(D)4(R)U3(LDL)'},
+ {rows:["S.#.C","..>.^","#...#"],par:3,room:6,sol:'D3(R)',say:"The water with arrows is a current. Swim into it and it carries you along."},
+ {rows:["#.#C<.#","###..#.","..##.#.","S>><...","...#.<."],par:6,room:8,sol:'RDUR3(U)'},
+ {rows:["....S<.","C<.#...",".#>.v#.","##..^..","#..^C#."],par:7,room:9,sol:'3(D)3(U)3(L)D'},
+ {rows:[".v..A.C","^a.#>.#","#..>###","...S..#","......<"],par:7,room:10,sol:'2(UL)RU4(R)'},
+ {rows:["#vC.##..","#.><A..C","##.>...#","a..>#S..",".##^..#."],par:10,room:12,sol:'D5(L)3(R)3(UL)5(R)'},
+ {rows:["..v.###a",".S^C.#<#",".<.#AC#.","..#.....","...B..#.",".#b..>.#"],par:11,room:14,sol:'U2(R)3(L)5(DR)3(UR)',say:"This is the big one. Take your time, Captain!"}
+];
+const ZONES=[
+ {name:'Sunny Reef',note:'Plan with arrows',a:'#27c0d2',b:'#1596bd',rock:['#e8785f','#b9503f','#ffa48a'],clue:'Point to each square with your finger and count the moves.'},
+ {name:'Shipwreck Bay',note:'Repeat your moves',a:'#1c8fd0',b:'#1763a8',rock:['#a9764f','#7a4f33','#cf9a6c'],clue:'Look for moves that happen again and again. Put those inside a repeat.'},
+ {name:'Kelp Forest',note:'Find keys, open gates',a:'#12907f',b:'#0a5f60',rock:['#587a56','#3a5640','#7fa374'],clue:'Which key do you need first? Go there, then to its gate.'},
+ {name:'The Deep',note:'Ride the currents',a:'#2d3f9a',b:'#171f5c',rock:['#5b4f96','#3c3370','#8375c4'],clue:'A current carries you along for free. Follow its arrows with your finger.'}];
+
+// ---- pictures -----------------------------------------------------------
+const e=(x,y,r=6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x+r*.2}" cy="${y+r*.1}" r="${r*.62}" fill="#0b2b45"/><circle cx="${x+r*.42}" cy="${y-r*.22}" r="${r*.22}" fill="#fff"/>`;
+const P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`;
+const S=(d,c,w=4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const O=(x,y,a,b,f,r=0)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${r?`transform="rotate(${r} ${x} ${y})"`:''}/>`;
+const grin=(x,y,w,c='#0b2b45')=>S(`M${x-w} ${y}q${w} ${w} ${w*2} 0`,c,3);
+const spin=(n,f)=>Array.from({length:n},(_,i)=>`<g transform="rotate(${360/n*i} 50 50)">${f(i)}</g>`).join('');
+const PALS=[
+['Clownfish','A clownfish lives among the stinging arms of an anemone. Its slimy coat keeps it safe.',
+ P('M22 50Q2 26 8 50Q2 74 22 50','#ff7a1a')+P('M40 28Q52 10 68 28Z','#e35a08')+P('M42 74Q52 90 62 74Z','#e35a08')+P('M16 50Q34 20 62 24Q92 30 92 50Q92 70 62 76Q34 80 16 50','#ff8b2b')+P('M18 53Q40 74 70 72Q90 66 92 50Q92 70 62 76Q34 80 16 50','#e35a08')+P('M60 24Q74 50 60 76L70 74.500Q86 50 70 25.500Z','#fff')+P('M34 33Q42 50 34 67L42 72Q51 50 42 28.500Z','#fff')+P('M50 50q12-4 10 6q-4 8-12 2z','#e35a08')+e(80,43)+grin(85,56,4)],
+['Starfish','A starfish has no brain and no blood. If it loses an arm, it can grow a new one.',
+ `<path d="M50 8L61 36 92 38 68 57 77 88 50 71 23 88 32 57 8 38 39 36Z" fill="#ff5f7e" stroke="#ff5f7e" stroke-width="10" stroke-linejoin="round"/>`+P('M50 71L77 88 68 57 92 38Q74 62 50 71','#d93a60')+[[50,18],[50,28],[82,41],[72,45],[18,41],[28,45],[70,80],[30,80]].map(p=>O(p[0],p[1],3,3,'#ffb3c1')).join('')+e(42,48)+e(58,48)+grin(50,59,6)],
+['Crab','Most crabs walk sideways, because that is the way their knees bend.',
+ [0,1].map(i=>`<g transform="${i?'translate(100 0) scale(-1 1)':''}">${S('M28 62L12 60L6 72M30 69L16 72L12 84M34 75L24 82L23 92','#c93320',5)+S('M30 52Q14 48 16 34','#c93320',7)+P('M16 38Q0 32 6 12Q12 16 14 24Q18 12 26 12Q32 32 16 38','#f4513a')}</g>`).join('')+S('M42 42V30M58 42V30','#c93320',4)+O(50,60,30,22,'#f4513a')+P('M20 62Q50 86 80 62Q76 82 50 82Q24 82 20 62','#c93320')+O(40,50,9,4,'#ff8f7a',-14)+e(42,29,7)+e(58,29,7)+grin(50,63,8)],
+['Pufferfish','When a pufferfish is scared, it gulps down water and blows up like a spiky balloon.',
+ spin(14,()=>P('M46 16L50 5L54 16Z','#d79a12'))+P('M16 50Q0 36 4 50Q0 64 16 50','#d79a12')+O(50,50,37,36,'#ffd04a')+P('M15 60Q50 80 85 60Q76 87 50 86Q24 87 15 60','#fff3cf')+[[36,28],[50,22],[64,28],[30,42],[46,36]].map(p=>O(p[0],p[1],4,3,'#c98a08')).join('')+P('M24 52q-10 4 0 14q8-4 0-14','#e8ab22')+e(54,46,8)+e(76,46,7)+O(66,60,6,4,'#c45a3a')],
+['Seahorse','Seahorse dads carry the babies. They keep them in a pouch on their tummy.',
+ S('M46 62Q44 84 58 88Q70 86 64 76Q58 74 58 80','#e08a1c',9)+P('M30 44L18 50L28 60Z','#ffcf6b')+P('M44 28Q26 40 34 58Q38 70 46 74Q58 66 58 52Q58 44 54 38Z','#ffa52e')+P('M58 50Q60 66 46 74Q42 72 40 68Q54 62 52 44Z','#ffd98f')+P('M36 20L40 6L46 14L54 6L56 18Z','#e08a1c')+O(48,26,15,13,'#ffa52e')+P('M56 24L80 28Q84 33 80 36L56 36Z','#ffa52e')+P('M56 33L82 34Q81 36 80 36L56 38Z','#e08a1c')+S('M36 46Q42 48 48 45M37 55Q43 57 49 53','#e08a1c',3)+e(52,24,6)],
+['Sea turtle','A sea turtle can stay under the water for hours when it is having a rest.',
+ P('M60 62Q70 92 52 94Q44 80 46 64Z','#5fae4a')+P('M26 62Q14 78 8 74Q10 62 22 56Z','#5fae4a')+P('M62 40Q80 14 66 8Q50 18 48 38Z','#7ccb5e')+O(82,48,14,11,'#7ccb5e')+P('M14 58Q22 24 48 24Q72 26 76 56Q48 72 14 58','#2f7f5b')+P('M14 58Q48 66 76 56Q74 66 48 68Q22 68 14 58','#ffe09a')+P('M40 30L54 30L60 42L48 52L34 44Z','#4fa878')+P('M28 40L32 46L28 56L20 54ZM64 44L70 52L58 57L52 52Z','#4fa878')+e(86,44,5)+grin(88,53,4)],
+['Jellyfish','Jellyfish were drifting in the sea long before there were any dinosaurs.',
+ S('M30 52Q22 68 32 78Q38 88 30 96M44 54Q38 70 46 80Q50 88 44 96M58 54Q64 68 56 80Q52 90 60 96M70 52Q78 66 70 78Q64 88 72 94','#f7a8e0',5)+P('M12 52Q12 10 50 10Q88 10 88 52Q80 60 72 53Q62 62 50 54Q38 62 28 53Q20 60 12 52','#e86cc5')+P('M64 14Q88 22 88 52Q80 60 72 53Q80 30 64 14','#c24aa3')+O(32,26,10,6,'#ffc6ef',-35)+e(40,38,7)+e(60,38,7)+grin(50,46,5)],
+['Octopus','An octopus has three hearts, and its blood is blue.',
+ [[20,58,4,80,12,92],[32,64,22,86,34,94],[68,64,78,86,66,94],[80,58,96,80,88,92],[44,66,42,84,48,94],[56,66,58,84,60,92]].map((a,i)=>S(`M${a[0]+(a[0]<50?10:-10)} ${a[1]-4}Q${a[2]} ${a[3]} ${a[4]} ${a[5]}`,i%2?'#7d3fc0':'#9a58dc',10)).join('')+P('M20 40Q20 6 50 6Q80 6 80 40Q80 68 50 70Q20 68 20 40','#a866ea')+P('M62 9Q80 14 80 40Q80 68 50 70Q74 56 62 9','#8646c8')+O(36,20,9,6,'#cfa3fa',-30)+e(40,44,9)+e(61,44,9)+grin(50,57,6)],
+['Stingray','A stingray has no bones at all. Its skeleton is bendy, like your ears.',
+ S('M50 70Q46 84 56 96','#6b7fa0',5)+P('M50 12Q66 20 96 46Q74 58 62 76Q50 84 38 76Q26 58 4 46Q34 20 50 12','#8ea5c9')+P('M50 12Q66 20 96 46Q74 58 62 76Q56 80 50 80Z','#7389b0')+[[28,44],[38,58],[70,44],[62,60],[50,64],[34,34]].map(p=>O(p[0],p[1],4,4,'#cfe0f7')).join('')+e(42,29,6)+e(58,29,6)+grin(50,40,5)],
+['Lobster','A lobster can taste with its feet. It tries its dinner by standing on it!',
+ S('M44 14Q30 2 14 4M56 14Q70 2 86 4','#ff8f6b',3)+[0,1].map(i=>`<g transform="${i?'translate(100 0) scale(-1 1)':''}">${S('M38 48L22 52M38 56L22 62M40 64L26 72','#b92f1f',4)+S('M40 36Q26 38 22 28','#b92f1f',6)+P('M22 32Q4 28 10 8Q16 12 18 18Q22 8 28 10Q34 26 22 32','#e8432e')}</g>`).join('')+P('M36 34Q36 12 50 12Q64 12 64 34L60 58H40Z','#e8432e')+P('M56 13Q64 18 64 34L60 58H52Z','#b92f1f')+O(50,62,12,6,'#ff6a50')+O(50,70,10.500,6,'#e8432e')+O(50,78,9,5,'#ff6a50')+P('M50 80L30 90L40 97L50 92L60 97L70 90Z','#e8432e')+e(44,24,5.500)+e(56,24,5.500)+grin(50,34,4)],
+['Moray eel','A moray eel has a second set of jaws hiding inside its throat.',
+ S('M10 84Q34 96 38 70Q42 42 62 38','#3e8f3a',22)+S('M10 80Q32 90 34 68Q38 38 62 34','#66b84a',14)+P('M54 22Q82 14 94 34L74 40L93 46Q80 60 58 52Z','#66b84a')+P('M74 40L93 46Q80 60 58 52Q66 48 74 40','#3e8f3a')+P('M80 38l3 5l3-7zM86 36l2 5l3-6z','#fff')+[[20,82],[34,74],[38,56],[48,42],[62,48]].map(p=>O(p[0],p[1],3,3,'#ffe27a')).join('')+e(72,28,6)],
+['Dolphin','Every dolphin has its own special whistle. It works just like a name.',
+ P('M14 66Q0 60 2 48Q12 50 18 58Q14 72 22 82Q10 84 8 74Z','#3c7fc4')+P('M44 34Q42 16 56 14Q56 26 64 34Z','#3c7fc4')+P('M12 68Q28 30 62 30Q80 32 84 44L97 50Q96 56 82 57Q66 68 48 66Q28 62 12 68','#5aa3e6')+P('M82 57Q66 68 48 66Q38 64 30 64Q56 58 72 50L96 52Q94 56 82 57','#e4f3ff')+P('M50 62Q48 80 38 82Q38 70 42 62Z','#3c7fc4')+e(73,43,5)],
+['Squid','A giant squid has eyes as big as dinner plates, to see in the dark sea.',
+ [36,43,50,57,64].map((x,i)=>S(`M${x} 66Q${x+(i-2)*6} 80 ${x+(i%2?6:-4)+(i-2)*3} 95`,i%2?'#d94f6e':'#ff7f97',6)).join('')+P('M50 2L78 30L62 32H38L22 30Z','#d94f6e')+P('M50 4Q70 26 66 62Q50 76 34 62Q30 26 50 4','#ff7f97')+P('M54 8Q70 28 66 62Q60 70 50 70Q62 40 54 8','#e8637f')+O(43,28,4,9,'#ffc0cc',10)+e(41,54,9)+e(60,54,9)],
+['Swordfish','A swordfish can warm up its eyes. That helps it to see its dinner.',
+ P('M16 52Q4 30 10 24Q22 36 24 50Q22 68 10 80Q4 74 16 52','#23468c')+P('M44 34Q40 10 60 8Q56 22 66 34Z','#23468c')+P('M14 52Q36 28 62 34Q74 40 78 47L99 50L78 54Q70 66 50 66Q30 64 14 52','#3f6fc9')+P('M14 52Q50 58 78 52L99 50L78 54Q70 66 50 66Q30 64 14 52','#cfe0fb')+P('M52 58L42 78Q56 74 62 60Z','#23468c')+e(68,45,5.500)],
+['Seal','A seal can follow a fish in the dark by feeling its trail with its whiskers.',
+ P('M18 74Q2 70 4 58Q14 58 20 66Q12 82 6 84Q12 90 24 82Z','#6d7787')+P('M14 74Q30 50 50 46Q52 20 70 18Q90 20 90 40Q88 54 78 58Q74 82 50 84Q28 84 14 74','#95a1b3')+P('M14 74Q46 78 78 58Q74 82 50 84Q28 84 14 74','#c9d2de')+P('M56 74Q58 92 72 94Q74 82 66 70Z','#6d7787')+[[44,56],[36,64],[52,62],[60,54]].map(p=>O(p[0],p[1],3,2.500,'#6d7787')).join('')+O(84,41,9,7,'#c9d2de')+O(87,36,4,3,'#0b2b45')+S('M82 44L68 48M83 47L72 54','#fff',2)+e(72,32,6)],
+['Narwhal','A narwhal’s long tusk is not a horn. It is really a tooth!',
+ P('M12 58Q-2 48 4 38Q14 40 20 52Q12 72 20 82Q6 80 6 68Z','#6d88a8')+P('M78 40L99 6L86 46Z','#ffedbd')+S('M84 34L88 37M89 25L92 28M93 17L95 19','#d9a94e',2)+P('M12 60Q28 34 60 32Q90 34 90 56Q88 74 60 76Q30 76 12 60','#9db8d6')+P('M12 60Q48 68 90 56Q88 74 60 76Q30 76 12 60','#edf5fd')+[[36,46],[48,40],[44,50],[58,42],[28,54]].map(p=>O(p[0],p[1],4,2.500,'#6d88a8')).join('')+P('M50 70Q50 86 40 90Q36 78 42 68Z','#6d88a8')+e(76,49,5.500)+grin(82,60,4)],
+['Hammerhead shark','A hammerhead has eyes on the ends of its head, so it can look up and down at once.',
+ P('M50 74Q30 96 34 98Q46 94 52 88Q62 98 68 96Q66 88 54 74Z','#4d6f86')+P('M40 40L12 62Q30 64 42 58ZM60 40L88 62Q70 64 58 58Z','#5f879f')+P('M38 24Q34 56 50 84Q66 56 62 24Z','#7ba6bf')+P('M53 24Q56 56 50 84Q66 56 62 24Z','#5f879f')+P('M50 40L44 58H56Z','#4d6f86')+P('M10 12Q50 4 90 12Q94 22 88 28Q50 22 12 28Q6 22 10 12','#7ba6bf')+P('M8 22Q50 14 92 22Q92 26 88 28Q50 22 12 28Q8 26 8 22','#5f879f')+e(14,19,6)+e(85,19,6)],
+['Orca','An orca is also called a killer whale, but it is really the biggest dolphin of all.',
+ P('M12 62Q-2 54 2 42Q14 44 20 56Q14 72 22 84Q8 84 6 72Z','#16222e')+P('M42 34Q42 4 54 4Q54 22 64 34Z','#16222e')+P('M10 64Q28 32 62 32Q94 36 94 54Q90 72 60 74Q32 74 10 64','#22323f')+P('M94 54Q90 72 60 74Q40 74 28 70Q50 70 62 62Q78 56 94 54','#fff')+O(70,45,9,5,'#fff',-12)+P('M34 44Q44 36 54 42Q46 48 34 44','#8fa3b3')+P('M54 68Q56 88 44 92Q38 78 46 66Z','#16222e')+e(80,49,4.500)],
+['Anglerfish','An anglerfish has her own fishing light. Tiny glowing germs make it shine.',
+ S('M56 28Q58 4 78 12','#7a5136',4)+O(80,16,13,13,'#fff3a055')+O(80,16,7,7,'#fff6a8')+P('M20 56Q0 38 6 56Q0 76 20 56','#7a5136')+P('M14 56Q26 24 58 26Q82 30 88 46L64 58L88 68Q74 88 48 86Q24 82 14 56','#a06f4c')+P('M64 58L88 68Q74 88 48 86Q24 82 14 56Q38 74 64 58','#7a5136')+P('M70 55l5 9l3-13zM80 50l3 9l4-12zM72 62l4-8l4 11zM80 65l3-8l3 10z','#fff')+P('M36 58q-12 4-2 14q12-4 2-14','#c69268')+e(62,40,8)],
+['Nautilus','A nautilus shell is full of little rooms. Gas in the rooms helps it to float.',
+ [60,67,74,81].map((y,i)=>S(`M62 ${y-6}Q80 ${y-8} ${94-i*4} ${y+3}`,i%2?'#e8a07a':'#ffc3a0',5)).join('')+O(44,46,38,38,'#fff1d6')+P('M8 40Q14 10 44 8Q40 24 26 34ZM52 9Q74 16 80 34L52 34Q56 22 52 9M10 56Q22 58 32 50L36 58Q28 74 18 74Q12 66 10 56','#d8623a')+S('M44 46Q50 40 54 47Q54 58 42 57Q30 52 34 40Q42 28 56 32','#b04a28',4)+P('M48 82Q40 64 60 54Q76 50 80 58Q78 78 48 84','#ffb48c')+e(66,64,7)],
+['Dumbo octopus','A dumbo octopus swims by flapping two fins that look like elephant ears.',
+ [26,38,50,62,74].map((x,i)=>S(`M${x*.7+15} 66Q${x} 80 ${x+(x-50)*.25} 90`,i%2?'#e58a4a':'#ffa766',11)).join('')+P('M26 36Q2 14 4 34Q6 50 28 50ZM74 36Q98 14 96 34Q94 50 72 50Z','#e58a4a')+P('M18 62Q18 12 50 12Q82 12 82 62Q66 78 50 74Q34 78 18 62','#ffb77d')+P('M64 15Q82 24 82 62Q66 78 50 74Q76 62 64 15','#f29a5b')+O(36,26,8,5,'#ffe0c4',-35)+e(38,50,8)+e(62,50,8)+grin(50,61,5)],
+['Gulper eel','A gulper eel’s mouth opens like an umbrella, so it can swallow a very big dinner.',
+ S('M50 56Q26 60 24 76Q26 92 8 90','#3b3a78',12)+S('M50 53Q24 56 21 74Q22 88 8 88','#5a59a8',6)+O(7,89,5,5,'#ff7bb8')+P('M44 44Q60 14 95 20L68 48L92 82Q56 88 42 62Z','#5a59a8')+P('M68 48L92 82Q56 88 42 62Q56 58 68 48','#3b3a78')+P('M90 25L66 48L87 78Q74 72 62 54V44Q74 28 90 25','#ff7bb8')+e(64,30,5.500)],
+['Vampire squid','A vampire squid is not a vampire. It eats soft crumbs that float down from above.',
+ P('M22 50Q8 72 14 94L28 82L38 96L50 82L62 96L72 82L86 94Q92 72 78 50Z','#8f1f3f')+S('M28 82Q30 66 36 58M50 82V60M72 82Q70 66 64 58','#5f0f28',4)+P('M30 22Q12 8 14 24Q18 34 30 34ZM70 22Q88 8 86 24Q82 34 70 34Z','#8f1f3f')+P('M20 52Q20 8 50 8Q80 8 80 52Q66 66 50 62Q34 66 20 52','#c2325a')+P('M62 11Q80 20 80 52Q66 66 50 62Q74 52 62 11','#9d2347')+`<g>${O(38,42,10,10,'#8fe9ff')+O(62,42,10,10,'#8fe9ff')+O(39,42,5,5,'#0b2b45')+O(63,42,5,5,'#0b2b45')}</g>`+grin(50,54,5)],
+['Blue whale','The blue whale is the biggest animal that has ever lived, as far as we know.',
+ S('M66 28Q66 14 56 12M66 28Q66 12 78 12','#bff1ff',5)+P('M12 48Q-2 40 2 26Q12 28 18 38Q24 28 34 30Q30 44 20 50Z','#2a5fa8')+P('M12 44Q22 58 34 44Q52 26 76 30Q98 38 96 60Q88 84 54 84Q18 82 12 44','#4386d6')+P('M96 58Q88 84 54 84Q30 82 20 66Q58 74 96 58','#d8ecff')+S('M44 75Q66 78 88 68M48 80Q66 82 82 74','#9cc4ec',2.500)+P('M50 66Q54 84 42 92Q34 80 40 64Z','#2a5fa8')+e(78,53,5.500)]];
+const pal=i=>`<svg viewBox="0 0 100 100" aria-hidden="true">${PALS[i][2]}</svg>`;
+const SUB=P('M8 44L2 32H12L18 46ZM8 60L2 74H12L18 60Z','#b92f1f')+P('M44 30V14H40V7H62V14H58V30Z','#e59a12')+P('M54 7H62V14H54Z','#f4513a')+P('M12 54Q12 30 42 28H64Q94 30 94 54Q94 78 64 80H42Q12 78 12 54','#ffc83a')+P('M12 56Q50 74 94 56Q93 78 64 80H42Q13 78 12 56','#e59a12')+O(44,36,16,3,'#ffe9a3')+[34,56].map(x=>O(x,53,9.500,9.500,'#b92f1f')+O(x,53,6.500,6.500,'#bff1ff')+O(x-2,50.500,2,2,'#fff')).join('')+P('M72 40Q90 42 90 54Q90 64 74 65Q68 52 72 40','#bff1ff')+P('M76 43Q84 44 87 50L76 49Z','#fff');
+const ARW={R:0,D:90,L:180,U:270};
+const arrow=(d,c='#0b2b45')=>`<svg viewBox="0 0 40 40" aria-hidden="true"><path transform="rotate(${ARW[d]} 20 20)" d="M4 14H19V5L37 20L19 35V26H4Z" fill="${c}"/></svg>`;
+const ico=(d,v=24)=>`<svg viewBox="0 0 ${v} ${v}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const I={back:ico('M15 4L7 12L15 20'),loop:ico('M4 11A8 8 0 0 1 18 6L20 9M20 3V9H14M20 13A8 8 0 0 1 6 18L4 15M4 21V15H10'),undo:ico('M8 4L3 9L8 14M3 9H14A6 6 0 0 1 14 21H9'),bin:ico('M4 7H20M9 7V4H15V7M6 7L7 21H17L18 7'),x:ico('M6 6L18 18M18 6L6 18'),ok:ico('M4 13L10 19L20 6'),on:ico('M4 9V15H8L13 20V4L8 9ZM17 8Q20 12 17 16'),off:ico('M4 9V15H8L13 20V4L8 9ZM17 9L22 15M22 9L17 15')};
+const TINT={a:'#ff5c9a',b:'#ffd23a'};
+// each key and its gate share a colour and a shape
+const badge=(k,x,y,s)=>k=='a'?`<circle cx="${x}" cy="${y}" r="${s}" fill="${TINT.a}"/>`:`<path d="M${x} ${y-s*1.25}L${x+s*1.2} ${y+s*.9}H${x-s*1.2}Z" fill="${TINT.b}" stroke="${TINT.b}" stroke-width="3" stroke-linejoin="round"/>`;
+const keyPic=k=>`<g class="sway"><circle cx="50" cy="50" r="38" fill="#ffffff38"/><path d="M50 46V82M50 68H64M50 80H62" stroke="${TINT[k]}" stroke-width="9" stroke-linecap="round" fill="none"/>${badge(k,50,34,k=='a'?20:19)}${k=='a'?'<circle cx="50" cy="34" r="8" fill="#0b2b45"/>':'<circle cx="50" cy="37" r="6.500" fill="#0b2b45"/>'}</g>`;
+const gatePic=k=>`<rect x="2" y="2" width="96" height="96" rx="14" fill="#0b2b45"/>${[14,34,54,74].map(x=>`<rect x="${x}" y="8" width="12" height="84" rx="6" fill="#93a9b8"/><rect x="${x+7}" y="8" width="5" height="84" rx="2.500" fill="#5f7686"/>`).join('')}<circle cx="50" cy="50" r="27" fill="#0b2b45"/>${badge(k,50,50,16)}`;
+const rockPic=(x,y,c)=>{const v=(x*7+y*13)%4,m=v%2?`transform="translate(100 0) scale(-1 1)"`:'';
+ return `<g ${m}>${P('M6 84Q0 50 16 38Q22 14 48 14Q76 10 84 36Q100 48 95 84Q92 96 74 95H24Q8 96 6 84',c[1])+P('M8 72Q4 48 18 38Q24 16 48 16Q74 12 80 36Q84 60 62 70Q36 82 8 72',c[0])+O(40,30,14,7,c[2],-18)+(v<2?O(66,48,6,5,c[1])+O(30,56,5,4,c[1]):S('M62 40Q56 52 64 62','#0002',4)+O(28,60,6,4,c[1]))}</g>`};
+
+// ---- saved progress, sound and voice --------------------------------------
+let save={best:{},mute:false};
+try{const s=JSON.parse(localStorage.getItem('subrescue-v1'));if(s&&s.best)save={best:s.best,mute:!!s.mute}}catch(x){}
+const store=()=>{try{localStorage.setItem('subrescue-v1',JSON.stringify(save))}catch(x){}};
+const $=i=>document.getElementById(i);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function tone(f,t=0,len=.14,type='sine',v=.2,to=f){
+  if(save.mute)return;
+  try{wake();const ac=vctx;   // effects share the voice's player, so one tap unlocks both
+  const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,a);o.frequency.exponentialRampToValueAtTime(to,a+len);
+  g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(v,a+.012);g.gain.exponentialRampToValueAtTime(.001,a+len);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+len+.02)}catch(x){}
+}
+const SFX={tap:()=>tone(520,0,.07,'triangle',.16),move:()=>tone(300,0,.16,'sine',.2,520),push:()=>tone(620,0,.12,'sine',.1,900),bonk:()=>{tone(150,0,.25,'square',.12,70);tone(90,.05,.3,'sine',.3,50)},key:()=>[880,1175,1568].forEach((f,i)=>tone(f,i*.07,.18,'triangle',.18)),save:()=>[523,659,784].forEach((f,i)=>tone(f,i*.08,.22,'triangle',.2)),win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.12,.3,'triangle',.2)),no:()=>tone(240,0,.14,'triangle',.2,180)};
+/* ---------- recorded voice ----------
+   voice.mp3 holds every spoken line, one small mp3 after another. CLIPS says where each one is: slug of its words
+   -> [first byte, length]. talk() plays one line, or a list of lines one after another, and resolves when it has
+   finished. If a recording can't load, the device's voice reads it. */
+const CLIPS = {"tap-the-arrows-to-plan-the-trip-then-press-go":[0,37094],"this-creature-is-further-away-plan-the-whole-trip-first":[37094,42841],"rocks-are-in-the-way-plan-a-path-around-them":[79935,33437],"only-2-cards-fit-tap-repeat-then-the-arrow-you-want-to-repeat":[113372,53290],"you-can-put-two-arrows-inside-one-repeat-can-you-see-the-pattern":[166662,44931],"the-gate-is-locked-get-the-key-with-the-same-shape-first":[211593,42057],"two-keys-and-two-gates-which-key-can-you-reach-first":[253650,42318],"the-water-with-arrows-is-a-current-swim-into-it-and-it-carries-you-along":[295968,49371],"this-is-the-big-one-take-your-time-captain":[345339,32392],"point-to-each-square-with-your-finger-and-count-the-moves":[377731,35004],"look-for-moves-that-happen-again-and-again-put-those-inside-a-repeat":[412735,49633],"which-key-do-you-need-first-go-there-then-to-its-gate":[462368,41796],"a-current-carries-you-along-for-free-follow-its-arrows-with-your-finger":[504164,45453],"can-you-reach-the-sea-creature":[549617,19331],"rescue-2-sea-creatures-in-one-trip":[568948,29780],"well-done-you-found-1-there-is-1-left":[598728,33698],"can-you-do-it-with-3-cards":[632426,20637],"can-you-do-it-with-5-cards":[653063,21943],"can-you-do-it-with-7-cards":[675006,21943],"can-you-do-it-with-8-cards":[696949,20898],"can-you-do-it-with-10-cards":[717847,21420],"can-you-do-it-with-12-cards":[739267,21682],"can-you-do-it-with-2-cards":[760949,20898],"can-you-do-it-with-4-cards":[781847,20637],"can-you-do-it-with-6-cards":[802484,20898],"can-you-do-it-with-9-cards":[823382,21159],"can-you-do-it-with-11-cards":[844541,21682],"clownfish-rescued":[866223,20637],"clownfish":[886860,12800],"a-clownfish-lives-among-the-stinging-arms-of-an-anemone-its-slimy-coat-keeps-it-":[899660,62955],"starfish-rescued":[962615,20376],"starfish":[982991,13322],"a-starfish-has-no-brain-and-no-blood-if-it-loses-an-arm-it-can-grow-a-new-one":[996313,58253],"crab-rescued":[1054566,18025],"crab":[1072591,9143],"most-crabs-walk-sideways-because-that-is-the-way-their-knees-bend":[1081734,43363],"pufferfish-rescued":[1125097,19069],"pufferfish":[1144166,12539],"when-a-pufferfish-is-scared-it-gulps-down-water-and-blows-up-like-a-spiky-balloo":[1156705,57208],"seahorse-rescued":[1213913,19331],"seahorse":[1233244,13061],"seahorse-dads-carry-the-babies-they-keep-them-in-a-pouch-on-their-tummy":[1246305,47020],"sea-turtle-rescued":[1293325,20637],"sea-turtle":[1313962,11233],"a-sea-turtle-can-stay-under-the-water-for-hours-when-it-is-having-a-rest":[1325195,48327],"jellyfish-rescued":[1373522,20637],"jellyfish":[1394159,12800],"jellyfish-were-drifting-in-the-sea-long-before-there-were-any-dinosaurs":[1406959,46498],"octopus-rescued":[1453457,19592],"octopus":[1473049,12539],"an-octopus-has-three-hearts-and-its-blood-is-blue":[1485588,38661],"stingray-rescued":[1524249,20898],"stingray":[1545147,12016],"a-stingray-has-no-bones-at-all-its-skeleton-is-bendy-like-your-ears":[1557163,54857],"lobster-rescued":[1612020,19592],"lobster":[1631612,10971],"a-lobster-can-taste-with-its-feet-it-tries-its-dinner-by-standing-on-it":[1642583,50678],"moray-eel-rescued":[1693261,21682],"moray-eel":[1714943,14106],"a-moray-eel-has-a-second-set-of-jaws-hiding-inside-its-throat":[1729049,46237],"dolphin-rescued":[1775286,18808],"dolphin":[1794094,10188],"every-dolphin-has-its-own-special-whistle-it-works-just-like-a-name":[1804282,47804],"squid-rescued":[1852086,19331],"squid":[1871417,10188],"a-giant-squid-has-eyes-as-big-as-dinner-plates-to-see-in-the-dark-sea":[1881605,52245],"swordfish-rescued":[1933850,20898],"swordfish":[1954748,13584],"a-swordfish-can-warm-up-its-eyes-that-helps-it-to-see-its-dinner":[1968332,44931],"seal-rescued":[2013263,18547],"seal":[2031810,8620],"a-seal-can-follow-a-fish-in-the-dark-by-feeling-its-trail-with-its-whiskers":[2040430,49633],"narwhal-rescued":[2090063,21159],"narwhal":[2111222,12016],"a-narwhals-long-tusk-is-not-a-horn-it-is-really-a-tooth":[2123238,47804],"hammerhead-shark-rescued":[2171042,24294],"hammerhead-shark":[2195336,16196],"a-hammerhead-has-eyes-on-the-ends-of-its-head-so-it-can-look-up-and-down-at-once":[2211532,56686],"orca-rescued":[2268218,19592],"orca":[2287810,9927],"an-orca-is-also-called-a-killer-whale-but-it-is-really-the-biggest-dolphin-of-al":[2297737,59298],"anglerfish-rescued":[2357035,21159],"anglerfish":[2378194,13845],"an-anglerfish-has-her-own-fishing-light-tiny-glowing-germs-make-it-shine":[2392039,55902],"nautilus-rescued":[2447941,21159],"nautilus":[2469100,13322],"a-nautilus-shell-is-full-of-little-rooms-gas-in-the-rooms-helps-it-to-float":[2482422,56425],"dumbo-octopus-rescued":[2538847,24816],"dumbo-octopus":[2563663,17502],"a-dumbo-octopus-swims-by-flapping-two-fins-that-look-like-elephant-ears":[2581165,51461],"gulper-eel-rescued":[2632626,21682],"gulper-eel":[2654308,12800],"a-gulper-eels-mouth-opens-like-an-umbrella-so-it-can-swallow-a-very-big-dinner":[2667108,57469],"vampire-squid-rescued":[2724577,25861],"vampire-squid":[2750438,15674],"a-vampire-squid-is-not-a-vampire-it-eats-soft-crumbs-that-float-down-from-above":[2766112,62955],"blue-whale-rescued":[2829067,21159],"blue-whale":[2850226,12800],"the-blue-whale-is-the-biggest-animal-that-has-ever-lived-as-far-as-we-know":[2863026,51200],"you-have-rescued-1-of-24":[2914226,28212],"you-have-rescued-2-of-24":[2942438,26906],"you-have-rescued-3-of-24":[2969344,28474],"you-have-rescued-4-of-24":[2997818,26906],"you-have-rescued-5-of-24":[3024724,28735],"you-have-rescued-6-of-24":[3053459,27951],"you-have-rescued-7-of-24":[3081410,28474],"you-have-rescued-8-of-24":[3109884,27429],"you-have-rescued-9-of-24":[3137313,27429],"you-have-rescued-10-of-24":[3164742,27951],"you-have-rescued-11-of-24":[3192693,28474],"you-have-rescued-12-of-24":[3221167,28212],"you-have-rescued-13-of-24":[3249379,30302],"you-have-rescued-14-of-24":[3279681,28996],"you-have-rescued-15-of-24":[3308677,29518],"you-have-rescued-16-of-24":[3338195,28996],"you-have-rescued-17-of-24":[3367191,30825],"you-have-rescued-18-of-24":[3398016,28735],"you-have-rescued-19-of-24":[3426751,29518],"you-have-rescued-20-of-24":[3456269,29518],"you-have-rescued-21-of-24":[3485787,29518],"you-have-rescued-22-of-24":[3515305,30302],"you-have-rescued-23-of-24":[3545607,31347],"you-have-rescued-24-of-24":[3576954,31869],"tap-one-to-hear-about-it":[3608823,21943],"the-tray-is-full-can-you-find-a-shorter-way":[3630766,31086],"the-tray-is-full-try-a-repeat-to-save-space":[3661852,39184],"now-tap-the-move-to-repeat-tap-the-number-to-change-how-many-times":[3701036,50939],"first-tap-some-arrows-to-make-a-plan":[3751975,25861],"the-gate-is-locked-you-need-the-key-with-the-same-shape":[3777836,37616],"bonk-that-way-goes-off-the-map-look-at-the-red-card":[3815452,43102],"bonk-you-hit-a-rock-look-at-the-red-card":[3858554,37616],"you-stopped-before-you-got-there-what-comes-next":[3896170,32914],"follow-the-white-dots-can-you-make-a-plan-for-them":[3929084,33959],"your-plan-is-ready-press-go":[3963043,24816],"i-have-put-in-the-right-start-what-comes-next":[3987859,34482],"rescue-the-one-before-it-first":[4022341,25078],"it-is-empty-for-now-rescue-a-sea-creature-and-it-will-come-to-live-here":[4047419,44669]};
+const slug = t => t.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
+let vctx, turn=0, playing=null;
+const wake = () => { try {
+  vctx ??= new (window.AudioContext||window.webkitAudioContext)();
+  if(vctx.state!=='running') vctx.resume();
+} catch(e){} };
+for(const ev of ['pointerdown','touchend','keydown']) addEventListener(ev, wake, true);
+// ---- sound in silent mode ----
+// iPhone and iPad mute Web Audio in silent mode. Two things switch the page to "playback" sound, which is heard anyway:
+// the audio session type (newer iOS), and a silent looping clip started by a tap (iOS 18 and earlier).
+// iOS only lets sound start as a finger lifts, so this runs on every lift, tap and key press.
+function silentModeFix(getPlayer,dropPlayer,wakePlayer){
+  const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+  const playback=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}};
+  let clip=null,checking=0;
+  function silentClip(){
+    if(!IOS)return;
+    if(!clip){
+      const n=22050,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
+      w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,n,true);v.setUint32(28,n,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+      let t='';for(const x of b)t+=String.fromCharCode(x);
+      clip=document.createElement('audio');clip.setAttribute('playsinline','');clip.setAttribute('x-webkit-airplay','deny');clip.disableRemotePlayback=true;clip.preload='auto';clip.loop=true;clip.src='data:audio/wav;base64,'+btoa(t);
+    }
+    if(clip.paused){const q=clip.play();if(q)q.catch(()=>{})}
+  }
+  function unlock(){
+    playback();silentClip();wakePlayer();
+    const a=getPlayer();if(!a||checking)return;
+    const t0=a.currentTime;
+    checking=setTimeout(()=>{checking=0;       // a player that says it runs but is stuck is swapped for a new one
+      if(a===getPlayer()&&!document.hidden&&a.state=='running'&&a.currentTime==t0){try{a.close()}catch(e){}dropPlayer();wakePlayer()}},900);
+  }
+  playback();
+  for(const k of['touchend','pointerup','click','keydown'])addEventListener(k,unlock,true);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clip?.pause()});
+}
+silentModeFix(()=>vctx,()=>{vctx=null},wake);
+let pack;
+const fetchPack = () => pack ??= fetch('voice.mp3').then(r => { if(!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { pack=null; return null; });
+fetchPack();
+// a copy of voice.mp3 can gain a tag at its front, so count from the end of the file
+const packSize = Math.max(0,...Object.values(CLIPS).map(c=>c[0]+c[1]));
+const load = async t => { const c=CLIPS[slug(t)], all=c && await fetchPack(); if(!all) return null;
+  const at=all.byteLength-packSize+c[0]; return all.slice(at,at+c[1]); };
+const quiet = () => { turn++; try { playing?.stop(); } catch(e){} playing=null; try { speechSynthesis.cancel(); } catch(e){} };
+const robot = t => new Promise(done => { try {
+  const u=new SpeechSynthesisUtterance(t); u.lang='en-GB'; u.rate=.9; u.onend=u.onerror=done; speechSynthesis.speak(u); setTimeout(done,8000);
+} catch(e){ done(); } });
+const talk = async lines => {
+  quiet(); wake(); const my=turn; lines=[].concat(lines);
+  for(const t of lines){
+    const raw=await load(t); if(my!==turn) return;
+    let buf=null; try { buf = raw && await vctx.decodeAudioData(raw); } catch(e){}
+    if(my!==turn) return;
+    if(!buf){ await robot(t); if(my!==turn) return; continue; }
+    await new Promise(done => { playing=vctx.createBufferSource(); playing.buffer=buf; playing.connect(vctx.destination);
+      playing.onended=done; playing.start(); setTimeout(done, buf.duration*1000+400); });
+    if(my!==turn) return;
+  }
+};
+const hush=quiet;
+function say(t){if(!save.mute)talk(t)}
+function paintSound(){document.querySelectorAll('.snd').forEach(b=>{b.innerHTML=save.mute?I.off:I.on;b.setAttribute('aria-pressed',!save.mute)})}
+
+// ---- map and aquarium ------------------------------------------------------
+const open=i=>i%6==0||save.best[i]>0||save.best[i-1]>0;
+const show=v=>{document.activeElement?.blur();for(const s of['map','play','tank'])$(s).hidden=s!=v;$('win').hidden=true};
+const pearls=n=>[1,2,3].map(k=>`<span class="pearl${k>n?' off':''}"></span>`).join('');
+function map(){
+  stop();hush();lv=-1;show('map');
+  const nx=LV.findIndex((_,i)=>open(i)&&!save.best[i]);
+  $('zones').innerHTML=ZONES.map((z,k)=>`<div class="zone" style="background:linear-gradient(${z.a},${z.b} 90%,${(ZONES[k+1]||{a:'#0d1440'}).a})"><div><h2>${z.name}</h2><p>${z.note}</p></div><div class="ports">${LV.slice(k*6,k*6+6).map((_,j)=>{const i=k*6+j,b=save.best[i]||0,o=open(i);
+    return `<button class="port ${b?'':'sil'} ${o?'':'lock'} ${i==nx?'next':''}" data-i="${i}" aria-label="Level ${i+1}${b?', '+PALS[i][0]+' rescued':o?'':', locked'}"><i>${pal(i)}</i><b>${b?pearls(b):i+1}</b></button>`}).join('')}</div></div>`).join('');
+}
+function tank(){
+  hush();show('tank');const got=LV.map((_,i)=>i).filter(i=>save.best[i]);
+  $('swim').innerHTML=got.map((i,n)=>`<button data-i="${i}" aria-label="${PALS[i][0]}" style="animation-delay:-${(n*1.7)%5}s;animation-duration:${4+n%4}s">${pal(i)}</button>`).join('');
+  $('fact').textContent=got.length?`You have rescued ${got.length} of ${LV.length}. Tap one to hear about it.`:'It is empty for now. Rescue a sea creature and it will come to live here.';
+  say(got.length?[`You have rescued ${got.length} of ${LV.length}.`,'Tap one to hear about it.']:$('fact').textContent);
+}
+
+// ---- playing --------------------------------------------------------------
+let lv=-1,L,prog=[],cur={l:-1,p:0},past=[],run=0,hints=0,bad=null,line='';
+const Z=()=>ZONES[lv/6|0];
+function tell(t,isBad,quiet){line=t;$('msg').innerHTML=`<span>${t}</span>${I.on}`;$('msg').className=isBad?'bad':'';if(!quiet)say(t)}
+function start(i,saved){
+  stop();lv=i;L=parse(LV[i].rows);prog=saved||[];cur={l:-1,p:prog.length};past=[];hints=0;bad=null;
+  show('play');scene();draw();tray();$('side').querySelector('.wide').hidden=i<6;
+  tell(LV[i].say||(L.pals.length>1?`Rescue ${L.pals.length} sea creatures in one trip.`:'Can you reach the sea creature?'),false,!!saved);
+}
+function scene(){
+  const z=Z(),k=lv/6|0;$('play').style.setProperty('--w1',z.a);$('play').style.setProperty('--w2',z.b);
+  const weed=(x,h,c)=>S(`M${x} 800q-26 -${h*.25} 0 -${h*.5}t0 -${h*.5}`,c,22);
+  $('sea').innerHTML=`<g class="beam" fill="#fff" opacity="${k==3?.05:.13}"><path d="M150 0H330L190 800H-120Z"/><path d="M560 0H640L620 800H430Z"/><path d="M860 0H1040L1110 800H820Z"/></g>`
+  +P('M0 560Q160 480 330 570T700 560T1200 520V800H0Z',z.b,'opacity=".55"')
+  +(k==1?`<g opacity=".3" fill="#0b2b45"><path d="M800 640L850 470L1130 420L1180 620Z"/><path d="M930 460L890 210L906 206L950 455ZM1030 440L1010 250L1024 248L1048 436ZM860 290L1000 262L1010 340L880 372Z"/></g>`:'')
+  +(k==2?[60,130,220,980,1070,1150].map((x,i)=>weed(x,560+i%3*90,'#0a4a45')).join(''):k==0?[50,110,1090,1160].map((x,i)=>weed(x,300+i%2*80,'#1180a3')).join(''):k==3?[[90,200],[200,420],[1080,160],[1130,380],[1000,520],[60,540]].map(p=>O(p[0],p[1],5,5,'#9fe8ff')+O(p[0],p[1],14,14,'#9fe8ff33')).join(''):'')
+  +P('M0 690Q200 630 420 690T860 690T1200 660V800H0Z',['#f3d28b','#3f6d8e','#2f5a45','#0f1547'][k]);
+}
+const at=(x,y,s,c='',id='')=>`<g transform="translate(${x*100} ${y*100})" ${id}><g class="${c}">${s}</g></g>`;
+function draw(){
+  const{w,h,rows}=L,z=Z(),b=$('board');b.setAttribute('viewBox',`-10 -10 ${w*100+20} ${h*100+20}`);
+  let o=`<rect x="-10" y="-10" width="${w*100+20}" height="${h*100+20}" rx="34" fill="#ffffff40"/><rect width="${w*100}" height="${h*100}" rx="24" fill="${z.b}"/>`,top='';
+  rows.forEach((r,y)=>[...r].forEach((c,x)=>{
+    if((x+y)%2==0)o+=`<rect x="${x*100+3}" y="${y*100+3}" width="94" height="94" rx="18" fill="${z.a}"/>`;else o+=`<rect x="${x*100+3}" y="${y*100+3}" width="94" height="94" rx="18" fill="${z.a}" opacity=".72"/>`;
+    if(c=='#')top+=at(x,y,rockPic(x,y,z.rock));
+    if(c=='S')o+=at(x,y,'<circle cx="50" cy="50" r="42" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round" opacity=".8"/>');
+    if(CUR[c])o+=at(x,y,`<g transform="rotate(${ARW[CUR[c]]} 50 50)"><rect x="6" y="14" width="88" height="72" rx="22" fill="#fff" opacity=".22"/><g class="flow">${S('M22 28L42 50L22 72M52 28L72 50L52 72','#e9fdff',9)}</g></g>`);
+    if(c=='a'||c=='b')top+=at(x,y,keyPic(c),'',`id="k${c}"`);
+    if(c=='A'||c=='B')top+=at(x,y,gatePic(c.toLowerCase()),'',`id="g${c}"`);
+  }));
+  b.innerHTML=o+'<g id="path"></g><g id="trail"></g>'+top+L.pals.map((p,i)=>at(p[0],p[1],`<circle cx="50" cy="50" r="46" fill="#ffffff30" stroke="#ffffff90" stroke-width="3"/><g transform="translate(9 9) scale(.82)">${PALS[lv][2]}</g>`,'sway',`id="p${i}"`)).join('')+`<g id="sub"><g id="tilt">${SUB}</g></g>`;
+  home();
+}
+let pos,face=1;
+function put(x,y,tilt=0){pos=[x,y];$('sub').setAttribute('transform',`translate(${x*100} ${y*100})`);$('tilt').setAttribute('transform',`translate(50 50) scale(${face} 1) rotate(${tilt}) translate(-50 -50)`)}
+function home(){face=1;put(...L.start);L.pals.forEach((_,i)=>$('p'+i).style.opacity=1);for(const k of['ka','kb','gA','gB'])if($(k))$(k).style.opacity=1}
+// cards
+function tray(){
+  const n=count(prog),room=LV[lv].room,bar='<span class="cur"></span>';
+  const mark=(i,j)=>bad&&bad.i==i&&bad.j===j?' oops':'';
+  const c=(d,i,j)=>`<button class="card${mark(i,j)}" data-i="${i}" ${j===undefined?'':`data-j="${j}"`} aria-label="${NAME[d]}, tap to take out">${arrow(d)}</button>`;
+  let h='';
+  prog.forEach((q,i)=>{
+    if(cur.l<0&&cur.p==i)h+=bar;
+    if(!q.n)h+=c(q,i);
+    else{const on=cur.l==i;h+=`<div class="loop${on?' on':''}" data-loop="${i}"><button class="n" data-n="${i}" aria-label="Repeat ${q.n} times, tap to change">${I.loop}<span>${q.n}</span></button>`;
+      q.body.forEach((d,j)=>{if(on&&cur.p==j)h+=bar;h+=c(d,i,j)});if(on&&cur.p>=q.body.length)h+=bar;if(!q.body.length)h+='<span class="void"></span>';
+      h+=`<button class="x" ${on&&q.body.length?`data-ok="${i}" aria-label="Finish this repeat">${I.ok}`:`data-x="${i}" aria-label="Take out this repeat">${I.x}`}</button></div>`}
+  });
+  if(cur.l<0&&cur.p>=prog.length)h+=bar;
+  $('tray').innerHTML=h+'<span class="gap"></span>'.repeat(Math.max(0,room-n));
+  $('go').classList.toggle('pulse',!run&&lv==0&&n>=3);
+}
+const NAME={U:'Up',D:'Down',L:'Left',R:'Right'};
+const keep=()=>{past.push(JSON.stringify([prog,cur]));if(past.length>80)past.shift()};
+const changed=()=>{bad=null;$('trail').innerHTML='';tray()};
+function add(k){
+  if(run)stop();
+  if(count(prog)>=LV[lv].room){SFX.no();tell(lv<6?'The tray is full. Can you find a shorter way?':'The tray is full. Try a repeat to save space.',true);return}
+  keep();SFX.tap();
+  if(k=='loop'){const at=cur.l<0?cur.p:cur.l+1;prog.splice(at,0,{n:2,body:[]});cur={l:at,p:0};if(lv==6)tell('Now tap the move to repeat. Tap the number to change how many times.')}
+  else if(cur.l<0)prog.splice(cur.p++,0,k);
+  else prog[cur.l].body.splice(cur.p++,0,k);
+  changed();$('tray').querySelector('.cur')?.scrollIntoView({block:'nearest'});
+}
+function undo(){if(run)stop();if(!past.length)return;[prog,cur]=JSON.parse(past.pop());SFX.tap();changed()}
+function clear(){if(run)stop();if(!prog.length)return;keep();prog=[];cur={l:-1,p:0};SFX.tap();changed()}
+$('tray').onclick=ev=>{
+  if(run){stop();return}
+  const b=ev.target.closest('button'),lp=ev.target.closest('.loop');
+  if(!b){cur=lp?{l:+lp.dataset.loop,p:prog[+lp.dataset.loop].body.length}:{l:-1,p:prog.length};tray();return}
+  const d=b.dataset;SFX.tap();
+  if(d.ok){cur={l:-1,p:+d.ok+1};tray();return}
+  keep();
+  if(d.n)prog[d.n].n=prog[d.n].n%5+1<2?2:prog[d.n].n%5+1;
+  else if(d.x){prog.splice(+d.x,1);cur={l:-1,p:+d.x}}
+  else if(d.j!==undefined){prog[d.i].body.splice(+d.j,1);cur={l:+d.i,p:+d.j}}
+  else{prog.splice(+d.i,1);cur={l:-1,p:+d.i}}
+  changed();
+};
+// running the plan. run is a ticket number: when it changes, the old run gives up.
+let ticket=0;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function glide(to,ms,tilt,my){return new Promise(res=>{const a=[...pos],t0=performance.now();(function f(){if(my!=ticket)return res();const k=Math.min(1,(performance.now()-t0)/ms),q=k<.5?2*k*k:1-2*(1-k)*(1-k);put(a[0]+(to[0]-a[0])*q,a[1]+(to[1]-a[1])*q,tilt*Math.sin(Math.PI*k));k<1?requestAnimationFrame(f):res()})()})}
+function stop(){ticket++;if(!run)return;run=0;$('go').textContent='Go';$('go').className='';home();$('trail').innerHTML='';tray()}
+function light(s){
+  $('tray').querySelectorAll('.live').forEach(x=>x.classList.remove('live'));if(!s)return;
+  const c=$('tray').querySelector(`.card[data-i="${s.i}"]${s.j===undefined?'':`[data-j="${s.j}"]`}`);c?.classList.add('live');c?.scrollIntoView({block:'nearest'});
+  if(s.k!==undefined){const n=$('tray').querySelector(`[data-n="${s.i}"] span`);if(n)n.textContent=prog[s.i].n-s.k}
+}
+async function go(){
+  if(run){SFX.tap();stop();return}
+  const list=flat(prog);
+  if(!list.length){SFX.no();tell('First tap some arrows to make a plan.',true);return}
+  hush();const my=++ticket;run=1;bad=null;cur={l:-1,p:prog.length};tray();home();$('trail').innerHTML='';$('go').textContent='Stop';$('go').className='stop';
+  const s=fresh(L);
+  for(const c of list){
+    light(c);const was={...s},r=step(L,s,c.d);
+    if(r.hit){
+      if(c.d=='L')face=-1;if(c.d=='R')face=1;
+      const o=[...pos],v=D[c.d];await glide([o[0]+v[0]*.28,o[1]+v[1]*.28],150,0,my);if(my!=ticket)return;SFX.bonk();await glide(o,220,0,my);if(my!=ticket)return;
+      await fail(my,c,r.hit=='gate'?'The gate is locked. You need the key with the same shape.':r.hit=='edge'?'Bonk! That way goes off the map. Look at the red card.':'Bonk! You hit a rock. Look at the red card.');return;
+    }
+    let keys=was.keys,got=was.got;
+    for(const q of r.out){
+      if(q.dir=='L')face=-1;if(q.dir=='R')face=1;
+      $('trail').insertAdjacentHTML('beforeend',`<circle cx="${pos[0]*100+50}" cy="${pos[1]*100+50}" r="9" fill="#fff" opacity=".75"/>`);
+      q.push?SFX.push():SFX.move();
+      await glide([q.x,q.y],still?120:q.push?230:360,q.dir=='U'?-24:q.dir=='D'?24:0,my);if(my!=ticket)return;
+      if(q.keys!=keys){const k=q.keys&~keys&1?'a':'b';$('k'+k).style.opacity=0;$('g'+k.toUpperCase()).style.opacity=.22;SFX.key();keys=q.keys}
+      if(q.got!=got){L.pals.forEach((_,i)=>{if((q.got&~got)>>i&1)$('p'+i).style.opacity=0});SFX.save();got=q.got}
+    }
+    if(r.win){await wait(450);if(my==ticket)won();return}
+    await wait(70);if(my!=ticket)return;
+  }
+  const left=L.want^s.got,n=L.pals.filter((_,i)=>left>>i&1).length;
+  await fail(my,null,n<L.pals.length?`Well done, you found ${L.pals.length-n}. There ${n==1?'is 1':'are '+n} left.`:'You stopped before you got there. What comes next?');
+}
+async function fail(my,card,text){
+  bad=card;tell(text,!!card);tray();await wait(1300);if(my!=ticket)return;
+  run=0;ticket++;$('go').textContent='Go';$('go').className='';home();tray();
+}
+function won(){
+  run=0;ticket++;$('go').textContent='Go';$('go').className='';tray();
+  const n=count(prog),par=LV[lv].par,st=n<=par?3:n<=par+2?2:1,i=lv,last=i==LV.length-1;
+  save.best[i]=Math.max(save.best[i]||0,st);store();SFX.win();
+  const all=LV.every((_,k)=>save.best[k]);
+  $('win').innerHTML=`<div class="prize" role="dialog" aria-label="Rescued"><div class="pic" style="--w1:${Z().a}">${pal(i)}</div><div class="txt"><h2>${PALS[i][0]} rescued!</h2><div class="pearls" aria-label="${st} of 3 pearls">${pearls(st)}</div><p class="fact">${PALS[i][1]}</p><p class="n">${st==3?`You used ${n} cards. Nobody can do it with fewer!`:`You used ${n} cards. It can be done with ${par}.`}</p><div class="row"><button class="btn go" id="next">${last?(all?'See them all':'Back to the map'):'Next rescue'}</button>${st<3?'<button class="btn" id="again">Try for 3 pearls</button>':''}<button class="btn" id="hear">Hear it again</button></div></div></div>`;
+  $('win').hidden=false;const t=[`${PALS[i][0]} rescued!`,PALS[i][1]];setTimeout(()=>{if(!$('win').hidden)say(t)},still?0:800);
+  $('next').onclick=()=>last?(all?tank():map()):start(i+1);
+  $('hear').onclick=()=>say(t);
+  if($('again'))$('again').onclick=()=>{hush();$('win').hidden=true;home();$('trail').innerHTML='';cur={l:-1,p:prog.length};tray();tell(`Can you do it with ${par} cards?`)};
+}
+// hints: a clue, then the route, then one right card at a time
+function hint(){
+  if(run)stop();hints++;const best=read(LV[lv].sol);
+  if(hints==1){tell(Z().clue);return}
+  if(hints==2){const s=fresh(L);let p=[[s.x,s.y]];for(const c of flat(best)){const r=step(L,s,c.d);r.out.forEach(q=>p.push([q.x,q.y]));if(r.win)break}
+    $('path').innerHTML=S('M'+p.map(q=>`${q[0]*100+50} ${q[1]*100+50}`).join('L'),'#fff',10).replace('/>',' stroke-dasharray="1 24" opacity=".95"/>');tell('Follow the white dots. Can you make a plan for them?');return}
+  let k=0;while(k<best.length&&k<prog.length&&JSON.stringify(best[k])==JSON.stringify(prog[k]))k++;
+  if(k==best.length&&k==prog.length){tell('Your plan is ready. Press Go!');return}
+  keep();prog=best.slice(0,Math.min(best.length,k+1));cur={l:-1,p:prog.length};SFX.tap();changed();tell(prog.length==best.length?'Your plan is ready. Press Go!':'I have put in the right start. What comes next?');
+}
+// ---- buttons ---------------------------------------------------------------
+$('logo').outerHTML=`<svg viewBox="0 0 100 90" aria-hidden="true">${SUB}</svg>`;
+$('pad').innerHTML=['U','L','D','R'].map(k=>`<button class="key" data-k="${k}" aria-label="${NAME[k]}">${arrow(k)}</button>`).join('');
+$('side').innerHTML=`<button class="key wide" data-k="loop">${I.loop}Repeat</button><button class="key" data-k="undo" aria-label="Undo">${I.undo}<small>Undo</small></button><button class="key" data-k="clear" aria-label="Clear the plan">${I.bin}<small>Clear</small></button>`;
+$('back').innerHTML=$('back2').innerHTML=I.back;
+for(const id of['pad','side'])$(id).onclick=ev=>{const k=ev.target.closest('button')?.dataset.k;if(k)k=='undo'?undo():k=='clear'?clear():add(k)};
+$('go').onclick=go;$('hint').onclick=hint;$('back').onclick=$('back2').onclick=map;$('toTank').onclick=tank;$('msg').onclick=()=>say(line);
+$('zones').onclick=ev=>{const b=ev.target.closest('.port');if(!b)return;const i=+b.dataset.i;if(open(i)){SFX.tap();start(i)}else{SFX.no();say('Rescue the one before it first.')}};
+$('swim').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const p=PALS[b.dataset.i];$('fact').innerHTML=`<b>${p[0]}</b><span>${p[1]}</span>`;SFX.tap();say([p[0]+'.',p[1]])};
+document.querySelectorAll('.snd').forEach(b=>b.onclick=()=>{save.mute=!save.mute;store();paintSound();save.mute?hush():SFX.tap()});
+// a mouse click must not leave a button focused, or Enter would press it again
+$('play').addEventListener('mousedown',ev=>ev.preventDefault());
+addEventListener('keydown',ev=>{
+  if(lv<0||!$('win').hidden||ev.metaKey||ev.ctrlKey)return;
+  const k={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[ev.key];
+  if(k)add(k);else if(ev.key=='Backspace')undo();else if(ev.key=='Enter'&&ev.target==document.body)go();else return;
+  ev.preventDefault();
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
+paintSound();
+const hot=window.claude?.hot;
+const boot=d=>{map();if(d&&LV[d.lv])start(d.lv,read(d.prog||''))};
+hot?.snapshot?.(()=>({lv,prog:write(prog)}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>

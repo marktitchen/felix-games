@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Felix's Phonics Keyboard</title>
+<style>@font-face {
+  font-family: 'Andika';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../../fonts/752b9e1a2d40.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Andika';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../../fonts/704929a4a85b.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Andika';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../../fonts/edfd9d29212e.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Andika';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../../fonts/c30478848d37.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}</style>
+<style>
+:root{color-scheme:light;--on:#16264a;--sun:#ffc81f;--sun2:#ffb400;--ink:#16264a;--red:#e5342b;--tray:#cfd3da;--key:#fff;--mod:#abb1bd;--gap:clamp(4px,.9vw,11px)}
+:root[data-theme=dark]{--on:#fff;--sun:#1f3b73;--sun2:#18305f;--tray:#2b2d31;--key:#6b6e75;--mod:#46494f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--on:#fff;--sun:#1f3b73;--sun2:#18305f;--tray:#2b2d31;--key:#6b6e75;--mod:#46494f}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;overflow:hidden;font:700 20px/1.2 Andika,"Comic Sans MS",sans-serif;color:var(--ink);background:var(--sun);padding:0px env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+button{font:inherit;color:inherit;border:0;padding:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:4px solid var(--red);outline-offset:2px}
+main{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;overflow:hidden}
+.hill{position:absolute;left:-10%;right:-10%;bottom:-40%;height:75%;border-radius:50%;background:var(--sun2)}
+.top{position:relative;flex:none;display:flex;align-items:center;gap:14px;padding:12px clamp(12px,2.5vw,32px) 6px}
+/* back to the games dashboard */
+.allg{display:inline-flex;align-items:center;gap:9px;flex:none;text-decoration:none;white-space:nowrap;color:inherit;-webkit-touch-callout:none}.allg svg{width:26px;height:26px;flex:none;fill:currentColor}
+.allg{background:#fff;color:#16264a;border-radius:40px;height:56px;padding:0 20px 0 14px;font-size:20px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.15)}.allg:active{transform:translateY(3px)}
+@media(max-width:760px){.allg{width:56px;padding:0;justify-content:center}.allg span{display:none}}
+.allg:focus-visible{outline:4px solid var(--red);outline-offset:2px}
+#past{flex:1;display:flex;gap:10px;overflow-x:auto;padding:0 0 4px;min-height:56px;align-items:center;scrollbar-width:none}
+#past button{flex:none;background:#fff;color:#16264a;border-radius:14px;padding:6px 16px;min-height:48px;font-size:26px;touch-action:pan-x;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+#past button.on{background:var(--red);color:#fff}
+.mid{position:relative;flex:1;min-height:0;display:flex;align-items:center;gap:clamp(8px,2vw,28px);padding:0 clamp(12px,2.5vw,32px) 14px}
+#bird{flex:none;height:min(100%,300px);width:clamp(84px,20vw,220px)}
+#jaw{transform-origin:128px 92px;transition:transform .07s}
+.talk #jaw{animation:jaw .22s infinite alternate ease-in-out}
+@keyframes jaw{from{transform:rotate(4deg)}to{transform:rotate(24deg)}}
+#card{flex:1;height:min(100%,300px);background:#fff;color:#16264a;border-radius:28px;box-shadow:0 7px 0 rgba(0,0,0,.16);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+#word{flex:none;display:flex;align-items:flex-start;font-size:var(--fs,120px);line-height:1.25;white-space:pre}
+.wd .l{position:relative;padding:0 .03em;border-radius:.12em;transition:background .1s}
+.wd .l.on{background:#ffd95a}
+.wd .l.mute{color:#9aa3b5}
+.wd i{position:absolute;bottom:-.17em;height:.1em;border-radius:.1em;background:var(--red)}
+.wd i.dot{left:50%;width:.1em;margin-left:-.05em}
+.wd i.bar{left:.06em;right:.06em}
+.wd i.bar.a{right:0;border-radius:.1em 0 0 .1em}.wd i.bar.m{left:0;right:0;border-radius:0}.wd i.bar.z{left:0;border-radius:0 .1em .1em 0}
+.wd svg{position:absolute;overflow:visible;left:50%;bottom:-.24em;height:.16em;pointer-events:none}
+#caret{width:.05em;height:1em;margin:.13em 0 0 .05em;background:var(--red);border-radius:.03em;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#note{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:17px;font-weight:400}
+#acts{flex:none;display:flex;flex-direction:column;gap:14px}
+#acts button{width:clamp(64px,10vw,96px);height:clamp(64px,10vw,96px);border-radius:50%;background:var(--red);box-shadow:0 5px 0 rgba(0,0,0,.2);display:grid;place-items:center}
+#acts button+button{background:#fff}
+#acts button:active{transform:translateY(4px);box-shadow:none}
+#acts svg{width:56%}
+#kb{flex:none;background:var(--tray);padding:var(--gap) var(--gap) calc(var(--gap) + env(safe-area-inset-bottom));touch-action:none}#kb,#keys{display:grid;gap:var(--gap)}
+#teams{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:var(--gap)}
+#teams .key{height:clamp(44px,min(7.6vh,8vw),66px);background:#ffe9a8;color:#16264a;font-size:clamp(17px,2.4vw,29px)}
+#teams .key.down{background:#fff}#teams .key.mod{background:var(--mod);color:inherit}#teams .key.mod svg{width:clamp(20px,2.4vw,28px)}
+@media(max-width:900px){#teams{grid-template-columns:repeat(9,minmax(0,1fr))}#teams .key{height:clamp(38px,5vh,54px)}}
+.row{display:flex;gap:var(--gap);height:clamp(44px,min(8.4vh,10vw),84px)}
+.key{flex:1 1 0;border-radius:clamp(6px,.9vw,11px);background:var(--key);box-shadow:0 1.5px 0 rgba(0,0,0,.32);font-size:clamp(22px,3.5vw,38px);font-weight:400;display:grid;place-items:center;line-height:1}
+.key.mod{background:var(--mod);font-size:clamp(14px,1.9vw,21px)}
+.key.down{background:#ffd95a;color:#16264a}
+.key.held{background:#fff;color:#16264a}
+.key svg{width:clamp(20px,2.8vw,32px)}
+:root[data-theme=dark] #kb{color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #kb{color:#fff}}
+/* ---------- phonics check ---------- */
+[hidden]{display:none!important}
+#chk{position:fixed;inset:0;z-index:5;background:var(--sun);color:var(--on);display:flex;flex-direction:column;gap:12px;padding:calc(12px + 0px) clamp(12px,2.5vw,32px) calc(14px + env(safe-area-inset-bottom))}
+#chk header{flex:none;display:flex;align-items:center;gap:16px;min-height:56px}
+#chk h1,#chk h2{margin:0;font-size:clamp(22px,3.4vw,34px);line-height:1.15}
+#chk header p{margin:0 0 0 auto;font-weight:400;white-space:nowrap}
+.pill{background:#fff;color:#16264a;border-radius:40px;min-height:56px;padding:0 24px;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.pill.go{background:var(--red);color:#fff;font-size:24px;padding:0 38px}
+.pill:active{transform:translateY(3px)}
+.pill:disabled{opacity:.45;box-shadow:none;transform:none;cursor:default}
+.sheet{flex:1;min-height:0;background:#fff;color:#16264a;border-radius:28px;box-shadow:0 7px 0 rgba(0,0,0,.16);overflow:auto;padding:clamp(16px,3vw,34px);touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.sheet p{margin:0 0 .6em;font-weight:400;max-width:62ch}
+.papers{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
+.papers button{background:var(--c);border-radius:20px;padding:16px 12px 14px;display:flex;flex-direction:column;align-items:center;font-size:24px;box-shadow:0 5px 0 rgba(0,0,0,.14);touch-action:pan-y}
+.papers button:active{transform:translateY(3px)}
+.papers svg{height:clamp(70px,14vh,120px);margin-bottom:6px}
+.papers small{font-weight:400;font-size:17px}
+.how{border:0;margin:0 0 18px;padding:0;display:flex;flex-wrap:wrap;gap:12px}
+.how label{flex:1 1 280px;display:flex;gap:12px;align-items:center;background:#f0f2f6;border-radius:16px;padding:12px 16px;font-weight:400;cursor:pointer}
+.how b{display:block}.how input{width:26px;height:26px;flex:none;accent-color:var(--red);margin:0}
+.how label:has(input:focus-visible){outline:4px solid var(--red)}
+.src{font-size:15px}.src a{color:inherit}
+.words{display:grid;grid-template-rows:repeat(4,1fr);padding-block:6px;overflow:hidden}
+.rw{display:flex;align-items:center;gap:clamp(8px,2vw,24px);min-height:0}
+.rw+.rw{border-top:2px solid #e6e9ef}
+.rw>svg{flex:none;height:88%;width:clamp(48px,12vw,130px)}
+.rw .wd{flex:1;font-size:clamp(28px,min(9.4vh,7vw),92px);line-height:1.3}
+.wd{display:flex;align-items:flex-start;white-space:pre}
+.rw button{flex:none;width:clamp(48px,8.500vw,84px);aspect-ratio:1;max-height:86%;border-radius:50%;background:#eceff4;color:#5b6780;display:grid;place-items:center}
+.rw button svg{width:54%}
+.rw .hear{background:var(--red);color:#fff}
+.rw .yes[aria-pressed=true]{background:#1f8a45;color:#fff}
+.rw .no[aria-pressed=true]{background:#16264a;color:#fff}
+#chk footer{flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.score{font-size:clamp(52px,11vh,96px);line-height:1.1}.score small{font-size:.42em;font-weight:400}
+.miss{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 0}
+.miss button{background:#f0f2f6;border-radius:18px;display:flex;align-items:center;gap:8px;padding:6px 18px 12px;font-size:38px;touch-action:pan-y}
+.miss button>svg{height:58px;width:52px}
+@media(max-width:760px){.papers{grid-template-columns:1fr 1fr}#chk header{gap:10px}.pill{padding:0 16px}.pill.go{padding:0 26px}.sheet{border-radius:20px}.words{padding-inline:12px}}
+@media(max-height:560px){.top{padding-top:4px}#past button{min-height:40px;font-size:20px}#acts{flex-direction:row}}
+@media(max-width:520px){#bird{position:absolute;width:70px;height:90px;left:6px;bottom:0;z-index:1}#card{height:100%}#acts{gap:10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<meta name="robots" content="noindex">
+<style>html,body{overscroll-behavior:none}</style>
+<script>
+// Inside the app, "All games" and links to other games go back through the app instead of opening a web page.
+document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#app-"]');if(!a)return;e.preventDefault();
+ if(parent===self)location.href='../../';else parent.postMessage(a.hash.slice(1).replace(/^app-play-/,'app:play:').replace(/^app-home$/,'app:home'),location.origin)},true);
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+</script>
+</head>
+<body>
+<main>
+  <div class="hill"></div>
+  <div class="top"><a class="allg" href="#app-home" aria-label="All games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg><span>All games</span></a>
+  <div id="past" aria-label="Words so far"></div>
+  <button id="chkb" class="allg" aria-label="Phonics check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 6 2M16 5l2-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 4c-5 0-8 3.500-8 8.500C4 18 7.500 22 12 22s8-4 8-9.500C20 7.500 17 4 12 4zm0 4a3.500 3.500 0 1 1 0 7 3.500 3.500 0 0 1 0-7zm0 2a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3zm-3 7h6c-.6 1.300-1.700 2-3 2s-2.400-.7-3-2z" fill-rule="evenodd"/></svg><span>Phonics check</span></button></div>
+  <div class="mid">
+    <svg id="bird" viewBox="0 0 200 270" role="img" aria-label="Parrot">
+      <path d="M78 190 58 268h20l8-28 6 28h18l-4-78z" fill="#1d62c9"/><path d="M86 190l0 50 6 28h18l-4-78z" fill="#164da1"/>
+      <path d="M100 18c-46 0-70 34-70 84 0 62 26 106 66 106s62-40 62-92c0-56-20-98-58-98z" fill="#e5342b"/>
+      <path d="M46 176c12 21 28 32 50 32 40 0 62-40 62-92 0-12-1-23-3-33 0 60-40 104-109 93z" fill="#b9231c"/>
+      <path d="M34 92c-10 44 2 92 44 112 14-30 12-84-44-112z" fill="#1d62c9"/><path d="M33 98c-3 18-2 36 3 52 14-2 28-2 42 6-4-24-18-44-45-58z" fill="#ffc81f"/><path d="M36 150c4 14 11 27 21 38 9-5 17-10 21-32-14-8-28-8-42-6z" fill="#2fa84f"/>
+      <ellipse cx="116" cy="78" rx="30" ry="32" fill="#fff"/><circle cx="118" cy="70" r="11" fill="#16264a"/><circle cx="122" cy="66" r="3.6" fill="#fff"/>
+      <g id="jaw"><path d="M128 96c10 0 22 4 30 10-6 16-24 18-34 8z" fill="#2a2f3d"/></g>
+      <path d="M130 66c30-6 54 12 50 48-8-10-24-14-52-14-6-10-6-26 2-34z" fill="#39404f"/><path d="M134 71c20-4 36 6 41 22-12-10-26-13-43-12z" fill="#5c6579"/>
+      <path d="M92 20c-4-14 4-20 12-18-2 6 0 10 4 16z" fill="#e5342b"/>
+      <rect x="10" y="206" width="180" height="15" rx="7.5" fill="#8a5a2b"/><rect x="10" y="214" width="180" height="7" rx="3.5" fill="#6d4520"/>
+      <path d="M78 202v20M88 202v20M108 202v20M118 202v20" stroke="#39404f" stroke-width="7" stroke-linecap="round"/>
+    </svg>
+    <div id="card"><div id="word" class="wd" aria-live="polite"></div><div id="note" role="status">Getting the sounds ready</div></div>
+    <div id="acts">
+      <button id="say" aria-label="Say the word"><svg viewBox="0 0 24 24"><path d="M3 9h4.5L13 4.5v15L7.500 15H3z" fill="#fff"/><path d="M16 8.500c1.700 1.700 1.700 5.300 0 7M18.700 6c3.200 3 3.200 9 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+      <button id="new" aria-label="Start again"><svg viewBox="0 0 24 24" fill="none" stroke="#16264a" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5"/></svg></button>
+    </div>
+  </div>
+</main>
+<section id="chk" hidden aria-label="Phonics check"></section>
+<div id="kb"><div id="teams" role="group" aria-label="Letter teams"></div><div id="keys" role="group" aria-label="Keyboard"></div></div>
+<script src="phonics.js"></script>
+<script src="voice/index.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+/* ---------- sound ----------
+   voice/sounds.wav holds every letter sound; SOUNDS[id]=[start,length] in seconds.
+   voice/words-<letter>.mp3 holds the words starting with that letter; WORDS[word]=[spelling,first byte,bytes]. */
+let ctx,soundBuf=null,playing=[],turn=0;
+const AC=window.AudioContext||window.webkitAudioContext; ctx=new AC();
+const wake=()=>{ctx??=new AC();if(ctx.state!='running')ctx.resume().catch(()=>{})};
+for(const e of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(e,wake,true);
+// ---- sound in silent mode ----
+// iPhone and iPad mute Web Audio in silent mode. Two things switch the page to "playback" sound, which is heard anyway:
+// the audio session type (newer iOS), and a silent looping clip started by a tap (iOS 18 and earlier).
+// iOS only lets sound start as a finger lifts, so this runs on every lift, tap and key press.
+function silentModeFix(getPlayer,dropPlayer,wakePlayer){
+  const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+  const playback=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}};
+  let clip=null,checking=0;
+  function silentClip(){
+    if(!IOS)return;
+    if(!clip){
+      const n=22050,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
+      w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,n,true);v.setUint32(28,n,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+      let t='';for(const x of b)t+=String.fromCharCode(x);
+      clip=document.createElement('audio');clip.setAttribute('playsinline','');clip.setAttribute('x-webkit-airplay','deny');clip.disableRemotePlayback=true;clip.preload='auto';clip.loop=true;clip.src='data:audio/wav;base64,'+btoa(t);
+    }
+    if(clip.paused){const q=clip.play();if(q)q.catch(()=>{})}
+  }
+  function unlock(){
+    playback();silentClip();wakePlayer();
+    const a=getPlayer();if(!a||checking)return;
+    const t0=a.currentTime;
+    checking=setTimeout(()=>{checking=0;       // a player that says it runs but is stuck is swapped for a new one
+      if(a===getPlayer()&&!document.hidden&&a.state=='running'&&a.currentTime==t0){try{a.close()}catch(e){}dropPlayer();wakePlayer()}},900);
+  }
+  playback();
+  for(const k of['touchend','pointerup','click','keydown'])addEventListener(k,unlock,true);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clip?.pause()});
+}
+silentModeFix(()=>ctx,()=>{ctx=null},wake);
+const get=async(url,tries=3)=>{for(;;)try{const r=await fetch(url);if(!r.ok)throw r.status;return await r.arrayBuffer()}catch(e){if(--tries<1)throw e;await new Promise(r=>setTimeout(r,1200))}};
+const shards={},clips={};
+// storage can add a tag to the front of an mp3, which would shift every word: skip it before using byte positions
+const untag=b=>{const u=new Uint8Array(b);return u[0]==73&&u[1]==68&&u[2]==51?b.slice(10+(u[6]<<21|u[7]<<14|u[8]<<7|u[9])):b};
+const shard=c=>shards[c]??=get(`voice/words-${c}.mp3`).then(untag).catch(()=>{delete shards[c];return null});
+const wordClip=w=>clips[w]??=(async()=>{const[,at,len]=WORDS[w],b=await shard(w[0]);try{return b&&await ctx.decodeAudioData(b.slice(at,at+len))}catch(e){return null}})().then(b=>{if(!b)delete clips[w];return b});
+const NUM=['zero','one','two','three','four','five','six','seven','eight','nine'];
+get('voice/sounds.wav').then(b=>ctx.decodeAudioData(b)).then(b=>{soundBuf=b;$('#note').textContent='';
+  (async()=>{for(const c of new Set(Object.keys(WORDS).map(w=>w[0])))await shard(c)})()},
+  ()=>{$('#note').textContent="The sounds didn't load. Check the wifi, then open this again."});
+const hush=()=>{turn++;clearTimeout(auto);for(const s of playing)try{s.stop()}catch(e){}playing=[];document.body.classList.remove('talk');mark([])};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function start(buf,from,len,fade){
+  const s=ctx.createBufferSource(),g=ctx.createGain(),t=ctx.currentTime+.01;s.buffer=buf;s.connect(g);g.connect(ctx.destination);
+  if(fade){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.025);g.gain.setValueAtTime(1,t+len-.04);g.gain.linearRampToValueAtTime(0,t+len)}
+  s.start(t,from,len);playing.push(s);document.body.classList.add('talk');
+}
+// plays one sound (or number name) and resolves with its length in ms
+async function sound(id,my,quick){
+  if(/^\d$/.test(id))return word(NUM[id],my);
+  const s=SOUNDS[id];if(!soundBuf||!s)return 350;
+  const len=quick?Math.min(s[1],.3):s[1];start(soundBuf,s[0],len,quick);return len*1000;
+}
+async function word(w,my){const b=await wordClip(w);if(my!=turn||!b)return 0;start(b,0,b.duration);return b.duration*1000}
+const still=()=>document.body.classList.remove('talk');
+
+/* ---------- words ---------- */
+const clean=w=>w.toLowerCase().replace(/[^a-z0-9]/g,'');
+const known=w=>Object.hasOwn(WORDS,w);
+// chunks with letter positions in the word as typed
+function chunks(typed){
+  const w=clean(typed),pos=[...typed].map((c,i)=>/[a-z0-9]/i.test(c)?i:-1).filter(i=>i>=0);
+  let p;
+  if(known(w)){const s=WORDS[w][0];p=s=='!'?[]:s?explicit(s).parts:split(w)}
+  else p=(w.match(/[a-z]+|\d/g)||[]).reduce((o,t)=>{const at=o.n;o.n+=t.length;o.p.push(.../\d/.test(t)?[{s:t,at:[at]}]:split(t).map(c=>({s:c.s,at:c.at.map(k=>k+at)})));return o},{n:0,p:[]}).p;
+  return p.map(c=>({s:c.s,at:c.at.map(i=>pos[i])}));
+}
+let text='',past=[],said='',auto=0;
+const el=$('#word');
+let stage=el;   // where the word being spoken is shown
+const mark=at=>[...stage.querySelectorAll('.l')].forEach((x,i)=>x.classList.toggle('on',at.includes(i)));
+function draw(parts){
+  letters(el,text,parts);
+  if(!parts){const k=document.createElement('span');k.id='caret';el.append(k)}
+  fit();
+}
+function letters(node,str,parts){
+  node.textContent='';
+  for(const c of str){const s=document.createElement('span');s.className='l';s.textContent=c;node.append(s)}
+  const L=node.querySelectorAll('.l');
+  for(const c of parts||[]){
+    const tap=i=>{L[i].onclick=async()=>{hush();stage=node;const my=turn;mark(c.at);const ms=await sound(c.s,my);await wait(ms);if(my==turn){still();mark([])}}};
+    if(c.s=='-'){c.at.forEach(i=>L[i].classList.add('mute'));continue}
+    c.at.forEach(tap);
+    const near=c.at.every((x,i)=>!i||x==c.at[i-1]+1);
+    c.at.forEach((x,i)=>{const d=document.createElement('i');d.className=c.at.length<2||!near?'dot':'bar '+(i?i==c.at.length-1?'z':'m':'a');L[x].append(d)});
+    if(!near){ // split digraph: a curve joins the two letters, as in c-a-k-e
+      requestAnimationFrame(()=>{const a=L[c.at[0]],b=L[c.at.at(-1)];if(!a.isConnected)return;const w=b.offsetLeft+b.offsetWidth/2-a.offsetLeft-a.offsetWidth/2,f=a.offsetHeight/1.25;
+        a.insertAdjacentHTML('beforeend',`<svg width="${w}" viewBox="0 0 ${w} 10" preserveAspectRatio="none"><path d="M0 0Q${w/2} 20 ${w} 0" fill="none" stroke="#e5342b" stroke-width="${f*.045}" vector-effect="non-scaling-stroke"/></svg>`)});
+    }
+  }
+}
+function fit(){
+  const box=$('#card'),h=box.clientHeight,w=box.clientWidth-36;
+  let f=Math.min(h*.56,170);el.style.setProperty('--fs',f+'px');
+  if(el.offsetWidth>w){f*=w/el.offsetWidth;el.style.setProperty('--fs',f+'px')}
+}
+new ResizeObserver(fit).observe($('#card'));
+function drawPast(){
+  const p=$('#past');p.textContent='';
+  past.forEach((w,i)=>{const b=document.createElement('button');b.textContent=w;b.onclick=()=>{hush();if(text.trim())past.push(text);text=past.splice(i,1)[0];drawPast();speak()};p.append(b)});
+  p.scrollLeft=1e6;
+}
+// sound the word out, then say it. A word with no recording is sounded out, then the sounds are run together.
+async function speak(){
+  if(!clean(text))return;
+  hush();stage=el;said=text;const parts=chunks(text);draw(parts);await sayOut(text,parts);
+}
+async function sayOut(text,parts){
+  const w=clean(text),my=turn,talk=parts.filter(c=>c.s!='-');
+  const go=()=>my==turn;
+  if(known(w))wordClip(w);
+  if(talk.length>1)for(const c of talk){
+    mark(c.at);const ms=await sound(c.s,my);await wait(ms);if(!go())return;
+    still();mark([]);await wait(170);if(!go())return;
+  }
+  const all=[...text].map((_,i)=>i);
+  if(known(w)){await wait(talk.length>1?160:0);if(!go())return;mark(all);const ms=await word(w,my);if(!go())return;await wait(ms||500)}
+  else{await wait(200);if(!go())return;for(const c of talk){mark(c.at);const ms=await sound(c.s,my,true);if(!go())return;await wait(Math.max(60,ms-45));if(!go())return}}
+  if(go()){still();mark([])}
+}
+async function readAll(){
+  if(text.trim()){const w=text;text='';past.push(w);draw();drawPast()}
+  hush();const my=turn,bs=[...$('#past').children];
+  for(let i=0;i<past.length;i++){
+    bs[i]?.classList.add('on');bs[i]?.scrollIntoView({inline:'nearest',block:'nearest'});
+    const w=clean(past[i]);let ms=0;
+    if(known(w))ms=await word(w,my);
+    else for(const c of chunks(past[i]).filter(c=>c.s!='-')){const m=await sound(c.s,my,true);if(my!=turn)break;await wait(Math.max(60,m-45));if(my!=turn)break}
+    if(my==turn)await wait(ms+120);
+    bs[i]?.classList.remove('on');if(my!=turn)return;still();
+  }
+}
+const isTeam=k=>/^[a-z]{2,4}$/i.test(k)&&TEAMS.some(t=>t.includes(k.toLowerCase()));
+// c is one character, or a whole letter team from the top row. Typing the letters of a team one by one also says the team's sound.
+async function type(c){
+  if(text.length+c.length>16)return;
+  hush();const my=turn;text+=c;said='';draw();
+  const low=text.toLowerCase(),team=c.length>1?c.toLowerCase():/[a-z]/i.test(c)?[4,3,2].map(n=>low.slice(-n)).find(t=>t.length>1&&isTeam(t)):'';
+  const l=c[0].toLowerCase(),id=team?DEF[team]:/[a-z]/.test(l)?DEF[l]:/\d/.test(l)?l:'';
+  if(id){const n=team?team.length:1;mark([...Array(n)].map((_,i)=>text.length-1-i));const w=clean(text);if(w.length>1&&known(w))wordClip(w);else if(/[a-z]/.test(l)&&text.length==c.length)shard(l);
+    const ms=await sound(id,my);await wait(ms);if(my!=turn)return;still();mark([]);
+    if(w.length>1&&known(w))auto=setTimeout(speak,1100);
+  }
+}
+function press(k){
+  if(k=='back'){hush();said='';if(text)text=text.slice(0,-1);else if(past.length){text=past.pop();drawPast()}draw()}
+  else if(k=='space'){
+    if(!text.trim())return;
+    // first press sounds the word out if it hasn't been said yet; the word then moves up when the next one is started
+    if(said==text){hush();past.push(text);text='';said='';draw();drawPast()}else{speak();moved=true}
+  }
+  else if(k=='return')readAll();
+  else{if(moved&&text){past.push(text);text='';drawPast()}moved=false;type(k)}
+  if(k!='space')moved=false;
+}
+let moved=false;
+$('#say').onclick=()=>{if(text)speak();else if(past.length)readAll()};
+$('#new').onclick=()=>{hush();text='';said='';past=[];moved=false;draw();drawPast()};
+
+/* ---------- keyboard ---------- */
+const ICON={back:'<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 2h16v16H9l-7-8zM13.500 7l6 6M19.500 7l-6 6"/></svg>',
+ shift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 3 12.500h5V20h8v-7.500h5z"/></svg>'};
+const ROWS={abc:['q w e r t y u i o p back:1.200','_:.45 a s d f g h j k l return:1.750','shift:1 z x c v b n m , . shift:1.200','123:2.200 space:7 123:2.200'],
+ 123:['1 2 3 4 5 6 7 8 9 0 back:1.200',"_:.45 - / : ; ( ) & @ £ return:1.750",'_:1 . , ? ! \' " + = _:1.200','abc:2.200 space:7 abc:2.200']};
+const NAME={back:'Delete',shift:'Shift',return:'Say all the words',space:'Space','123':'Numbers',abc:'Letters'};
+// letter teams: two or three letters that make one sound, in the order they are usually taught (phase 3, then phase 5)
+const TEAMS=['sh ch th ng ai ee igh oa oo ar or ur ow oi ear air er'.split(' '),'ay ea ie oe ue ew ou oy aw au ir are ph wh qu ck tch'.split(' ')];
+let set=0;
+function teams(){$('#teams').innerHTML=TEAMS[set].map(t=>`<button class="key" data-k="${t}">${t}</button>`).join('')+
+  '<button class="key mod" data-k="swap" aria-label="More letter teams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></button>'}
+let layer='abc',shift=0,lastShift=0;
+function keys(){
+  $('#keys').innerHTML=ROWS[layer].map(r=>'<div class="row">'+r.split(' ').map(t=>{
+    let[k,g]=t.length>1?t.split(':'):[t];if(t==':')k=':';
+    if(k=='_')return`<span style="flex:${g} 1 0"></span>`;
+    const esc=k.replace('&','&amp;').replace('"','&quot;'),mod=k.length>1&&k!='space';
+    const face=ICON[k]||(k=='space'?'':k=='123'?'.?123':k=='abc'?'ABC':k=='return'?'return':shift?esc.toUpperCase():esc);
+    return`<button class="key${mod?' mod':''}${k=='shift'&&shift?' held':''}" data-k="${esc}" style="flex:${g||1} 1 0" aria-label="${NAME[k]||esc}">${face}</button>`}).join('')+'</div>').join('');
+}
+function hit(k){
+  if(k=='swap'){set=1-set;return teams()}
+  if(isTeam(k)){press(shift?k[0].toUpperCase()+k.slice(1):k);if(shift==1){shift=0;keys()}return}
+  if(k=='123'||k=='abc'){layer=k;shift=0;return keys()}
+  if(k=='shift'){const t=Date.now();shift=shift==1&&t-lastShift<350?2:shift?0:1;lastShift=t;return keys()}
+  press(k.length==1&&shift?k.toUpperCase():k);
+  if(k.length==1&&shift==1){shift=0;keys()}
+}
+const flash=k=>{const b=[...document.querySelectorAll('.key')].find(b=>b.dataset.k==k);if(b){b.classList.add('down');setTimeout(()=>b.classList.remove('down'),180)}};
+let rep=0;
+const kb=$('#kb');
+kb.addEventListener('pointerdown',e=>{const b=e.target.closest('.key');if(!b)return;e.preventDefault();const k=b.dataset.k;hit(k);flash(k);
+  clearInterval(rep);if(k=='back'){let n=0;rep=setInterval(()=>{if(++n>3)press('back')},140)}});
+for(const e of['pointerup','pointercancel','blur'])addEventListener(e,()=>clearInterval(rep));
+kb.addEventListener('click',e=>{const b=e.target.closest('.key');if(b&&e.detail==0){hit(b.dataset.k)}});   // VoiceOver and switch users
+addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{                                                                        // a real keyboard works too
+  if(e.metaKey||e.ctrlKey||e.altKey||!$('#chk').hidden)return;
+  const onBtn=document.activeElement?.tagName=='BUTTON'&&document.activeElement.matches(':focus-visible');
+  const k=e.key=='Backspace'?'back':e.key==' '?'space':e.key=='Enter'?'return':/^[a-z0-9.,?!'-]$/i.test(e.key)?e.key:'';
+  if(!k||(onBtn&&(k=='space'||k=='return'))||(e.repeat&&k!='back'))return;
+  e.preventDefault();press(k);flash(k.toLowerCase());
+});
+/* ---------- phonics screening check ----------
+   The words of the last three Year 1 checks in the order children see them: 12 alien, 8 real, 8 alien, 12 real, four to a page.
+   Contains public sector information licensed under the Open Government Licence v3.0 (Standards and Testing Agency). */
+const PAPERS={
+ 2026:[31,'ips jad tep kib qued shars dorl vaff zint veest crort skop shed lock foot chess clip drill junk quilt phime jair yurp plute grusp gloast splace scrant low clean dirt theme craft grains scram splits eaten orbits kicking smoother'],
+ 2025:[32,'dup hib gox ags yech quog chuss loip pult heeft clen stizz quiz sell form shark snip clang bunk boils phope jigh virp saunt sleft thresk spleg strume pie found boom shake spelt floats scrub scribe delay statue counter grateful'],
+ 2024:[32,'nop yim zeg ild jick sheb quish deeg sint doilt brop sleen shin fang sort chill fled speck ramp corns cheve bew baup clune blenk froast scrup sprace bar sneak curl doze plank shrimp split stripe relay ending dolphin crackers']};
+const ALIEN=[1,1,1,0,0,1,1,0,0,0];
+const WARM=[{warm:true,alien:false,words:['in','at','beg','sum']},{warm:true,alien:true,words:['ot','vap','osk','ect']}];
+const pagesOf=y=>{const w=PAPERS[y][1].split(' ');return ALIEN.map((a,i)=>({alien:!!a,words:w.slice(i*4,i*4+4)}))};
+const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function quick(){ // 12 words from any of the three checks: easier alien, harder alien, then real words of both kinds
+  const all=Object.keys(PAPERS).flatMap(y=>pagesOf(y).map((p,i)=>({...p,i}))),from=(f,n)=>mix(all.filter(f).flatMap(p=>p.words)).slice(0,n);
+  return[{alien:true,words:from(p=>p.i<3,4)},{alien:true,words:from(p=>p.i==5||p.i==6,4)},{alien:false,words:[...from(p=>p.i==3||p.i==4,2),...from(p=>p.i>6,2)]}];
+}
+// every alien word gets its own creature, always the same one
+function alien(w){
+  let h=2166136261;for(const c of w)h=Math.imul(h^c.charCodeAt(0),16777619);
+  const n=k=>{h=Math.imul(h^h>>>15,2246822519);h=Math.imul(h^h>>>13,3266489917);h^=h>>>16;return(h>>>0)%k};
+  const[c,d]=[['#2fa84f','#1f7a38'],['#1d9fc9','#13708f'],['#f0742b','#b94f12'],['#e85a8a','#b3345f'],['#7dbb2c','#578519'],['#3d6fd8','#274c9c'],['#e5342b','#a81f18'],['#f2b01e','#b87d06']][n(8)];
+  const ink='#16264a',b=n(6),legs=n(3),top=n(5),eyes=[1,2,3,2][n(4)],mouth=n(4),arms=n(3);
+  const body=['M50 22c20 0 30 15 30 33S70 86 50 86 20 73 20 55s10-33 30-33z','M50 20c12 0 16 12 20 28s14 36-20 38c-34-2-24-22-20-38s8-28 20-28z','M30 26h40q10 0 10 10v38q0 12-12 12H32q-12 0-12-12V36q0-10 10-10z','M50 30c26 0 36 12 36 28S72 86 50 86 14 74 14 58s10-28 36-28z','M38 22h24c10 0 8 14 6 24 14 8 12 40-18 40S18 54 32 46c-2-10-4-24 6-24z','M50 20 82 74q6 12-8 12H26q-14 0-8-12z'][b];
+  const ey=[44,50,46,54,38,58][b],r=eyes==1?13:eyes==2?8.5:6.5,xs=eyes==1?[50]:eyes==2?[40.5,59.5]:[35,50,65],my=ey+(eyes==1?20:15);
+  const L=(p,w=5)=>`<path d="${p}" fill="none" stroke="${d}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,ty=b==3?32:24;
+  return`<svg viewBox="0 0 100 104" aria-hidden="true">`+
+   [L(`M40 82v14h-7M60 82v14h7`),L('M34 80v16h-6M50 84v13M66 80v16h6'),`<path d="M26 82q4 20 12 6 6 18 12 2 6 16 12-2 8 14 12-6z" fill="${d}"/>`][legs]+
+   [L('M22 62Q8 58 8 44M78 62q14-4 14-18'),L('M22 60Q10 66 10 78M78 60q12 6 12 18'),L('M22 62Q8 60 8 46M78 60q12 6 12 18')][arms]+
+   [L(`M42 ${ty}Q40 12 32 8M58 ${ty}q2-12 10-16`,4)+`<circle cx="31" cy="8" r="5" fill="${c}"/><circle cx="69" cy="8" r="5" fill="${c}"/>`,L(`M50 ${ty}V10`,4)+`<circle cx="50" cy="8" r="6" fill="${c}"/>`,
+    `<path d="M34 ${ty+6} 28 8l16 ${ty-10}zM66 ${ty+6} 72 8 56 ${ty-2}z" fill="${d}"/>`,`<path d="M36 ${ty+4}l3-16 7 10 4-14 4 14 7-10 3 16z" fill="${d}"/>`,L(`M44 ${ty}q-8-8-2-15M50 ${ty}q-3-10 2-18M56 ${ty}q8-6 5-14`,3.500)][top]+
+   `<path d="${body}" fill="${c}"/>`+(n(2)?`<circle cx="31" cy="72" r="4" fill="${d}"/><circle cx="41" cy="79" r="3" fill="${d}"/><circle cx="67" cy="75" r="4.500" fill="${d}"/>`:'')+
+   xs.map(x=>`<circle cx="${x}" cy="${ey}" r="${r}" fill="#fff"/><circle cx="${x+1}" cy="${ey+1}" r="${r*.5}" fill="${ink}"/><circle cx="${x+r*.25}" cy="${ey-r*.1}" r="${r*.16}" fill="#fff"/>`).join('')+
+   [`<path d="M42 ${my}q8 9 16 0" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`,`<path d="M39 ${my-1}h22q-2 12-11 12t-11-12z" fill="${ink}"/><path d="M44 ${my-1}h5v4h-5z" fill="#fff"/>`,`<circle cx="50" cy="${my+3}" r="4.500" fill="${ink}"/>`,`<path d="M39 ${my}h22v7H39z" fill="#fff" stroke="${ink}" stroke-width="2.500" stroke-linejoin="round"/><path d="M46.300 ${my}v7M53.700 ${my}v7" stroke="${ink}" stroke-width="2"/>`][mouth]+'</svg>';
+}
+const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 5 5L20 6"/></svg>',
+ CROSS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const chk=$('#chk'),SPK=$('#say').innerHTML.replaceAll('#fff','currentColor');
+let last={};try{last=JSON.parse(localStorage.getItem('phonics-check'))||{}}catch(e){}
+let help=true,run=null;
+const line=k=>word(k,turn).then(async ms=>{const my=turn;await wait(ms);if(my==turn)still()});
+function hear(node,w){hush();stage=node;const p=chunks(w);letters(node,w,p);sayOut(w,p)}
+function shut(){hush();chk.hidden=true;chk.textContent='';stage=el;run=null;$('main').inert=$('#kb').inert=false;$('#chkb').focus({preventScroll:true})}
+function openCheck(){
+  hush();run=null;chk.hidden=false;$('main').inert=$('#kb').inert=true;
+  const tile=(y,name,sub,c,a)=>`<button data-y="${y}" style="--c:${c}">${alien(a)}${name}<small>${sub}</small></button>`;
+  const sub=y=>last[y]!=null?`Last time: ${last[y]} of 40`:'40 words';
+  chk.innerHTML=`<header><button class="pill" data-a="shut">Keyboard</button><h1>Phonics check</h1></header>
+  <div class="sheet"><p>This is practice for the reading check children in England take at the end of Year 1. Some of the words are real and some are made up. Every made-up word is an alien's name.</p>
+  <div class="papers">${tile('quick','Quick go','12 words','#ffe08a','vaff')+tile(2026,'2026 check',sub(2026),'#cfe8ff','jair')+tile(2025,'2025 check',sub(2025),'#ffd9cc','quog')+tile(2024,'2024 check',sub(2024),'#d3f0d6','zeg')}</div>
+  <fieldset class="how"><label><input type="radio" name="how" value="1" ${help?'checked':''}><span><b>With help</b>A speaker button sounds out each word</span></label><label><input type="radio" name="how" value="" ${help?'':'checked'}><span><b>Like the real check</b>No help until the end</span></label></fieldset>
+  <h2>For the grown-up</h2>
+  <p>Your child reads each word aloud and you tap the tick or the cross. Sounding out first is fine, as long as they then say the whole word. If they correct themselves, count the last try. Aliens' names can be said any way the letters allow, and your child's accent is fine.</p>
+  <p class="src">The words come from the 2024, 2025 and 2026 phonics screening checks by the Standards and Testing Agency. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>.</p></div>`;
+}
+function begin(y){run={y,at:0,mark:{},pages:y=='quick'?quick():[...WARM,...pagesOf(y)]};page()}
+function page(){
+  hush();const p=run.pages[run.at],real=run.pages.filter(p=>!p.warm),i=real.indexOf(p),before=run.pages[run.at-1];
+  chk.innerHTML=`<header><h1>${p.warm?'Warm-up: ':''}${p.alien?(p.warm?'alien':'Alien')+' words':(p.warm?'real':'Real')+' words'}</h1><p>${p.warm?'Not scored':`Page ${i+1} of ${real.length}`}</p></header>
+  <div class="sheet words">${p.words.map(w=>`<div class="rw" data-w="${w}">${p.alien?alien(w):''}<div class="wd"></div>${help||p.warm?`<button class="hear" aria-label="Hear ${w}">${SPK}</button>`:''}${p.warm?'':`<button class="no" aria-pressed="false" aria-label="${w}: not yet">${CROSS}</button><button class="yes" aria-pressed="false" aria-label="${w}: read correctly">${TICK}</button>`}</div>`).join('')}</div>
+  <footer><button class="pill" data-a="stop">${Object.keys(run.mark).length?'Finish early':'Stop'}</button><button class="pill go" data-a="next">${run.at==run.pages.length-1?'Finish':'Next'}</button></footer>`;
+  for(const r of chk.querySelectorAll('.rw'))letters(r.querySelector('.wd'),r.dataset.w);
+  ready();
+  for(const w of p.words)wordClip(w);
+  if(!before||before.alien!=p.alien)line(p.alien?'x-alien':'x-real');
+}
+const ready=()=>{const p=run.pages[run.at];$('#chk .go').disabled=!p.warm&&!p.words.every(w=>w in run.mark);$('#chk [data-a=stop]').textContent=Object.keys(run.mark).length?'Finish early':'Stop'};
+function results(){
+  hush();const m=Object.entries(run.mark),n=m.filter(x=>x[1]).length,of=m.length,miss=m.filter(x=>!x[1]).map(x=>x[0]),full=run.y!='quick'&&of==40,need=full&&PAPERS[run.y][0];
+  if(!of)return openCheck();
+  if(full){last[run.y]=n;try{localStorage.setItem('phonics-check',JSON.stringify(last))}catch(e){}}
+  const aliens=new Set(run.pages.filter(p=>p.alien).flatMap(p=>p.words)),all=run.pages.every(p=>p.warm||p.words.every(w=>w in run.mark));
+  chk.innerHTML=`<header><button class="pill" data-a="shut">Keyboard</button><h1>${all?'Finished!':'Good reading!'}</h1></header>
+  <div class="sheet"><div class="score">${n} <small>out of ${of}</small></div>
+  ${full?`<p>${n>=need?`That reaches the expected standard for ${run.y}, which was ${need} or more.`:`The expected standard for ${run.y} was ${need} or more.`}</p>`:''}
+  ${miss.length?`<h2>Words to practise</h2><p>Tap a word to hear it sounded out.</p><div class="miss">${miss.map(w=>`<button data-w="${w}" aria-label="Hear ${w}">${aliens.has(w)?alien(w):''}<span class="wd"></span></button>`).join('')}</div>`:'<p>Every word was right.</p>'}</div>
+  <footer><button class="pill" data-a="menu">More checks</button><button class="pill go" data-a="again">Again</button></footer>`;
+  for(const b of chk.querySelectorAll('.miss button'))letters(b.firstElementChild.matches('.wd')?b.firstElementChild:b.lastElementChild,b.dataset.w);
+  if(all)line('x-done');
+}
+$('#chkb').onclick=openCheck;
+chk.onchange=e=>{if(e.target.name=='how')help=!!e.target.value};
+chk.onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,row=b.closest('.rw');
+  if(b.dataset.y)begin(b.dataset.y);
+  else if(a=='shut')shut();
+  else if(a=='menu')openCheck();
+  else if(a=='again')begin(run.y);
+  else if(a=='stop')results();
+  else if(a=='next'){if(++run.at<run.pages.length)page();else results()}
+  else if(b.matches('.hear'))hear(row.querySelector('.wd'),row.dataset.w);
+  else if(row){run.mark[row.dataset.w]=b.matches('.yes');for(const x of row.querySelectorAll('[aria-pressed]'))x.setAttribute('aria-pressed',x==b);ready()}
+  else if(b.closest('.miss'))hear(b.querySelector('.wd'),b.dataset.w);
+};
+
+keys();teams();draw();
+}
+</script>
+</body>
+</html>
