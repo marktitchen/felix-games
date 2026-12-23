@@ -9,7 +9,7 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url(../../fonts/b5a7e427be1d.woff2) format('woff2');
+  src: url(../../fonts/9a365fb4337b.woff2) format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
@@ -17,7 +17,7 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url(../../fonts/983902d8e059.woff2) format('woff2');
+  src: url(../../fonts/347af3bdf149.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
@@ -25,7 +25,7 @@
   font-style: normal;
   font-weight: 800;
   font-display: swap;
-  src: url(../../fonts/b5a7e427be1d.woff2) format('woff2');
+  src: url(../../fonts/9a365fb4337b.woff2) format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
@@ -33,7 +33,7 @@
   font-style: normal;
   font-weight: 800;
   font-display: swap;
-  src: url(../../fonts/983902d8e059.woff2) format('woff2');
+  src: url(../../fonts/347af3bdf149.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
@@ -53,7 +53,7 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }</style>
 <style>
-:root{color-scheme:light;--navy:#14275c;--sea:#1d4fb8;--coral:#ff5a4f;--sun:#ffc933;--teal:#0f9aa8;--paper:#fffaf0}
+:root{color-scheme:light;--navy:#14275c;--sea:#0f2a63;--coral:#9e1f2b;--sun:#ffc933;--teal:#0a4f66;--paper:#fffaf0}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
@@ -71,16 +71,16 @@ svg{display:block}
 #menu .allg{position:absolute;left:14px;top:14px;z-index:1}
 h1{margin:0;align-self:center;text-align:center;font:400 clamp(46px,7vw,92px)/.86 "Lilita One","Arial Black",sans-serif;color:#fff;-webkit-text-stroke:.16em var(--navy);paint-order:stroke fill}
 .half{padding:10px clamp(12px,2vw,26px) 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(8px,1.2vw,15px)}
-.card{background:var(--paper);border-radius:22px;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:8px 8px 7px;box-shadow:0 6px 0 #00000030;position:relative;transition:transform .12s}
+.card{background:var(--paper);border-radius:16px;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:8px 8px 7px;position:relative;transition:transform .12s}
 .card:active{transform:translateY(4px)}
 .card>svg{width:100%;height:100%}
 .card .stars{display:flex;justify-content:center;gap:1px}
 .stars svg{fill:#dcd3c0}.stars .on{fill:#ffb400}
 .card .stars svg{width:clamp(18px,2.2vw,26px);aspect-ratio:1}
-.card b{position:absolute;left:-5px;top:-7px;min-width:34px;height:34px;border-radius:17px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:20px;line-height:1}
-.card.nxt{box-shadow:0 6px 0 #00000030,0 0 0 6px var(--sun);animation:nudge 1.5s ease-in-out infinite}
+.card b{position:absolute;left:-5px;top:-7px;min-width:34px;height:34px;border-radius:9px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:20px;line-height:1}
+.card.nxt{box-shadow:0 0 0 6px var(--sun);animation:nudge 1.5s ease-in-out infinite}
 @keyframes nudge{50%{transform:scale(1.045)}}
-#jam{grid-column:1/-1;justify-self:center;margin:0 0 max(14px,env(safe-area-inset-bottom));background:var(--sun);border-radius:40px;height:78px;padding:0 34px;display:flex;align-items:center;gap:20px;box-shadow:0 6px 0 #00000038}
+#jam{grid-column:1/-1;justify-self:center;margin:0 0 max(14px,env(safe-area-inset-bottom));background:var(--sun);border-radius:20px;height:78px;padding:0 34px;display:flex;align-items:center;gap:20px}
 #jam svg{height:52px;width:auto}
 
 /* ---- playing ---- */
@@ -256,14 +256,12 @@ const crab=`<svg viewBox="0 0 320 240" aria-hidden="true">
 <path d="M136 108V74M184 108V74" stroke="#e23d33" stroke-width="13" stroke-linecap="round"/>
 <path d="M160 98c58 0 92 28 92 62s-40 54-92 54-92-20-92-54 34-62 92-62z" fill="#ff5a4f" stroke="#c22a24" stroke-width="5"/>
 <path d="M92 142c10-18 30-26 52-29" fill="none" stroke="#ff9c8f" stroke-width="10" stroke-linecap="round"/>
-<circle cx="134" cy="66" r="23" fill="#fff" stroke="#c22a24" stroke-width="5"/><circle cx="186" cy="66" r="23" fill="#fff" stroke="#c22a24" stroke-width="5"/><circle cx="138" cy="69" r="11" fill="#14275c"/><circle cx="182" cy="69" r="11" fill="#14275c"/><circle cx="142" cy="65" r="4" fill="#fff"/><circle cx="186" cy="65" r="4" fill="#fff"/>
-<path d="M130 160q30 38 60 0z" fill="#7a1020" stroke="#7a1020" stroke-width="6" stroke-linejoin="round"/><path d="M147 176q13-9 26 0-13 10-26 0z" fill="#ff9c8f"/><circle cx="106" cy="166" r="10" fill="#ff8a7c"/><circle cx="214" cy="166" r="10" fill="#ff8a7c"/></svg>`;
+<path d="M103 49H217l-3 19c-2 22-19 27-28 27-16 0-26-14-28-28h-17c-3 15-12 28-28 28-14 0-27-5-28-27z" fill="#0b1024" stroke="#0b1024" stroke-width="5" stroke-linejoin="round"/><path d="M115 72l16-16M181 72l16-16" stroke="#7fd8ff" stroke-width="6" stroke-linecap="round"/><path d="M128 160q32 16 64 -11q-6 35-32 35-26 0-32-24z" fill="#5a0a16" stroke="#5a0a16" stroke-width="6" stroke-linejoin="round"/><path d="M134 166q26 14 52-10l-5 10q-22 14-42 8z" fill="#fff"/></svg>`;
 const fish=(()=>{const P=(r,k,o=0)=>{const a=-Math.PI/2+k*Math.PI/5+o;return [(130+r*Math.cos(a)).toFixed(1),(126+r*Math.sin(a)).toFixed(1)]};let q='M';
  const pts=[...Array(10)].map((_,k)=>P(k%2?52:112,k));q+=pts.map(a=>a.join(' ')).join('L')+'z';
  return `<svg viewBox="0 0 260 240" aria-hidden="true"><g stroke-linejoin="round"><path d="${q}" fill="#e08a00" stroke="#e08a00" stroke-width="40"/><path d="${q}" fill="#ffc933" stroke="#ffc933" stroke-width="29"/></g>
  <g fill="#ffe28a">${[0,2,4,6,8].map(k=>{const a=P(96,k),b=P(76,k);return `<circle cx="${a[0]}" cy="${a[1]}" r="7"/><circle cx="${b[0]}" cy="${b[1]}" r="5"/>`}).join('')}</g>
- <g fill="#fff"><circle cx="107" cy="112" r="21"/><circle cx="153" cy="112" r="21"/></g><g fill="#14275c"><circle cx="110" cy="115" r="11"/><circle cx="150" cy="115" r="11"/></g><g fill="#fff"><circle cx="114" cy="110" r="4"/><circle cx="154" cy="110" r="4"/></g>
- <path d="M110 143q20 30 40 0z" fill="#8a3b00" stroke="#8a3b00" stroke-width="6" stroke-linejoin="round"/><circle cx="82" cy="136" r="9" fill="#ff9f43"/><circle cx="178" cy="136" r="9" fill="#ff9f43"/></svg>`})();
+<path d="M78 96H182l-3 18c-2 20-18 25-26 25-15 0-24-12-26-26h-14c-2 14-11 26-26 26-12 0-25-5-26-25z" fill="#0b1024" stroke="#0b1024" stroke-width="5" stroke-linejoin="round"/><path d="M89 118l15-15M148 118l15-15" stroke="#7fd8ff" stroke-width="6" stroke-linecap="round"/><path d="M106 146q24 12 48 -8q-5 26-24 26-19 0-24-18z" fill="#6e2f00" stroke="#6e2f00" stroke-width="6" stroke-linejoin="round"/><path d="M111 150q19 11 39-8l-4 7q-17 11-32 6z" fill="#fff"/></svg>`})();
 
 // drum pictures, 24 by 24, drawn as lines so the same shape works on a pad and on the score
 const PADS=[
@@ -293,7 +291,7 @@ const PIC={
  hand:`<svg x="8" y="4" width="84" height="92" viewBox="-4 -4 108 116">${hand('R',{1:[NCOL[0],1],2:[NCOL[2],2],3:[NCOL[4],3],4:[NCOL[5],4],5:[NCOL[7],5]},1).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`,
  lamb:`<path d="M34 72v18M62 72v18" stroke="#14275c" stroke-width="8" stroke-linecap="round"/><g fill="#fff" stroke="#14275c" stroke-width="5"><path d="M24 66c-14-2-14-20-2-22-4-14 12-22 20-13 6-11 24-8 25 3 12-1 17 15 7 21 3 13-10 20-19 13-8 9-25 8-31-2z"/></g><path d="M70 34c10-8 22-2 20 10-1 10-7 16-13 16-8 0-13-14-7-26z" fill="#14275c"/><circle cx="82" cy="43" r="3.500" fill="#fff"/>`,
  bell:`<path d="M50 14c20 0 24 16 25 32 1 14 4 18 9 24H16c5-6 8-10 9-24 1-16 5-32 25-32z" fill="#ffb400" stroke="#14275c" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="79" r="9" fill="#e8382f" stroke="#14275c" stroke-width="5"/><path d="M50 18C38 2 18 6 24 18c4 7 16 6 26 0 10 6 22 7 26 0 6-12-14-16-26 0z" fill="#2a9d45" stroke="#14275c" stroke-width="4" stroke-linejoin="round"/>`,
- sun:`<g stroke="#f07a00" stroke-width="8" stroke-linecap="round">${[...Array(10)].map((_,i)=>`<path d="M50 6v9" transform="rotate(${i*36} 50 50)"/>`).join('')}</g><circle cx="50" cy="50" r="27" fill="#ffc933" stroke="#f07a00" stroke-width="5"/><path d="M38 55q12 15 24 0" ${LINE}/><circle cx="41" cy="44" r="4" fill="#14275c"/><circle cx="59" cy="44" r="4" fill="#14275c"/>`,
+ sun:`<g stroke="#f07a00" stroke-width="8" stroke-linecap="round">${[...Array(10)].map((_,i)=>`<path d="M50 6v9" transform="rotate(${i*36} 50 50)"/>`).join('')}</g><circle cx="50" cy="50" r="27" fill="#ffc933" stroke="#f07a00" stroke-width="5"/>`,
  star:`<rect width="100" height="100" rx="14" fill="#23307e"/><path d="M50 16l10 22 24 3-18 16 5 24-21-12-21 12 5-24-18-16 24-3z" fill="#ffc933" stroke="#ffc933" stroke-width="6" stroke-linejoin="round"/><g fill="#fff"><circle cx="16" cy="20" r="3"/><circle cx="84" cy="22" r="4"/><circle cx="14" cy="80" r="4"/><circle cx="86" cy="80" r="3"/></g>`,
  moon:`<rect width="100" height="100" rx="14" fill="#5a3fa8"/><path d="M60 14a37 37 0 1 0 24 54A32 32 0 0 1 60 14z" fill="#ffe28a"/><g fill="#fff"><circle cx="76" cy="26" r="4"/><circle cx="86" cy="44" r="3"/></g>`,
  horn:`<path d="M10 44h40c14 0 22-8 34-20v52C72 64 64 56 50 56H10z" fill="#ffb400" stroke="#14275c" stroke-width="5" stroke-linejoin="round"/><path d="M26 56v14c0 10 28 10 28 0V56" ${LINE}/><path d="M30 44V32M41 44V32M52 44V32" ${LINE}/>`,

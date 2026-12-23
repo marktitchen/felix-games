@@ -62,11 +62,11 @@ h1{margin:0;flex:1;font-size:clamp(32px,5vw,54px);line-height:1}
 .row{flex:1 0 auto;display:grid;grid-template-columns:clamp(76px,13vw,170px) minmax(0,1fr);align-items:center;gap:10px;padding:10px max(16px,2.4vw)}
 .row>canvas{width:100%;aspect-ratio:1.35;max-height:14vh;object-fit:contain}
 .lv{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(6px,1.3vw,16px)}
-.lv button{position:relative;aspect-ratio:1;max-height:12.5vh;width:100%;border-radius:26%;background:#fff;box-shadow:0 5px 0 #0003;font-size:clamp(24px,3.7vw,42px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.lv button{position:relative;aspect-ratio:1;max-height:12.5vh;width:100%;border-radius:20%;background:#fff;box-shadow:0 5px 0 #0003;font-size:clamp(24px,3.7vw,42px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .lv button:active,#shop:active,.allg:active,.rnd:active{transform:translateY(4px);box-shadow:none}
-.lv .shut{background:#ffffff59;box-shadow:none;color:#2a235080}
+.lv .shut{background:#00000038;box-shadow:none;color:#ffffff8c}
 .lv .shut svg{width:38%;fill:currentColor}
-.lv .now{animation:pop 1.3s ease-in-out infinite;box-shadow:0 5px 0 #0003,0 0 0 6px var(--ink)}
+.lv .now{animation:pop 1.3s ease-in-out infinite;box-shadow:0 5px 0 #0003,0 0 0 6px #ffcf3f}
 .st{display:flex;gap:2px}.st svg{width:clamp(13px,1.8vw,22px);fill:#ffb800;stroke:#a86b00;stroke-width:1.6}.st .off{fill:#d9d6e6;stroke:#b3aecb}
 /* play */
 #play{touch-action:none}
@@ -250,7 +250,7 @@ const LV=[
  {"starts":[[2,0],[10,1]],"buckets":[[4,10],[8,10]],"walls":[[6,5,3,1],[12,5,3,1],[13,8,2,1]],"stars":[[4,7],[3,5],[9,7]],"fixed":[["fan",0,1,1],["ramp",0,6,0]],"sol":[["drum",5,9,2],["slide",10,6,1],["tube",7,8,2]]},
  {"starts":[[6,0],[10,1]],"buckets":[[8,10],[14,8]],"walls":[[5,10,1,1],[0,3,3,1],[2,5,1,3]],"stars":[[12,3],[8,9],[6,7]],"fixed":[["drum",8,8,2],["slide",12,5,1]],"sol":[["ramp",5,9,0],["fan",4,8,2],["tube",9,5,2],["drum",10,7,1]]}
 ];
-const ZONE=[{bg:'#8fd3ff',k:'ramp',o:0},{bg:'#ffd24d',k:'drum',o:0},{bg:'#ffb1c8',k:'tube',o:0},{bg:'#b4e27c',k:'fan',o:1},{bg:'#cfbfff',k:'two',o:0}],SHOPBG='#ffe9c4';
+const ZONE=[{bg:'#1f6f9c',k:'ramp',o:0},{bg:'#b8740a',k:'drum',o:0},{bg:'#a8325c',k:'tube',o:0},{bg:'#3f7d2c',k:'fan',o:1},{bg:'#5a3fa6',k:'two',o:0}],SHOPBG='#47506e';
 KIND.block={w:1,h:1,turns:1};KIND.star={w:1,h:1,turns:1};
 const $=i=>document.getElementById(i),cv=$('cv'),X=cv.getContext('2d'),TAU=Math.PI*2,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const obj=a=>({k:a[0],c:a[1],r:a[2],o:a[3]});
@@ -291,7 +291,7 @@ function tone(f,d=.15,o={}){if(!ac)return;const t=ac.currentTime+(o.at||0),k=ac.
 const mallet=(f,v=.3)=>{tone(f,.5,{v});tone(f*4,.12,{v:v*.35})}; // a wooden xylophone note
 const NOTES=[262,294,330,392,440,523,587,659,784,880,1047,1175,1319];
 // voice.mp3 holds every spoken line back to back. CLIPS: slug of the words -> [first byte, length].
-const CLIPS={"drag-the-piece-onto-the-board-then-press-the-green-button":[0,41535],"tap-a-piece-to-turn-it-around":[41535,20376],"this-is-a-slide-the-marble-shoots-out-of-the-bottom":[61911,37355],"this-is-a-bouncy-trampoline-boing":[99266,32653],"this-is-a-tube-the-marble-whooshes-right-through-it":[131919,40751],"this-is-a-fan-it-blows-the-marble-along":[172670,34221],"two-marbles-red-goes-to-the-red-crab-and-blue-goes-to-the-blue-crab":[206891,52506],"this-is-your-workshop-build-anything-you-like":[259397,33698],"try-putting-a-piece-here":[293095,16719],"yes-right-in-the-bucket":[309814,21682],"you-did-it":[331496,12539],"brilliant-building":[344035,14629],"well-done-felix":[358664,17241],"and-you-got-all-three-stars":[375905,25078],"nearly-look-at-the-dots-to-see-where-the-marble-went":[400983,37094],"ooh-so-close-move-a-piece-and-try-again":[438077,37878],"oops-that-one-went-in-the-wrong-bucket":[475955,25861]};
+const CLIPS={"drag-the-piece-onto-the-board-then-press-the-green-button":[0,41535],"tap-a-piece-to-turn-it-around":[41535,20376],"this-is-a-slide-the-marble-shoots-out-of-the-bottom":[61911,37355],"this-is-a-bouncy-trampoline-boing":[99266,32653],"this-is-a-tube-the-marble-whooshes-right-through-it":[131919,40751],"this-is-a-fan-it-blows-the-marble-along":[172670,34221],"two-marbles-red-goes-to-the-red-crab-and-blue-goes-to-the-blue-crab":[206891,52506],"this-is-your-workshop-build-anything-you-like":[259397,33698],"try-putting-a-piece-here":[293095,16719],"yes-right-in-the-bucket":[309814,21682],"you-did-it":[331496,12539],"brilliant-building":[344035,14629],"well-done-felix":[358664,17241],"and-you-got-all-three-stars":[375905,25078],"nearly-look-at-the-dots-to-see-where-the-marble-went":[400983,37094],"ooh-so-close-move-a-piece-and-try-again":[438077,37878],"oops-that-one-went-in-the-wrong-bucket":[475955,25861],"solid-building":[501816,13584],"nice-work-felix":[515400,19592],"this-is-a-trampoline-it-bounces-the-marble":[534992,33959]};
 const slug=t=>t.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
 let turn=0,voice=null,pack;
 const fetchPack=()=>pack??=fetch('voice.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{pack=null;return null});
@@ -353,10 +353,11 @@ function crab(x,c,r,i,part,look,mood,t){
   x.save();x.clip();x.globalAlpha=.35;x.fillStyle=l;x.beginPath();x.moveTo(a+14,b+10);x.lineTo(a+33,b+10);x.lineTo(a+40,b+114);x.lineTo(a+28,b+114);x.fill();x.restore();
   x.strokeStyle=l;x.lineWidth=6;x.lineCap='round';x.beginPath();x.moveTo(a+9,b+16);x.bezierCurveTo(a+16,b+32,a+104,b+32,a+111,b+16);x.stroke();
   for(const s of[-1,1]){const ex=a+60+s*18,ey=b+58;disc(x,ex,ey,14,'#fff');const dx=look?look.x-ex:0,dy=look?look.y-ey:-1,q=Math.hypot(dx,dy)||1;
-    if(mood>0){disc(x,ex,ey,14,m);x.strokeStyle='#1c1638';x.lineWidth=5;x.beginPath();x.arc(ex,ey+4,9,Math.PI*1.080,Math.PI*1.920);x.stroke()}else{disc(x,ex+dx/q*6,ey+dy/q*6,7.500,'#1c1638');disc(x,ex+dx/q*6-2,ey+dy/q*6-3,2.500,'#fff')}}
+    if(mood>0){disc(x,ex,ey,14,m);x.strokeStyle='#1c1638';x.lineWidth=5;x.beginPath();x.arc(ex,ey+4,9,Math.PI*1.080,Math.PI*1.920);x.stroke()}else{const py=ey+Math.max(dy/q*6,1.500);disc(x,ex+dx/q*5,py,7,'#1c1638');disc(x,ex+dx/q*5+2,py-2.500,2.200,'#fff');
+      x.fillStyle=m;x.beginPath();x.moveTo(ex-s*18,ey+(mood<0?1:-3));x.lineTo(ex+s*18,ey+(mood<0?-7:-11));x.lineTo(ex+s*18,ey-18);x.lineTo(ex-s*18,ey-18);x.closePath();x.fill();line(x,[[ex-s*14,ey+(mood<0?0:-4)],[ex+s*15,ey+(mood<0?-6:-10)]],5,'#1c1638')}}
   x.strokeStyle='#1c1638';x.lineWidth=5;x.lineCap='round';x.beginPath();
   if(mood>0){x.fillStyle='#1c1638';x.arc(a+60,b+80,15,0,Math.PI);x.closePath();x.fill();x.fillStyle='#ff8f9f';x.beginPath();x.ellipse(a+60,b+90,8,4,0,0,TAU);x.fill()}
-  else if(mood<0){x.arc(a+60,b+95,9,Math.PI*1.150,Math.PI*1.850);x.stroke()}else{x.arc(a+60,b+78,10,.35,Math.PI-.35);x.stroke()}
+  else if(mood<0){x.arc(a+60,b+95,9,Math.PI*1.150,Math.PI*1.850);x.stroke()}else{x.moveTo(a+48,b+86);x.quadraticCurveTo(a+62,b+95,a+74,b+82);x.stroke()}
 }
 function chute(x,[c,r],i,open){const a=c*U,b=r*U,[m,d,l]=i?BLUE:RED;rr(x,a+1,b-2,10,56,5,d);rr(x,a+49,b-2,10,56,5,d);rr(x,a-5,b-8,70,16,8,m);rr(x,a+2,b-5,50,4,2,l);if(!open){rr(x,a+5,b+50,50,7,3.500,d)}else{rr(x,a+1,b+50,8,22,3.500,d);rr(x,a+51,b+50,8,22,3.500,d)}}
 const mix=(h,k)=>{const n=parseInt(h.slice(1),16);return'rgb('+[16,8,0].map(s=>Math.round(((n>>s)&255)*k)).join()+')'};
@@ -379,7 +380,7 @@ function slot(){const t=$('tray').getBoundingClientRect(),p=$('play').getBoundin
   ks.forEach((k,i)=>slots.push({k,x:x0+w*(i%cols),y:y1+h*Math.floor(i/cols),w,h}))}
 const left=k=>g.shop?1:g.box.filter(q=>q==k).length;
 function level(i){g.shop=false;g.lv=i;const l=LV[i];g.L={...l,fixed:l.fixed.map(a=>({...obj(a),f:1}))};g.kinds=l.sol.map(a=>a[0]);g.box=[...g.kinds];g.ps=[];g.coach=i<2;g.misses=0;$('hint').classList.remove('nudge');begin();
-  const z=Math.floor(i/8),say={0:'Drag the piece onto the board. Then press the green button!',1:'Tap a piece to turn it around.',8:'This is a bouncy trampoline. Boing!',16:'This is a tube. The marble whooshes right through it!',24:'This is a fan. It blows the marble along.',32:'Two marbles! Red goes to the red crab, and blue goes to the blue crab.'}[i]||(LV.findIndex(l=>l.sol.some(a=>a[0]=='slide'))==i?'This is a slide. The marble shoots out of the bottom.':'');if(say)talk(say)}
+  const z=Math.floor(i/8),say={0:'Drag the piece onto the board. Then press the green button!',1:'Tap a piece to turn it around.',8:'This is a trampoline. It bounces the marble.',16:'This is a tube. The marble whooshes right through it!',24:'This is a fan. It blows the marble along.',32:'Two marbles! Red goes to the red crab, and blue goes to the blue crab.'}[i]||(LV.findIndex(l=>l.sol.some(a=>a[0]=='slide'))==i?'This is a slide. The marble shoots out of the bottom.':'');if(say)talk(say)}
 const SHOP0={"start":[13,0],"bucket":[1,7],"ps":[["ramp",13,8,1],["ramp",9,9,1],["tube",7,8,0],["slide",7,5,0],["fan",6,9,0],["drum",4,7,0],["star",13,6,0],["star",4,6,0],["star",3,3,0]]};
 function workshop(){g.shop=true;g.lv=-1;g.coach=false;const s=save.shop||SHOP0;g.sb={start:[...s.start],bucket:[...s.bucket]};g.ps=s.ps.map(obj);g.undo=null;begin();shopWorld();talk('This is your workshop. Build anything you like!')}
 function shopWorld(){const old=g.run;g.L={starts:[g.sb.start],buckets:[g.sb.bucket],walls:[],fixed:[],stars:g.ps.filter(p=>p.k=='star').map(p=>[p.c,p.r])};const n=world(g.L,g.ps.filter(p=>p.k!='star'));
@@ -395,7 +396,7 @@ const say=a=>talk(a[Math.floor(Math.random()*a.length)]);
 function finish(){const r=g.run,ok=r.balls.every(b=>b.state=='in');
   if(!ok){g.misses++;if(g.misses>2)$('hint').classList.add('nudge');const w=r.balls.some(b=>b.state=='wrong');stop();g.mood=g.mood.map(()=>-1);g.moodT=g.t+1.600;if(w)talk('Oops! That one went in the wrong bucket.');else if(g.misses%3==1)say(['Nearly! Look at the dots to see where the marble went.','Ooh, so close! Move a piece and try again.']);return}
   const n=r.got.filter(x=>x).length;save.done[g.lv]=Math.max(save.done[g.lv]??0,n);save.done['w'+g.lv]=1;store();
-  $('wst').innerHTML=stars(n,1);$('win').hidden=false;$('next').focus({preventScroll:true});confetti();const f=['Yes! Right in the bucket!','You did it!','Brilliant building!','Well done, Felix!'][Math.floor(Math.random()*4)];setTimeout(()=>{if(!$('win').hidden)n==3?talk(f,'And you got all three stars!'):talk(f)},700)}
+  $('wst').innerHTML=stars(n,1);$('win').hidden=false;$('next').focus({preventScroll:true});confetti();const f=['Yes! Right in the bucket!','You did it!','Solid building!','Nice work, Felix!'][Math.floor(Math.random()*4)];setTimeout(()=>{if(!$('win').hidden)n==3?talk(f,'And you got all three stars!'):talk(f)},700)}
 const STAR='<svg viewBox="0 0 24 24" C><path d="M12 2l3 6.600 7.200.8-5.400 4.900 1.500 7.100L12 17.800l-6.300 3.600 1.500-7.100L1.800 9.400 9 8.600z" stroke-linejoin="round"/></svg>';
 const stars=(n,big)=>[0,1,2].map(i=>STAR.replace('C',(i<n?'':'class="off"')+(big?` style="animation-delay:${.25+i*.18}s"`:''))).join('');
 function confetti(n=90,x=BW*U/2,y=0){if(calm)return;for(let i=0;i<n;i++)g.bits.push({x:n>50?Math.random()*BW*U:x,y:n>50?-Math.random()*300:y,vx:(Math.random()-.5)*(n>50?120:500),vy:n>50?150:-Math.random()*450,c:['#f0433a','#ffcf3f','#2f6bff','#16b364','#ff8412'][i%5],r:5+Math.random()*6,a:Math.random()*6,l:n>50?4:1.100})}

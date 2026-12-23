@@ -44,10 +44,10 @@ const LINES = {
  watch: 'Watch.', go: 'Your turn.', read: 'Read the word, then tap the picture.', readLong: 'Read this, then tap the picture.', odd: 'Which one is the odd one out?',
  different: 'Which fish is different?',
  start: 'If you do not know, that is fine. Just tap the question mark.',
- menu: 'Pick a sea friend to play with.', got: 'You already have this pearl. Pick another friend.',
- pearl: 'You finished! Here is your pearl.', all: 'You have found all eight pearls. Well done Felix!'
+ menu: 'Who do you want to take on first?', got: 'You already have this pearl. Pick someone else.',
+ pearl: 'You finished! Here is your pearl.', all: 'All eight pearls. You smashed it, Felix!'
 };
-const CHEERS = ['Good, next one.', 'Thank you! Here is another.', 'You are working hard.', 'Keep going!'];
+const CHEERS = ['Good, next one.', 'Thank you! Here is another.', 'Good thinking.', 'Keep going!'];
 const q = (say, opts, more) => ({ say, opts, ...more });
 const FIXED = {
  numbers: [
