@@ -214,6 +214,7 @@ for(const f of[0,1]){
 spr('crabX',22,18,({a,b})=>{a(10.5,15,8,1.6,'#f0533f');b(5,13,3,1,INK);b(13,13,3,1,INK)});
 spr('hshell',20,20,({a,b})=>{a(9.5,10,7.6,7.6,'#4f7de0');a(10,10.5,5,5,'#a9c8ff');a(10.4,11,3.4,3.4,'#4f7de0');a(11,11,1.5,1.5,'#a9c8ff');b(6,3,3,2,'#d9e6ff')});
 spr('bottle',16,18,({a,b})=>{b(6,1,4,3,'#d99a5a');b(6,4,4,2,'#ff9cc8');a(8,11,5,5,'#ff7fb4');b(4,12,9,3,'#d94a8c');a(6,9,1.6,1.6,'#fff');a(10,12,1,1,'#ffd3e6')});
+for(const f of[0,1])spr('comet'+f,26,18,({a,b,l})=>{for(const[y,n]of[[4,9],[7,13],[10,14-f*3],[13,8+f*3]])b(12-n+4,y,n,2,y%4?'#35c6e8':'#6f8bff');b(5+f,8,7,2,'#d6f6ff');a(16.5,8.5,6.4,6.4,'#7c4dff');a(17,9,4,4,'#a98bff');a(18,7,1.6,1.6,'#fff');b(13,12,6,1,'#4b27b8')});
 spr('heart',18,16,({a,b,l})=>{a(5.5,5.5,3.6,3.6,'#ff4f6d');a(11.5,5.5,3.6,3.6,'#ff4f6d');for(let i=0;i<8;i++)b(2+i,6+i,14-i*2,1,'#ff4f6d');b(4,4,2,2,'#ffd0d8')});
 spr('bub',12,12,({a,set,b})=>{a(5.5,5.5,4.6,4.6,'#9fe9ff');a(6,6,3,3,'#d9f8ff');b(3,3,2,2,'#fff')},'#3c8fc4');
 spr('bubL',28,28,({a,b})=>{a(13.5,13.5,12.6,12.6,'#bdf2ff');a(13.5,13.5,11.6,11.6,0);b(6,6,4,2,'#fff');b(5,8,2,3,'#fff')},0);
@@ -281,37 +282,37 @@ function tileset(n){if(tiles[n])return tiles[n];const h=TH[n],o={},t=(k,f)=>o[k]
 
 // ---------- levels ----------
 // A level is a list of pieces. Rows run 0 (top) to 14; normal ground starts at row 13, creatures stand on row 12.
-//   gap x w | hill x w top | brick/stone/pl x y w [h] | crate/hid x y what (p pearl, M many pearls, F food, J glow jelly, H heart)
+//   gap x w | hill x w top | brick/stone/pl x y w [h] | crate/hid x y what (p pearl, M many pearls, F food, J glow jelly, H heart, Z comet)
 //   pot x height [e = eel inside] | warp x exitX | stair x n dir | pearl x y w | arc x y | shell x y
 //   mv x y w dx dy seconds | fall x y w | spring x y | jet x height | swing x y length | spike x w [y]
 //   crab herm urch gull puf squid fish jelly x [y] | check x | boss x kind | end x
 const LEVELS=[
-{th:'shore',s:`sign 6 jump;crate 11 9 p;hill 16 9 11;crab 21 10;pearl 18 8 4;crate 27 9 F;brick 28 9 2;crab 33;gap 37 2;arc 36 9;hill 41 5 11;hill 46 6 9;pearl 47 6 4;crab 49 8;shell 45 5;
- pot 56 2;crab 60;crab 63;brick 66 9 5;crate 68 9 M;crate 68 5 F;gap 74 3;pl 74 10 3;pearl 74 8 3;check 80;pot 84 3;warp 84 121;herm 91;stone 96 12 1;crab 99;crab 101;brick 100 9 3;crate 103 9 J;gap 108 3;hill 111 6 11;crab 114 10;
+{th:'shore',s:`sign 6 jump;crate 11 9 p;hill 16 9 11;crab 21 10;pearl 18 8 4;crate 27 9 F;brick 28 9 2;crate 30 9 Z;crab 33;gap 37 2;arc 36 9;hill 41 5 11;hill 46 6 9;pearl 47 6 4;crab 49 8;shell 45 5;
+ pot 56 2;crab 60;crab 63;brick 66 9 5;crate 68 9 M;crate 68 5 F;gap 74 3;pl 74 10 3;pearl 74 8 3;check 80;pot 84 3;warp 84 121;crate 89 9 Z;herm 91;stone 96 12 1;crab 99;crab 101;brick 100 9 3;crate 103 9 J;gap 108 3;hill 111 6 11;crab 114 10;
  pot 121 2;gap 126 2;spring 131 12;pearl 131 4 1;pearl 131 6 1;shell 134 4;pl 133 6 4;crab 137;crab 140;stair 144 4 1;end 153`},
 {th:'grotto',ceil:1,s:`crate 9 9 F;crab 14;hill 17 5 11;brick 24 9 6;pearl 24 8 6;crab 27;crab 30;gap 33 3;stone 38 10 2 3;stone 43 8 2 5;pl 40 10 3;pearl 40 7 3;urch 49;gap 53 2;gap 57 2;crate 60 9 M;brick 61 9 4;brick 60 5 6;pearl 60 4 5;shell 65 4;herm 64;
- pot 69 3 e;pot 75 2;warp 75 124;crab 80;crab 82;check 86;gap 89 4;mv 91 10 3 0 -3 4;hill 95 6 10;herm 98 9;gap 101 4;pl 102 10 2;crate 108 9 F;urch 111;brick 112 9 3;gap 117 3;pot 124 2;squid 131;brick 128 8 5;pearl 128 7 5;shell 137 7;pl 136 8 3;spike 136 3;crab 143;stair 146 3 1;end 155`},
-{th:'palm',s:`gap 9 113;tree 11 11 5;crab 14 10;tree 19 9 4;pearl 19 7 4;tree 25 11 5;crate 27 7 F;tree 32 9 4;gull 34 6;mv 38 9 3 2 0 4;tree 44 10 6;crab 46 9;herm 48 9;tree 52 7 3;shell 53 4;tree 57 10 4;fall 62 9 3;fall 66 8 3;pearl 62 7 7;tree 71 9 6;check 73 8;squid 76 8;
+ pot 69 3 e;pot 75 2;warp 75 124;crab 80;crab 82;crate 84 9 Z;check 86;gap 89 4;mv 91 10 3 0 -3 4;hill 95 6 10;herm 98 9;gap 101 4;pl 102 10 2;crate 108 9 F;urch 111;brick 112 9 3;gap 117 3;pot 124 2;squid 131;brick 128 8 5;pearl 128 7 5;shell 137 7;pl 136 8 3;spike 136 3;crab 143;stair 146 3 1;end 155`},
+{th:'palm',s:`gap 9 113;tree 11 11 5;crab 14 10;tree 19 9 4;pearl 19 7 4;tree 25 11 5;crate 27 7 F;tree 32 9 4;gull 34 6;mv 38 9 3 2 0 4;tree 44 10 6;crab 46 9;crate 47 6 Z;herm 48 9;tree 52 7 3;shell 53 4;tree 57 10 4;fall 62 9 3;fall 66 8 3;pearl 62 7 7;tree 71 9 6;check 73 8;squid 76 8;
  mv 79 9 3 0 -3 4;tree 84 6 4;pearl 84 4 4;gull 88 6;tree 90 10 6;crab 92 9;crab 94 9;crate 93 6 M;mv 98 9 3 2 0 4;tree 105 8 4;gull 108 5;fall 110 9 3;shell 111 5;fall 114 10 3;tree 118 11 3;hill 122 8 11;stair 130 3 1;shell 104 4;end 139`},
-{th:'fort',ceil:1,s:`crate 8 9 F;gap 13 3;stone 18 11 3 2;jet 23 4;pl 26 9 3;pearl 26 8 3;jet 31 4;gap 34 4;pl 35 11 2;swing 42 3 5;crab 46;stone 49 10 2 3;gap 51 4;mv 52 9 2 1 0 4;stone 55 10 2 3;shell 53 5;spike 60 2;crate 63 9 p;crate 64 9 F;check 67;jet 71 4;jet 75 4;swing 81 3 5;urch 86;gap 89 3;brick 93 9 4;shell 94 5;crate 95 9 M;herm 96;gap 100 4;fall 101 10 2;crate 107 9 F;shell 109 8;boss 114 0`},
-{th:'dusk',s:`gull 14 8;hill 12 5 11;crate 20 9 F;brick 21 9 2;herm 24;herm 28;gap 31 4;puf 32;arc 31 8;urch 39;hill 42 4 10;hill 46 4 8;hill 50 5 11;squid 47 7;shell 48 4;gap 56 5;pl 58 10 1;puf 56;pot 64 3 e;crab 69;crab 71;crab 73;brick 70 9 5;crate 72 9 J;crate 72 5 M;check 79;gull 84 7;gull 88 9;gap 86 3;spring 93 12;pl 95 5 6;pearl 95 4 6;shell 100 3;pot 98 2;warp 98 133;urch 103;gap 106 4;mv 107 10 2 0 -3 3;hill 111 7 10;squid 116 9;gap 120 3;puf 121;crab 127;pot 133 3;herm 139;stair 143 5 1;gap 148 2;stone 150 9 2 4;end 159`},
-{th:'sea',sea:1,s:`pearl 9 8 5;fish 20 6;fish 24 9;hill 18 5 10;kelp 27;stone 30 8 2 5;stone 30 1 2 3;crate 35 8 F;jelly 38 6;pearl 40 4 5;jelly 45 9;hill 47 6 9;stone 54 1 2 6;fish 58 10;fish 62 8;shell 55 11;spike 57 6;pearl 58 9 4;stone 66 7 2 6;jelly 71 5;check 74;fish 80 5;fish 84 7;fish 88 10;pearl 80 9 5;stone 91 1 2 5;stone 91 10 2 3;crate 96 7 F;jelly 99 5;jelly 103 8;jelly 107 5;shell 103 11;pearl 105 10 4;hill 112 4 8;stone 118 1 3 7;fish 124 9;fish 127 6;shell 119 9;spike 123 5;pearl 123 7 5;end 135`},
-{th:'dusk',s:`gap 10 26;pl 10 11 8;puf 13;puf 17;pearl 11 9 6;pl 20 10 6;crab 24 9;puf 22;pl 28 9 6;puf 30;crate 31 5 F;hill 36 5 11;herm 38 10;gap 41 30;pl 42 10 5;squid 45 9;fall 49 10 2;fall 53 9 2;fall 57 8 2;pearl 49 7 10;shell 58 4;pl 61 10 7;puf 61;puf 65;gull 64 7;crab 66 9;check 72;hill 71 6 12;gap 77 33;mv 78 10 3 2 0 4;pl 84 9 5;gull 88 6;puf 86;crate 86 5 M;mv 91 9 3 0 -3 3;pl 96 6 4;shell 97 3;pl 102 10 7;puf 101;puf 105;crab 105 9;crab 108 9;hill 110 5 11;urch 113 10;gap 115 5;spring 113 10;puf 117;shell 117 2;hill 120 20 13;herm 124;stair 127 4 1;end 136`},
-{th:'fort',ceil:1,s:`crate 7 9 F;jet 12 5;jet 14 5;gap 17 4;swing 19 2 6;stone 23 9 3 4;pearl 23 7 3;swing 30 3 6;urch 33;gap 36 5;mv 37 10 2 1 0 3;stone 43 11 2 2;jet 46 4;stone 48 9 2 4;gap 50 6;fall 51 9 2;fall 54 9 2;shell 52 5;brick 59 9 4;crate 60 9 F;herm 63;check 67;spike 71 3;pl 71 9 3;jet 76 5;swing 81 3 6;jet 86 5;gap 89 5;pl 90 10 1;pl 92 8 1;shell 92 4;hill 95 4 10;squid 97 9;gap 99 5;mv 100 9 2 0 -3 3;crab 107;crab 109;brick 107 9 3;crate 110 9 F;shell 112 8;boss 117 1`},
-{th:'storm',s:`crate 9 9 F;urch 13;gull 17 7;gap 19 4;hill 23 4 10;squid 25 9;gap 27 5;puf 29;hill 32 5 9;herm 35 8;gull 40 6;pot 41 4 e;crab 46;crab 48;brick 46 9 5;crate 48 9 J;gap 53 3;stone 56 10 2 3;gap 58 3;stone 61 8 2 5;gap 63 4;puf 64;shell 64 3;pearl 63 6 4;check 70;squid 76;brick 74 9 6;crate 76 9 F;crate 79 9 M;pot 82 2;warp 82 126;urch 87;urch 90;pl 87 9 4;pearl 87 8 4;gap 94 5;fall 96 10 2;gull 97 6;hill 99 5 11;herm 102 10;gap 104 6;mv 105 9 2 1 0 3;hill 110 3 9;hill 113 5 11;squid 111 8;shell 111 4;gap 120 4;puf 121;pot 126 3 ;gull 131 8;gull 135 6;crab 134;stair 139 5 1;gap 144 3;stone 147 10 2 3;end 156`},
-{th:'grotto',ceil:1,s:`urch 13;crate 10 9 F;gap 16 4;fall 17 10 2;stone 21 9 2 4;squid 21 8;stone 26 7 2 6;gap 28 5;fall 29 7 3;hill 33 6 10;herm 36 9;spike 39 4;pl 40 9 2;gap 45 5;mv 46 10 2 0 -4 3;stone 50 7 3 6;shell 51 3;pot 57 2 e;pot 61 4 e;urch 65;urch 67;brick 64 9 5;crate 66 9 F;check 72;gap 75 3;stone 78 11 1 2;gap 79 3;stone 82 9 1 4;gap 83 4;pearl 83 5 4;hill 87 8 11;crab 90 10;crab 92 10;squid 94 10;swing 97 2 6;gap 100 6;mv 101 9 2 1 0 3;pot 108 3;warp 108 131;urch 113;spring 116 12;pl 118 6 5;shell 121 4;spike 118 6;herm 126;pot 131 2;gap 135 4;puf 136;crate 141 9 M;stair 144 3 1;end 152`},
-{th:'ship',s:`gap 8 108;pl 8 11 4;hill 13 9 10;crab 17 9;crab 19 9;crate 17 6 F;pl 24 7 3;pearl 24 5 3;hill 29 8 9;herm 33 8;squid 35 8;gull 37 5;mv 38 9 2 2 0 3;hill 44 7 11;urch 48 10;stone 50 8 1 3;fall 53 9 2;fall 56 7 2;fall 59 6 2;shell 59 2;hill 62 9 10;check 64 9;gull 68 6;gull 71 7;squid 69 9;puf 72;mv 73 9 2 0 -3 3;hill 77 6 7;herm 80 6;crate 79 3 J;gull 85 5;pl 85 9 2;pl 89 8 1;puf 87;hill 92 8 10;crab 95 9;crab 97 9;urch 98 9;crate 95 6 F;shell 100 5;mv 102 9 2 2 0 3;hill 108 5 8;squid 111 7;fall 114 9 2;hill 117 12 12;shell 115 5;end 128`},
-{th:'fort',ceil:1,s:`crate 7 9 F;swing 12 2 7;jet 16 5;gap 18 5;mv 19 9 2 1 0 3;stone 24 10 2 3;jet 28 5;jet 30 5;urch 34;gap 36 6;fall 37 9 2;fall 40 8 2;hill 42 5 9;squid 45 8;swing 50 2 7;spike 49 3;gap 54 5;puf 55;pl 56 9 1;shell 56 5;stone 60 9 2 4;jet 64 5;crate 67 9 F;crate 68 9 H;check 71;gap 74 5;mv 75 10 2 0 -4 3;stone 79 7 2 6;pearl 81 5 4;swing 86 2 7;herm 89;jet 92 5;gap 94 6;fall 95 10 2;fall 98 8 2;hill 100 4 8;shell 102 4;squid 102 7;gap 104 5;pl 106 9 1;urch 112;urch 114;pl 111 9 5;crate 118 9 F;shell 116 6;boss 123 2`}
+{th:'fort',ceil:1,s:`crate 8 9 F;gap 13 3;stone 18 11 3 2;jet 23 4;pl 26 9 3;pearl 26 8 3;jet 31 4;gap 34 4;pl 35 11 2;swing 42 3 5;crab 46;stone 49 10 2 3;gap 51 4;mv 52 9 2 1 0 4;stone 55 10 2 3;shell 53 5;spike 60 2;crate 63 9 p;crate 64 9 F;crate 66 9 Z;check 67;jet 71 4;jet 75 4;swing 81 3 5;urch 86;gap 89 3;brick 93 9 4;shell 94 5;crate 95 9 M;herm 96;gap 100 4;fall 101 10 2;crate 107 9 F;shell 109 8;boss 114 0`},
+{th:'dusk',s:`gull 14 8;hill 12 5 11;crate 20 9 F;brick 21 9 2;herm 24;herm 28;gap 31 4;puf 32;arc 31 8;urch 39;hill 42 4 10;hill 46 4 8;hill 50 5 11;squid 47 7;shell 48 4;gap 56 5;pl 58 10 1;puf 56;pot 64 3 e;crab 69;crab 71;crab 73;brick 70 9 5;crate 72 9 J;crate 72 5 M;check 79;crate 81 9 Z;gull 84 7;gull 88 9;gap 86 3;spring 93 12;pl 95 5 6;pearl 95 4 6;shell 100 3;pot 98 2;warp 98 133;urch 103;gap 106 4;mv 107 10 2 0 -3 3;hill 111 7 10;squid 116 9;gap 120 3;puf 121;crab 127;pot 133 3;herm 139;stair 143 5 1;gap 148 2;stone 150 9 2 4;end 159`},
+{th:'sea',sea:1,s:`pearl 9 8 5;fish 20 6;fish 24 9;hill 18 5 10;kelp 27;stone 30 8 2 5;stone 30 1 2 3;crate 35 8 F;jelly 38 6;pearl 40 4 5;jelly 45 9;hill 47 6 9;stone 54 1 2 6;fish 58 10;fish 62 8;shell 55 11;spike 57 6;pearl 58 9 4;stone 66 7 2 6;jelly 71 5;check 74;crate 76 8 Z;fish 80 5;fish 84 7;fish 88 10;pearl 80 9 5;stone 91 1 2 5;stone 91 10 2 3;crate 96 7 F;jelly 99 5;jelly 103 8;jelly 107 5;shell 103 11;pearl 105 10 4;hill 112 4 8;stone 118 1 3 7;fish 124 9;fish 127 6;shell 119 9;spike 123 5;pearl 123 7 5;end 135`},
+{th:'dusk',s:`gap 10 26;pl 10 11 8;puf 13;puf 17;pearl 11 9 6;pl 20 10 6;crab 24 9;puf 22;pl 28 9 6;puf 30;crate 31 5 F;hill 36 5 11;herm 38 10;gap 41 30;pl 42 10 5;squid 45 9;fall 49 10 2;fall 53 9 2;fall 57 8 2;pearl 49 7 10;shell 58 4;pl 61 10 7;puf 61;puf 65;gull 64 7;crab 66 9;check 72;hill 71 6 12;crate 74 8 Z;gap 77 33;mv 78 10 3 2 0 4;pl 84 9 5;gull 88 6;puf 86;crate 86 5 M;mv 91 9 3 0 -3 3;pl 96 6 4;shell 97 3;pl 102 10 7;puf 101;puf 105;crab 105 9;crab 108 9;hill 110 5 11;urch 113 10;gap 115 5;spring 113 10;puf 117;shell 117 2;hill 120 20 13;herm 124;stair 127 4 1;end 136`},
+{th:'fort',ceil:1,s:`crate 7 9 F;jet 12 5;jet 14 5;gap 17 4;swing 19 2 6;stone 23 9 3 4;pearl 23 7 3;swing 30 3 6;urch 33;gap 36 5;mv 37 10 2 1 0 3;stone 43 11 2 2;jet 46 4;stone 48 9 2 4;gap 50 6;fall 51 9 2;fall 54 9 2;shell 52 5;brick 59 9 4;crate 60 9 F;herm 63;crate 65 9 Z;check 67;spike 71 3;pl 71 9 3;jet 76 5;swing 81 3 6;jet 86 5;gap 89 5;pl 90 10 1;pl 92 8 1;shell 92 4;hill 95 4 10;squid 97 9;gap 99 5;mv 100 9 2 0 -3 3;crab 107;crab 109;brick 107 9 3;crate 110 9 F;shell 112 8;boss 117 1`},
+{th:'storm',s:`crate 9 9 F;urch 13;gull 17 7;gap 19 4;hill 23 4 10;squid 25 9;gap 27 5;puf 29;hill 32 5 9;herm 35 8;gull 40 6;pot 41 4 e;crab 46;crab 48;brick 46 9 5;crate 48 9 J;gap 53 3;stone 56 10 2 3;gap 58 3;stone 61 8 2 5;gap 63 4;puf 64;shell 64 3;pearl 63 6 4;check 70;crate 73 9 Z;squid 76;brick 74 9 6;crate 76 9 F;crate 79 9 M;pot 82 2;warp 82 126;urch 87;urch 90;pl 87 9 4;pearl 87 8 4;gap 94 5;fall 96 10 2;gull 97 6;hill 99 5 11;herm 102 10;gap 104 6;mv 105 9 2 1 0 3;hill 110 3 9;hill 113 5 11;squid 111 8;shell 111 4;gap 120 4;puf 121;pot 126 3 ;gull 131 8;gull 135 6;crab 134;stair 139 5 1;gap 144 3;stone 147 10 2 3;end 156`},
+{th:'grotto',ceil:1,s:`urch 13;crate 10 9 F;gap 16 4;fall 17 10 2;stone 21 9 2 4;squid 21 8;stone 26 7 2 6;gap 28 5;fall 29 7 3;hill 33 6 10;herm 36 9;spike 39 4;pl 40 9 2;gap 45 5;mv 46 10 2 0 -4 3;stone 50 7 3 6;shell 51 3;pot 57 2 e;pot 61 4 e;urch 65;urch 67;brick 64 9 5;crate 66 9 F;crate 70 9 Z;check 72;gap 75 3;stone 78 11 1 2;gap 79 3;stone 82 9 1 4;gap 83 4;pearl 83 5 4;hill 87 8 11;crab 90 10;crab 92 10;squid 94 10;swing 97 2 6;gap 100 6;mv 101 9 2 1 0 3;pot 108 3;warp 108 131;urch 113;spring 116 12;pl 118 6 5;shell 121 4;spike 118 6;herm 126;pot 131 2;gap 135 4;puf 136;crate 141 9 M;stair 144 3 1;end 152`},
+{th:'ship',s:`gap 8 108;pl 8 11 4;hill 13 9 10;crab 17 9;crab 19 9;crate 17 6 F;pl 24 7 3;pearl 24 5 3;hill 29 8 9;herm 33 8;squid 35 8;gull 37 5;mv 38 9 2 2 0 3;hill 44 7 11;urch 48 10;stone 50 8 1 3;fall 53 9 2;fall 56 7 2;fall 59 6 2;shell 59 2;hill 62 9 10;check 64 9;crate 66 5 Z;gull 68 6;gull 71 7;squid 69 9;puf 72;mv 73 9 2 0 -3 3;hill 77 6 7;herm 80 6;crate 79 3 J;gull 85 5;pl 85 9 2;pl 89 8 1;puf 87;hill 92 8 10;crab 95 9;crab 97 9;urch 98 9;crate 95 6 F;shell 100 5;mv 102 9 2 2 0 3;hill 108 5 8;squid 111 7;fall 114 9 2;hill 117 12 12;shell 115 5;end 128`},
+{th:'fort',ceil:1,s:`crate 7 9 F;swing 12 2 7;jet 16 5;gap 18 5;mv 19 9 2 1 0 3;stone 24 10 2 3;jet 28 5;jet 30 5;urch 34;gap 36 6;fall 37 9 2;fall 40 8 2;hill 42 5 9;squid 45 8;swing 50 2 7;spike 49 3;gap 54 5;puf 55;pl 56 9 1;shell 56 5;stone 60 9 2 4;jet 64 5;crate 67 9 F;crate 68 9 H;crate 69 9 Z;check 71;gap 74 5;mv 75 10 2 0 -4 3;stone 79 7 2 6;pearl 81 5 4;swing 86 2 7;herm 89;jet 92 5;gap 94 6;fall 95 10 2;fall 98 8 2;hill 100 4 8;shell 102 4;squid 102 7;gap 104 5;pl 106 9 1;urch 112;urch 114;pl 111 9 5;crate 118 9 F;shell 116 6;boss 123 2`}
 ];
 const WORLD=['#ffb02e','#ff6f8c','#8f7bff'];
 
 // ---------- building a level ----------
-const H=15,ROOMW=26;
+const H=15,ROOMW=26,ZOOM=4.4,ZTIME=260; // top speed with the comet, and how long it lasts in 60ths of a second
 let G=null,FXON=true; // G holds everything the rules need; pictures and sound only ever read it
 const solid=t=>t>0&&t<10&&t!=12;
 const at=(x,y)=>x<0||x>=G.w?1:y<0||y>=H?0:G.map[y*G.w+x];
 const put=(x,y,t)=>{if(x>=0&&x<G.w&&y>=0&&y<H)G.map[y*G.w+x]=t};
-const BOX={crab:[14,12],herm:[14,16],urch:[14,13],gull:[18,12],puf:[14,14],squid:[14,18],fish:[18,10],jelly:[14,16],eel:[12,30],kipper:[14,12],glow:[14,14],bottle:[12,15],heart:[14,13],bub:[10,10],ink:[8,8],sand:[10,10],spring:[16,12],mv:[0,8],fall:[0,8],jet:[10,0],swing:[0,0],boss:[42,32],lantern:[14,20]};
+const BOX={crab:[14,12],herm:[14,16],urch:[14,13],gull:[18,12],puf:[14,14],squid:[14,18],fish:[18,10],jelly:[14,16],eel:[12,30],kipper:[14,12],glow:[14,14],bottle:[12,15],heart:[14,13],comet:[16,14],bub:[10,10],ink:[8,8],sand:[10,10],spring:[16,12],mv:[0,8],fall:[0,8],jet:[10,0],swing:[0,0],boss:[42,32],lantern:[14,20]};
 function ent(k,x,y,o){const e=Object.assign({k,id:++G.ids,x,y,w:BOX[k][0],h:BOX[k][1],vx:0,vy:0,dir:-1,t:0},o);G.ents.push(e);return e}
 const stand=(k,tx,ty,o)=>ent(k,tx*16+8-BOX[k][0]/2,(ty+1)*16-BOX[k][1],o);
 function build(n,carry){
@@ -351,7 +352,7 @@ function build(n,carry){
   if(G.bossAt){const[x,k]=G.bossAt;box(x+22,0,2,15,1);G.boss={x,k,hp:3+k,on:0}}
   const cp=carry.checked&&G.check;G.checked=!!cp;
   const px=(cp?G.check:3)*16;let gy=12;while(gy>2&&solid(at(px/16+1|0,gy)))gy--;
-  G.p={x:px+3,y:(gy+1)*16-(carry.pw?24:14),w:10,h:carry.pw?24:14,vx:0,vy:0,f:1,pw:carry.pw,gnd:true,coy:0,buf:0,inv:0,glow:0,ride:0,duck:false,shoot:0,walk:0,swim:0,pj:false,pb:false};
+  G.p={x:px+3,y:(gy+1)*16-(carry.pw?24:14),w:10,h:carry.pw?24:14,vx:0,vy:0,f:1,pw:carry.pw,gnd:true,coy:0,buf:0,inv:0,glow:0,zoom:0,skim:0,over:0,ride:0,duck:false,shoot:0,walk:0,swim:0,pj:false,pb:false};
   if(cp)G.ents=G.ents.filter(e=>!(e.x>px-50&&e.x<px+110&&['crab','herm','urch','gull','squid'].includes(e.k)));
   return G;
 }
@@ -373,14 +374,14 @@ function bump(tx,ty){const p=G.p,i=ty*G.w+tx,t=at(tx,ty);
   else if(t==3||t==12){const c=G.in[i]??'p';G.bumps.push([i,0]);
     if(typeof c=='number'){pearl(1,tx*16+8,ty*16-8);fx('pop',tx*16+8,ty*16);G.in[i]=c-1;put(tx,ty,c>1?3:4)}
     else{put(tx,ty,4);if(c=='p'){pearl(1,tx*16+8,ty*16-8);fx('pop',tx*16+8,ty*16)}
-      else{const k=c=='F'?(p.pw?'bottle':'kipper'):c=='J'?'glow':'heart';ent(k,tx*16+8-BOX[k][0]/2,ty*16,{rise:BOX[k][1],dir:1});snd('item')}}}
+      else{const k=c=='F'?(p.pw?'bottle':'kipper'):c=='J'?'glow':c=='Z'?'comet':'heart';ent(k,tx*16+8-BOX[k][0]/2,ty*16,{rise:BOX[k][1],dir:1});snd('item')}}}
   else{snd('bump');return}
   const r={x:tx*16,y:ty*16-6,w:16,h:6};
   for(const e of G.ents)if(!e.dead&&['crab','herm','urch','squid'].includes(e.k)&&hit(e,r))knock(e,p.x<e.x?1:-1);
   if(at(tx,ty-1)==14){put(tx,ty-1,0);pearl(1,tx*16+8,ty*16-8)}
 }
 function knock(e,d){e.dead='flip';e.vy=-3;e.vx=d*1.2;pts(200,e.x,e.y);snd('kick')}
-function hurt(){const p=G.p;if(p.inv||p.glow||G.mode!='play')return;
+function hurt(){const p=G.p;if(p.inv||p.glow||p.zoom||G.mode!='play')return;
   if(p.pw){p.pw--;p.inv=130;snd('hurt');fx('hurt');if(!p.pw){if(!p.duck)p.y+=10;p.h=14;p.duck=false}}else die()}
 function die(){if(G.mode!='play')return;G.mode='die';G.mt=0;G.p.vy=-5;G.p.vx=0;G.p.pw=0;G.p.h=14;G.p.glow=0;snd('die')}
 function bossHit(b){b.hp--;b.inv=90;b.st='hurt';b.t=0;b.vx=0;pts(1000,b.x+20,b.y);snd('boss');fx('shake');
@@ -392,7 +393,7 @@ function step(I){ // I: l r d run (0/1), j and b (held)
   if(g.mode=='die'){g.mt++;if(g.mt>24){p.vy=Math.min(5,p.vy+.2);p.y+=p.vy}if(g.mt>150)g.over=true;return}
   if(g.mode=='pot'){g.mt++;const q=g.pot;if(g.mt<=30){if(!q.up)p.y+=1;else p.y-=q.rise/30}
     if(g.mt==30){if(!q.up){if(q.to=='room'){g.z=[g.warp.room,g.warp.room+ROOMW];p.x=(g.warp.room+2)*16;p.y=40;p.vx=p.vy=0;g.mode='play'}else{const top=potTop(g.warp.out);g.z=[0,g.main];p.x=g.warp.out*16+11;p.y=top;q.up=1;q.rise=p.h;g.mt=0;p.vx=0;snd('pot')}}else{p.y=Math.round(p.y);p.vy=0;g.mode='play'}}return}
-  if(g.mode=='win'){g.mt++;p.glow=0;p.inv=0;p.duck=false;const tx=g.end*16+25;if(g.boss){p.vx=0;p.vy=Math.min(4,p.vy+.3);slideY(p)&&(p.gnd=true)}
+  if(g.mode=='win'){g.mt++;p.glow=p.zoom=p.skim=0;p.inv=0;p.duck=false;const tx=g.end*16+25;if(g.boss){p.vx=0;p.vy=Math.min(4,p.vy+.3);slideY(p)&&(p.gnd=true)}
     else if(!p.in){p.vy=Math.min(4.5,p.vy+.3);p.gnd=slideY(p)==1;p.vx=Math.sign(tx-p.x)*Math.min(1.3,Math.abs(tx-p.x));p.f=p.vx<0?-1:1;p.x+=p.vx;p.walk+=Math.abs(p.vx);if(Math.abs(tx-p.x)<1&&p.gnd){p.in=1;g.lit=1;g.mt=0;snd('lit')}}
     if((g.boss||p.in)&&g.mt>170||g.mt>600)g.done=true;return}
 
@@ -402,26 +403,30 @@ function step(I){ // I: l r d run (0/1), j and b (held)
   if(p.ride){const e=g.ents.find(q=>q.id==p.ride);if(e){p.y=e.y-p.h;if(e.dx){const v=p.vx;p.vx=e.dx;slideX(p);p.vx=v}}}
 
   // Pip
-  if(p.inv)p.inv--;if(p.glow)p.glow--;if(p.shoot)p.shoot--;
+  if(p.inv)p.inv--;if(p.glow)p.glow--;if(p.shoot)p.shoot--;if(p.skim)p.skim--;
+  // the comet: about four seconds of top speed. It never runs out in mid-air, and Pip skips across water like a flat stone until a moment after it ends.
+  if(p.zoom){if(p.zoom>1)p.zoom--;else if(p.gnd||g.sea||++p.over>240){p.zoom=0;p.over=0;p.skim=100;p.inv=Math.max(p.inv,60);snd('slow')}}
   if(I.j&&!p.pj)p.buf=8;else if(p.buf)p.buf--;
-  const run=I.run,max=g.sea&&!p.gnd?1.5:run?2.55:1.5,dir=(I.r?1:0)-(I.l?1:0);
+  const run=I.run,max=p.zoom?(g.sea?3:run?ZOOM:2.55):g.sea&&!p.gnd?1.5:run?2.55:1.5,dir=(I.r?1:0)-(I.l?1:0);
   const wantDuck=I.d&&p.gnd&&p.pw>0;
   if(wantDuck&&!p.duck){p.duck=true;p.y+=10;p.h=14}
   else if(p.duck&&!(I.d&&p.gnd)&&p.gnd|0||p.duck&&g.sea&&!I.d){const y=Math.floor((p.y-10)/16),a=Math.floor((p.x+.01)/16),b=Math.floor((p.x+p.w-.01)/16);if(!I.d&&!solid(at(a,y))&&!solid(at(b,y))){p.duck=false;p.y-=10;p.h=24}}
   if(dir&&!(p.duck&&p.gnd)){const turning=p.vx*dir<0;p.skid=turning&&p.gnd&&Math.abs(p.vx)>1?dir:0;
-    if(Math.abs(p.vx)<=max||turning)p.vx+=dir*(turning?.2:run?.095:.085);if(Math.abs(p.vx)>max&&!turning)p.vx-=Math.sign(p.vx)*Math.min(.1,Math.abs(p.vx)-max);p.f=dir}
+    if(Math.abs(p.vx)<=max||turning)p.vx+=dir*(p.zoom?.28:turning?.2:run?.095:.085);if(Math.abs(p.vx)>max&&!turning)p.vx-=Math.sign(p.vx)*Math.min(.1,Math.abs(p.vx)-max);p.f=dir}
   else{p.skid=0;if(p.gnd||g.sea){const f=p.duck?.06:.12;p.vx=Math.abs(p.vx)<f?0:p.vx-Math.sign(p.vx)*f}}
   if(p.gnd)p.coy=7;else if(p.coy)p.coy--;
   if(g.sea){if(p.buf&&!p.pj){p.vy=Math.max(-2.1,p.vy-1.75);p.buf=0;p.swim=16;p.gnd=false;p.ride=0;snd('swim');fx('bubs',p.x+5,p.y)}if(p.swim)p.swim--;p.vy=Math.min(I.d?2.4:1.5,p.vy+.055);if(p.y<20&&p.vy<0){p.y=20;p.vy=0}}
   else{if(p.buf&&p.coy){p.vy=-4.45-Math.abs(p.vx)*.16;p.buf=0;p.coy=0;p.gnd=false;p.ride=0;p.hop=1;snd(p.pw?'jump2':'jump')}
     p.vy=Math.min(4.6,p.vy+(p.vy<0&&(I.j||p.boing)?.145:.36));if(p.vy>=0)p.boing=0}
   p.pj=!!I.j;
-  slideX(p);p.x=Math.max(g.z[0]*16+1,Math.min(g.z[1]*16-p.w-1,p.x));if(g.boss&&g.boss.on)p.x=Math.max(g.boss.x*16+2,Math.min((g.boss.x+22)*16-p.w,p.x));
+  const wall=slideX(p);if(wall&&wall==dir&&p.zoom&&p.gnd&&!g.sea&&!p.duck){p.vy=-5;p.boing=1;p.gnd=false;p.coy=0;p.ride=0;snd('jump2')} // at top speed Pip vaults low walls
+  p.x=Math.max(g.z[0]*16+1,Math.min(g.z[1]*16-p.w-1,p.x));if(g.boss&&g.boss.on)p.x=Math.max(g.boss.x*16+2,Math.min((g.boss.x+22)*16-p.w,p.x));
   const was=p.y+p.h,fall=p.vy;p.ride=0;let s=slideY(p);
   if(s==-1){p.vy=.5;const y=Math.floor(p.y/16)-1,cx=p.x+p.w/2,a=[Math.floor(cx/16),Math.floor((p.x+.01)/16),Math.floor((p.x+p.w-.01)/16)].find(x=>solid(at(x,y))||at(x,y)==12);if(a!=null){if(at(a,y)==12){}bump(a,y)}}
   if(s!=1&&fall>=0)for(const e of g.ents)if((e.k=='mv'||e.k=='fall')&&p.x+p.w>e.x+1&&p.x<e.x+e.w-1&&was<=e.y+5&&p.y+p.h>=e.y){p.y=e.y-p.h;p.ride=e.id;s=1;break}
   if(s==1){p.vy=0;if(!p.gnd){fx('land',p.x+5,p.y+p.h);p.gnd=true}p.chain=0}else p.gnd=false;
   p.walk+=Math.abs(p.vx);
+  if((p.zoom||p.skim)&&!g.z[0]&&p.vy>0&&p.y+p.h>226){p.y=226-p.h;p.vy=-6.2;p.boing=1;p.chain=0;p.ride=0;snd('skip');fx('splash',p.x+5,226)}
   if(p.y>250){if(g.z[0])p.y=0;else return die()}
   // things in the tiles
   for(let y=Math.floor(p.y/16);y<=Math.floor((p.y+p.h-1)/16);y++)for(let x=Math.floor(p.x/16);x<=Math.floor((p.x+p.w-1)/16);x++){const t=at(x,y);
@@ -436,7 +441,7 @@ function step(I){ // I: l r d run (0/1), j and b (held)
   if(I.b&&!p.pb&&p.pw==2&&!p.shoot&&g.ents.filter(e=>e.k=='bub'&&!e.dead).length<3){p.shoot=14;ent('bub',p.x+(p.f>0?8:-8),p.y+(p.duck?2:7),{vx:p.f*3.1,dir:p.f,y0:p.y+(p.duck?2:7)});snd('bub')}
   p.pb=!!I.b;
   if(g.end&&!g.z[0]&&p.x>g.end*16+18&&p.y>120){g.mode='win';g.mt=0;snd('win');return}
-  if(g.boss&&!g.boss.on&&p.x>(g.boss.x+4)*16){const b=g.boss;b.on=1;for(let y=2;y<13;y++)put(b.x-1,y,1);ent('boss',(b.x+16)*16,20,{kind:b.k,hp:b.hp,max:b.hp,st:'walk',inv:0});snd('roar');fx('boss')}
+  if(g.boss&&!g.boss.on&&p.x>(g.boss.x+4)*16){const b=g.boss;b.on=1;p.zoom=p.skim=0;for(let y=2;y<13;y++)put(b.x-1,y,1);ent('boss',(b.x+16)*16,20,{kind:b.k,hp:b.hp,max:b.hp,st:'walk',inv:0});snd('roar');fx('boss')}
   creatures();
   g.ents=g.ents.filter(e=>!e.gone);
 }
@@ -472,7 +477,7 @@ function creatures(){
     else if(k=='swing'){const a=Math.sin(e.t/46)*1.15,bx=e.x+Math.sin(a)*e.len,by=e.y+Math.cos(a)*e.len;e.bx=bx;e.by=by;e.a=a;if(hit(p,{x:bx-8,y:by-6,w:16,h:16}))hurt()}
     else if(k=='spring'){if(e.sq)e.sq--;if(p.vy>0&&p.x+p.w>e.x&&p.x<e.x+16&&p.y+p.h>=e.y&&p.y+p.h<e.y+13){p.y=e.y-p.h;p.vy=-6.6;p.boing=1;p.gnd=false;e.sq=14;snd('spring')}}
     else if(k=='kipper'||k=='heart'||k=='glow'){e.vx=e.dir*(k=='glow'?1.2:.95);e.vy=Math.min(4.5,e.vy+(k=='glow'?.16:.25));if(slideX(e))e.dir*=-1;const s=slideY(e);if(s==1)e.vy=k=='glow'?-3.6:0;else if(s==-1)e.vy=0;if(e.y>250)e.gone=1}
-    else if(k=='bottle'){}
+    else if(k=='bottle'||k=='comet'){}
     else if(k=='bub'){e.x+=e.vx;e.y=e.y0+Math.sin(e.t/5)*3;if(e.t>52||solid(at(Math.floor((e.x+5)/16),Math.floor((e.y+5)/16)))){e.gone=1;fx('poof',e.x+5,e.y+5)}
       else for(const o of L){if(o.dead||o.gone||!hit(e,o))continue;
         if(o.k=='boss'){e.gone=1;fx('poof',e.x+5,e.y+5);if(!o.inv&&o.st!='roll'){o.dmg=(o.dmg||0)+1;snd('bump');if(o.dmg>=5){o.dmg=0;bossHit(o)}}break}
@@ -481,11 +486,12 @@ function creatures(){
       if(hit(p,e)){e.gone=1;snd('shell');fx('big',e.x+7,e.y+10);if(e.drop){g.mode='win';g.mt=0;g.lit=1;snd('win')}else{pearl(10,e.x,e.y);pts(2000,e.x,e.y)}}}
     else if(k=='boss')boss(e);
     if(g.mode!='play')continue;
-    if(['kipper','bottle','heart','glow'].includes(k)){if(hit(p,e)&&!(e.rise>0)){e.gone=1;
+    if(['kipper','bottle','heart','glow','comet'].includes(k)){if(hit(p,e)&&!(e.rise>0)){e.gone=1;
       if(k=='heart')life(e.x,e.y);else if(k=='glow'){p.glow=600;snd('glow')}
+      else if(k=='comet'){p.zoom=ZTIME;p.over=0;snd('zoom');fx('zoom',p.x+5,p.y+8)}
       else{pts(500,e.x,e.y);snd('power');fx('big',p.x+5,p.y+6);const w=p.pw;p.pw=k=='bottle'?(w?2:1):Math.max(1,w);if(!w){p.y-=10;p.h=24;const a=Math.floor(p.x/16),b=Math.floor((p.x+9)/16),y=Math.floor(p.y/16);if(solid(at(a,y))||solid(at(b,y))){p.duck=true;p.y+=10;p.h=14}}}}continue}
     if((harm||stomp)&&hit(p,e)){
-      if(p.glow&&k!='jet'&&k!='boss'){if(k=='eel')e.gone=1;else if(k=='ink'||k=='sand')e.gone=1;else knock(e,p.f);continue}
+      if((p.glow||p.zoom)&&k!='jet'&&k!='boss'){if(k=='eel')e.gone=1;else if(k=='ink'||k=='sand')e.gone=1;else knock(e,p.f);continue}
       const above=p.vy>0&&p.y+p.h-e.y<Math.max(9,p.vy+6);
       if(stomp&&above&&!g.sea){p.vy=I_j()?-4.7:-3.1;p.gnd=false;p.chain=(p.chain||0)+1;pts([100,200,400,800,1000][Math.min(4,p.chain-1)],e.x,e.y);snd('stomp');fx('poof',e.x+7,e.y+4);if(p.chain==6)life(e.x,e.y);
         if(k=='herm'){if(!e.shell||e.roll){e.shell=1;e.roll=0;e.nap=0;e.safe=0}else{e.roll=pc<e.x+7?1:-1;e.safe=14}}
@@ -526,6 +532,7 @@ const FX={
  stomp:t=>{tone(340,t,.11,'square',.22,90);hiss(t,.06,.2,900)},kick:t=>tone(200,t,.1,'square',.25,520),bump:t=>tone(150,t,.09,'square',.2,90),
  break:t=>{hiss(t,.22,.4,700);tone(120,t,.12,'square',.2,50)},item:()=>seq('D5 F#5 A5 D6',.05,'square',.14),power:()=>seq('D5 A5 F#5 B5 A5 D6',.07,'square',.16),glow:()=>seq('E5 B5 G#5 E6',.06,'triangle',.35),
  life:()=>seq('A5 C#6 E6 C#6 E6 A6',.09,'triangle',.4),hurt:t=>{tone(500,t,.14,'square',.2,220);tone(330,t+.13,.2,'square',.2,120)},die:()=>seq('B4 A4 . F#4 . E4 D#4 . B3',.12,'square',.2,.2),
+ zoom:t=>{tone(160,t,.5,'sawtooth',.16,1300);tone(240,t+.05,.5,'triangle',.4,1900);hiss(t,.6,.2,1500)},slow:t=>tone(900,t,.3,'triangle',.3,240),skip:t=>{tone(420,t,.12,'sine',.4,1000);hiss(t,.12,.16,1400)},
  bub:t=>tone(520,t,.09,'sine',.4,980),trap:t=>{tone(400,t,.1,'sine',.4,900);tone(900,t+.08,.12,'sine',.3,1400)},spit:t=>tone(420,t,.14,'sawtooth',.13,160),
  pot:t=>[0,.12,.24].forEach(d=>tone(260,t+d,.1,'square',.18,130)),spring:t=>tone(180,t,.32,'triangle',.5,900),jet:t=>hiss(t,.6,.16,1200),check:()=>seq('G4 B4 D5 G5',.08,'triangle',.4,.2),
  boss:t=>{tone(220,t,.3,'sawtooth',.25,60);hiss(t,.2,.3,500)},roar:t=>{tone(90,t,.6,'sawtooth',.3,55);hiss(t,.5,.16,300,out,'lowpass')},thud:t=>{tone(90,t,.2,'square',.35,35);hiss(t,.15,.3,250,out,'lowpass')},
@@ -545,14 +552,14 @@ const SONGS={
  boss:{dt:.112,bar:8,l:`A4 A4 . C5 . B4 A4 . | E5 . D#5 . E5 . C5 . | A4 A4 . C5 . D5 E5 . | F5 E5 . D5 . B4 G#4 . `,c:'Am Am F E'},
  glow:{dt:.09,bar:8,l:`E5 G#5 B5 E6 B5 G#5 E5 B4 | A4 C#5 E5 A5 E5 C#5 A4 E4 | D5 F#5 A5 D6 A5 F#5 D5 A4 | B4 D#5 F#5 B5 A5 F#5 D#5 B4 `,c:'E A D B'}};
 for(const k in SONGS){const s=SONGS[k];s.n=s.l.replace(/\|/g,' ').trim().split(/\s+/);s.c=s.c.split(' ').map(c=>{const m=c.endsWith('m'),r=hz((m?c.slice(0,-1):c)+'2');return[r,r*2**((m?3:4)/12),r*2**(7/12)]})}
-function music(want){if(!ac||ac.state!='running'||save.mute)return;const t=ac.currentTime;
+function music(want,fast){if(!ac||ac.state!='running'||save.mute)return;const t=ac.currentTime;
  if(want!=song){song=want;pos=0;nextT=t+.08}if(!song)return;if(nextT<t-.3)nextT=t+.05;const s=SONGS[song];
  while(nextT<t+.18){const i=pos%s.n.length,n=s.n[i],b=i%s.bar,ch=s.c[(i/s.bar|0)%s.c.length],half=s.bar/2;
   if(n!='.'&&n!='-'){let d=1;while(s.n[i+d]=='-')d++;tone(hz(n),nextT,s.dt*d*.92,song=='sea'||song=='grotto'?'triangle':'square',song=='sea'||song=='grotto'?.5:.2,0,mus)}
   if(b==0||b==half)tone(ch[b?2:0],nextT,s.dt*1.7,'triangle',.55,0,mus);
   if(song!='grotto'||b%4==2){if(b%half==2)for(const q of[1,2])tone(ch[q]*4,nextT,s.dt*.6,'square',.045,0,mus)}
   if(song!='sea'&&song!='grotto'){if(b%2==0)hiss(nextT,.03,.1,7000,mus);if(b==half)hiss(nextT,.11,.24,1800,mus)}
-  nextT+=s.dt;pos++}}
+  nextT+=s.dt*(fast?.72:1);pos++}}
 
 // ---------- drawing ----------
 const $=i=>document.getElementById(i),cv=$('game'),c=cv.getContext('2d',{alpha:false}),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -603,6 +610,7 @@ fx=(k,x,y,n)=>{if(!FXON)return;
  else if(k=='brick')add(8,i=>({vx:rnd(-1.8,1.8),vy:rnd(-4,-1.5),g:.2,life:50,s:5,c:TH[G.th].acc}));
  else if(k=='big')add(16,i=>({vx:Math.cos(i*.393)*2.1,vy:Math.sin(i*.393)*2.1,life:26,s:3,c:i%2?'#ffd23f':'#ff7fb4'}));
  else if(k=='land'&&Math.abs(G.p.vx)>1.8)add(3,()=>({vx:rnd(-.8,.8),vy:rnd(-.7,-.2),life:14,c:'#fff8e0'}));
+ else if(k=='zoom')add(18,i=>({vx:Math.cos(i*.35)*2.4,vy:Math.sin(i*.35)*2.4,life:28,s:3,c:i%2?'#7c4dff':'#35c6e8'}));
  else if(k=='splash')add(9,()=>({vx:rnd(-1.2,1.2),vy:rnd(-3.2,-1),g:.18,life:26,c:'#bdf2ff'}));
  else if(k=='bubs')add(3,()=>({x:x+rnd(-4,4),vy:rnd(-.9,-.4),vx:rnd(-.2,.2),life:40,c:'#d2fbff'}));
  else if(k=='shake')shake=calm?0:12;else if(k=='hurt')flash=8;
@@ -616,7 +624,14 @@ function bg(n,cx,t){const h=TH[n],s=h.sky;const bh=n=='fort'?VH:176;for(let i=0;
 function pip(p,t){const pre='pip'+p.pw;let k='stand';if(G.mode=='die')k='hurt';else if(p.duck)k='duck';else if(G.sea&&!p.gnd)k=p.swim>8?'swim0':'swim1';else if(!p.gnd)k='jump';else if(p.skid)k='skid';else if(Math.abs(p.vx)>.15)k='run'+[0,1,2,1][(p.walk/9|0)%4];
  if(p.inv&&(p.inv>>2)%2)return;const s=SP[pre+k][p.f<0?1:0],x=Math.round(p.x+5-12-cam),y=Math.round(p.y+p.h-s.height+1);
  if(p.glow&&(p.glow>120||(p.glow>>3)%2)){const q=['#fff27a','#8ffbe0','#ff9fd0'][(t>>2)%3];c.fillStyle=q;c.globalAlpha=.55;for(let i=-16;i<=16;i++){const w=Math.sqrt(16.5**2-i*i)|0;c.fillRect(x+12-w,y+s.height/2+i|0,w*2,1)}c.globalAlpha=1}
+ if(p.zoom){ // blue and purple echoes behind Pip, a wake at the heels and a bar that shows the time left
+  if(state=='play'&&trail.t!=t){trail.t=t;trail.unshift([p.x,p.y+p.h,s]);trail.length=Math.min(trail.length,13)}
+  for(const i of[12,9,6,3])if(trail[i]){const[a,b,q]=trail[i];c.globalAlpha=.62-i*.038;c.drawImage(tint(q,i%2?'#38b6ff':'#a23dff'),Math.round(a+5-12-cam),Math.round(b-q.height+1))}c.globalAlpha=1;
+  if(Math.abs(p.vx)>3&&!calm){if(t%2)parts.push({x:p.x+5-p.f*8,y:p.y+p.h-rnd(1,8),vx:-p.f*rnd(.4,1.4),vy:rnd(-.6,.1),g:0,t:0,life:15,s:2,c:t%4<2?'#8fe9ff':'#b49aff'});c.fillStyle='#ffffff55';for(let i=0;i<6;i++){const X=((i*83-t*11*p.f)%(W+60)+W+60)%(W+60)-40;c.fillRect(X|0,34+i*29+i*i%7,30,1)}}
+  c.fillStyle=INK;c.fillRect(x-1,y-8,26,5);c.fillStyle='#35c6e8';c.fillRect(x,y-7,Math.ceil(24*p.zoom/ZTIME),3)}else trail.length=0;
  c.drawImage(s,x,y)}
+const trail=[],tints=new Map();
+function tint(s,k){let m=tints.get(s);if(!m)tints.set(s,m={});return m[k]||(m[k]=cvs(s.width,s.height,q=>{q.drawImage(s,0,0);q.globalCompositeOperation='source-in';q.fillStyle=k;q.fillRect(0,0,s.width,s.height)}))}
 function draw(){
  const g=G,p=g.p,t=tick;c.setTransform(1,0,0,1,0,0);bg(g.th,cam,t);
  if(shake){shake--;c.translate(0,shake%4<2?2:-2)}
@@ -658,7 +673,7 @@ function creature(e,t){const x=e.x-cam,f=(e.t>>3)&1,d=e.vx>0||(!e.vx&&e.dir>0);i
  if(k=='crab')put('crab'+f,-4,-5);else if(k=='herm'){if(e.shell)put('hshell',-3+(e.nap>280&&t%4<2?1:0),-3,e.roll&&(t>>2)&1);else put('herm'+f,-5,-7,d)}
  else if(k=='urch')put('urch'+f,-3,-4,d);else if(k=='gull')put('gull'+(e.t>>4&1),-5,-5,d);else if(k=='puf'){if(e.y<255)put('puf'+f,-4,-4)}
  else if(k=='squid')put('squid'+(e.t%130>84&&e.t%130<104?1:0),-3,-5,d);else if(k=='fish')put('fish'+f,-2,-3,d);else if(k=='jelly')put('jelly'+(e.t>>4&1),-3,-4);
- else if(k=='kipper')put('kipper'+f,-3,-1,d);else if(k=='glow')put('glow'+f,-3,-3);else if(k=='bottle')put('bottle',-2,-2);else if(k=='heart')put('heart',-2,-2);
+ else if(k=='kipper')put('kipper'+f,-3,-1,d);else if(k=='glow')put('glow'+f,-3,-3);else if(k=='comet')put('comet'+(e.t>>2&1),-7,-3);else if(k=='bottle')put('bottle',-2,-2);else if(k=='heart')put('heart',-2,-2);
  else if(k=='bub')put('bub',-1,-1);else if(k=='ink')put('ink',-2,-2);else if(k=='sand')put('sand',-2,-2);else if(k=='lantern'){c.fillStyle='#fff3a044';c.beginPath();c.arc(x+7,e.y+10,17+Math.sin(t/9)*2,0,7);c.fill();put('lantern',-2,-2)}
  else if(k=='spring')put('spring'+(e.sq>5?0:1),-1,e.sq>5?0:-4);
  else if(k=='mv'||k=='fall'){const j=k=='fall'&&e.on&&e.on<28?t%4<2?1:-1:0,n=e.w/16,y=Math.round(e.y);for(let i=0;i<n;i++)c.drawImage(tileset('fort')[10],Math.round(x+i*16)+j,y);if(k=='mv'){c.fillStyle=INK;c.fillRect(Math.round(x+2),y+8,e.w-4,4);c.fillStyle='#e8558a';c.fillRect(Math.round(x+3),y+8,e.w-6,3)}else{c.fillStyle='#ffe066';for(let i=0;i<n;i++)c.fillRect(Math.round(x+i*16+6)+j,y+2,4,2)}}
@@ -686,7 +701,7 @@ const ring=(x,y,dx,dy)=>{$('ring').style.left=x+'px';$('ring').style.top=y+'px';
 const rest=()=>ring(112,innerHeight-108,0,0);
 function hud(){const g=G,h=`${g.lives}|${g.pearls}|${g.score}|${g.shells}|${g.p.pw}|${g.n}`;if(h==hud.h)return;hud.h=h;$('hl').textContent=g.lives;$('hp').textContent=g.pearls;$('hs').textContent=String(g.score).padStart(6,'0');[...$('hsh').children].forEach((i,n)=>i.classList.toggle('off',!(g.shells>>n&1)));$('bb').classList.toggle('dim',g.p.pw<2)}
 function start(n,o={}){wake();state='play';paused=false;after=null;$('menu').hidden=true;$('card').hidden=true;$('hud').hidden=false;$('keys').hidden=false;build(n,{pw:o.pw??save.pw,pearls:save.pearls,score:save.score,lives:save.lives,checked:o.checked});if(o.shells)for(const i in G.shellAt)if(o.shells>>G.shellAt[i]&1){G.shells|=1<<G.shellAt[i];G.map[i]=0}parts=[];wipeIn=0;cam=0;shake=flash=0;clearKeys();size();focus();hud()}
-function focus(){const g=G,p=g.p,z0=g.z[0]*16,z1=g.z[1]*16;let want=p.x-W*.42+(p.vx||0)*10;if(g.boss&&g.boss.on)want=g.boss.x*16+176-W/2;if(g.end&&!g.z[0]&&p.x>g.end*16-90)want=(g.end+2)*16-W/2;want=clamp(want,z0,Math.max(z0,z1-W));if(z1-z0<W)want=z0-(W-(z1-z0))/2;cam=Math.abs(want-cam)>W?want:cam+(want-cam)*.12;if(Math.abs(want-cam)<.3)cam=want}
+function focus(){const g=G,p=g.p,z0=g.z[0]*16,z1=g.z[1]*16;let want=p.x-W*.42+(p.vx||0)*(p.zoom?30:10);if(g.boss&&g.boss.on)want=g.boss.x*16+176-W/2;if(g.end&&!g.z[0]&&p.x>g.end*16-90)want=(g.end+2)*16-W/2;want=clamp(want,z0,Math.max(z0,z1-W));if(z1-z0<W)want=z0-(W-(z1-z0))/2;cam=Math.abs(want-cam)>W?want:cam+(want-cam)*.12;if(Math.abs(want-cam)<.3)cam=want}
 const keep=()=>{save.lives=G.lives;save.pearls=G.pearls;save.score=G.score;save.pw=G.p.pw;store()};
 function menu(){state='menu';paused=false;clearKeys();$('card').hidden=true;$('hud').hidden=true;$('keys').hidden=true;$('menu').hidden=false;build([0,4,8][Math.min(2,upto()/4|0)],{pw:0,pearls:0,score:0,lives:5});cam=60;parts=[];size();list()}
 function list(){const u=upto(),all=save.done.every(d=>d);$('levels').innerHTML=[0,1,2].map(w=>`<div style="--c:${WORLD[w]}">`+[0,1,2,3].map(i=>{const n=w*4+i,open=all||n<=u||save.done[n];return `<button data-n="${n}" ${open?'':'disabled'} class="${n==u&&!all?'now':''}" aria-label="Level ${w+1}-${i+1}${open?'':', locked'}">${open?`<b>${n+1}</b><i>${[0,1,2].map(k=>`<img src="${IMG.shell}" alt="" class="${save.sh[n]>>k&1?'':'off'}">`).join('')}</i>`:'<svg viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 0 1 12 0v2h2v12H4V10zm3 0h6V8a3 3 0 0 0-6 0z"/></svg>'}</button>`}).join('')+'</div>').join('')}
@@ -750,13 +765,13 @@ silentModeFix(()=>ac,()=>{ac=null},wake);
 function advance(){tick++;
  if(state=='menu'){cam=60+(calm?0:(Math.sin(tick/700)+1)*120);G.t++;return}
  if(state!='play')return;wipeIn++;
- const j=keys.j||thumbs.size||tapJ,b=keys.b||bthumbs.size||tapB;step({l:keys.l,r:keys.r,d:keys.d,run:touch?keys.run:keys.b,j:j?1:0,b:b?1:0});tapJ=tapB=0;focus();
+ const j=keys.j||thumbs.size||tapJ,b=keys.b||bthumbs.size||tapB;step({l:keys.l,r:keys.r,d:keys.d,run:touch?keys.run:keys.b||G.p.zoom?1:0,j:j?1:0,b:b?1:0});tapJ=tapB=0;focus();
  if(G.over){const n=G.n;G.over=false;save.lives=G.lives-1;save.pearls=G.pearls;save.score=G.score;save.pw=0;if(save.lives<1){save.lives=5;store();card('over')}else{store();start(n,{pw:0,checked:G.checked,shells:G.shells})}}
  else if(G.done){G.done=false;save.done[G.n]=1;save.sh[G.n]|=G.shells;keep();card('win')}
 }
 const tune=()=>state=='menu'?'shore':state!='play'||G.mode=='die'||G.mode=='win'||paused?null:G.p.glow>60?'glow':G.boss&&G.boss.on?(G.boss.won?null:'boss'):{shore:'shore',palm:'shore',dusk:'dusk',storm:'storm',ship:'storm',grotto:'grotto',sea:'sea',fort:'fort'}[G.th];
 let last=0,acc=0;
-function frame(t){acc+=Math.min(100,t-last);last=t;while(acc>=16.6){acc-=16.667;advance()}draw();if(state!='menu')hud();music(tune());requestAnimationFrame(frame)}
+function frame(t){acc+=Math.min(100,t-last);last=t;while(acc>=16.6){acc-=16.667;advance()}draw();if(state!='menu')hud();music(tune(),state=='play'&&G.p.zoom>0);requestAnimationFrame(frame)}
 $('hsh').innerHTML=[0,1,2].map(()=>`<img src="${IMG.shell}" alt="" class="off">`).join('');for(const i of document.querySelectorAll('[data-i]'))i.src=IMG[i.dataset.i];
 $('hero').src=SP.pip1jump[0].toDataURL();speaker();menu();requestAnimationFrame(frame);
 
