@@ -103,7 +103,7 @@ function facts(w){
  return{all:r,groups:[['Likes',r.filter(x=>x.vote>0)],['Doesn’t like',r.filter(x=>x.vote<0)],['Played, no thumb yet',r.filter(x=>!x.vote)]],not:GAMES.filter(x=>!g[x.id])};
 }
 // ---------- the last seven days ----------
-const TOPICS=[['letters','Letter sounds'],['words','Phonics check words'],['build','Word building'],['count','Counting'],['adding','Adding'],['taking','Taking away'],['times','Times and sharing']],AREAS=[['sounds','Sounds and first reading'],['numbers','Numbers']];
+const TOPICS=[['letters','Letter sounds'],['words','Phonics check words'],['build','Word building'],['count','Counting'],['adding','Adding'],['music','Reading music'],['taking','Taking away'],['times','Times and sharing']],AREAS=[['sounds','Sounds and first reading'],['numbers','Numbers']];
 function weekly(w){
  const days=n=>Array.from({length:7},(_,i)=>{const d=new Date;d.setDate(d.getDate()-i-n);return dayOf(d)}),here=days(0),was=days(7),from=new Date;from.setHours(0,0,0,0);from.setDate(from.getDate()-6);
  const g=mine(read(),w),r=GAMES.map(x=>{const y=g[x.id],t=here.map(k=>y?.days?.[k]).filter(Boolean);return{...x,n:t.reduce((a,b)=>a+b[0],0),s:t.reduce((a,b)=>a+b[1],0),v:(y?.votes||[]).filter(v=>v[0]>=from).at(-1)?.[1]}}).filter(x=>x.n).sort((a,b)=>b.n-a.n||b.s-a.s);
