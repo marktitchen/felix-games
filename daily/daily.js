@@ -115,7 +115,7 @@ document.getElementById('show').before(row);
 function draw(pop){
  const s=load(),ready=s.pend!=null;
  row.innerHTML=s.picks.map(id=>{const g=game(id),p=Math.min(1,(s.secs[id]||0)/NEED),ok=p>=1;
-  return`<button class="pick${ok?' ok':''}${ok&&id==pop?' pop':''}" data-play="${id}" aria-label="Play ${g.name}${ok?', done today':''}"><span class="face">${crop(g)}</span><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><rect x="3" y="3" width="94" height="94" rx="23"/><rect class="bar" x="3" y="3" width="94" height="94" rx="23" pathLength="100" stroke-dasharray="${p?p*100:0} 200"/></svg>${ok?TICK:''}</button>`}).join('')
+  return`<button class="pick${ok?' ok':''}${ok&&id==pop?' pop':''}" data-play="${id}" aria-label="Play ${g.name}${ok?', done today':''}"><span class="face">${g.tile?`<img src="${g.tile.pic}" alt="" style="width:100%;height:100%;object-fit:cover">`:crop(g)}</span><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><rect x="3" y="3" width="94" height="94" rx="23"/><rect class="bar" x="3" y="3" width="94" height="94" rx="23" pathLength="100" stroke-dasharray="${p?p*100:0} 200"/></svg>${ok?TICK:''}</button>`}).join('')
   +`<svg class="to" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg>`
   +`<button id="prize" class="${ready?'ready':s.won?'won':''}" aria-label="${ready?'Open your sticker':s.won?"Today's sticker":'Mystery sticker'}">${ready?`<span class="mini">${BOLT}</span>`:s.won&&s.last!=null?drawn(s.last,s.got[s.last]):'<b>?</b>'}</button>`
   +`<button id="bookopen" aria-label="Sticker book">${BOOK}</button>`;

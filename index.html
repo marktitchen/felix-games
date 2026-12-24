@@ -16,8 +16,8 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 h1{margin:0;font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-.02em;text-shadow:-2px 0 #2fb8ff,2px 0 #a23dff;animation:slip .5s steps(1) 1}
 /* one small sideways slip as the page opens, and a blue and violet edge on whatever is pressed. Nothing flashes or repeats. */
 @keyframes slip{0%{transform:translateX(-5px)}35%{transform:translateX(4px)}70%{transform:none}}
-#kinds{display:flex;gap:clamp(8px,1.6vw,18px)}
-#kinds button{width:clamp(58px,9vw,84px);aspect-ratio:1;border-radius:26%;background:var(--pill);box-shadow:0 0 0 1px var(--line);display:grid;place-items:center;transition:transform .15s}
+#kinds{display:flex;gap:clamp(8px,1.2vw,14px)}
+#kinds button{width:clamp(56px,6.6vw,78px);aspect-ratio:1;border-radius:26%;background:var(--pill);box-shadow:0 0 0 1px var(--line);display:grid;place-items:center;transition:transform .15s}
 #kinds svg{width:62%;display:block}
 #kinds [aria-pressed=true]{background:var(--on)}
 /* big pictures that swipe */
@@ -38,13 +38,20 @@ h1{margin:0;font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-.02em
 #icons.few{--i:200px;grid-template-columns:repeat(4,minmax(0,var(--i)));justify-content:start}
 #icons a{width:100%;aspect-ratio:1;border-radius:23%;overflow:hidden;position:relative;box-shadow:0 4px 12px #0000002b;transition:transform .15s}
 #icons a::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px #8f8aff59}
-#icons img{position:absolute;max-width:none}
+#icons img{width:100%;height:100%;object-fit:cover}
+/* what kind of game it is: the same pictures as the round buttons */
+.kind{position:absolute;right:4%;bottom:4%;width:32%;aspect-ratio:1;border-radius:30%;background:#14123af2;box-shadow:0 0 0 2px #8f8aff80,0 2px 8px #0006;display:grid;place-items:center;z-index:1}
+.kind svg{width:72%;display:block}
+#big .kind{left:14px;right:auto;bottom:14px;width:70px}
+/* a few seconds of play, over the picture */
+#big video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s;pointer-events:none}
+#big video.on{opacity:1}
 .pixel{image-rendering:pixelated}
 a:active,#kinds button:active{transform:scale(.95)}
 #big>:nth-child(n){box-shadow:0 0 0 2px #6f6aff80,0 8px 26px #5b3dff40}#icons>:nth-child(n)::after{box-shadow:inset 0 0 0 2px #8f8aff59}
 #big>:active:nth-child(n),#icons>:active:nth-child(n){box-shadow:-5px 0 0 #2fb8ff,5px 0 0 #a23dff}
 @media(orientation:portrait){#icons:not(.few){grid-template-columns:repeat(var(--p,5),minmax(0,var(--i)))}}
-@media(max-width:640px){#icons:not(.few),#icons,#icons.few{grid-template-columns:repeat(3,minmax(0,1fr));justify-content:normal}#kinds{width:100%;justify-content:space-between}#big a{border-radius:24px}.go{width:64px;height:64px}.go svg{width:34px}}
+@media(max-width:640px){#icons:not(.few),#icons,#icons.few{grid-template-columns:repeat(3,minmax(0,1fr));justify-content:normal}#kinds{width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:9px}#kinds button{width:100%}#big .kind{width:62px}#big a{border-radius:24px}.go{width:64px;height:64px}.go svg{width:34px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <link rel="stylesheet" href="challenge/challenge.css">
@@ -98,61 +105,92 @@ a:active,#kinds button:active{transform:scale(.95)}
 
 <script>
 const GAMES=[
- {name:'Volt City',id:'volt-city',bar:'#0b0a1f',pic:'pics/voltcity.jpg',pixel:1,kind:'action',at:'50% 60%',icon:[.22,.23,.36]},
- {name:'Comet Karts',id:'comet-karts',bar:'#0b0a1f',pic:'pics/karts.jpg',kind:'action',at:'50% 60%',icon:[.44,.33,.32]},
- {name:'Tower Smash',id:'tower-smash',bar:'#0b0a1f',pic:'pics/tower.jpg',pixel:1,kind:'action',at:'50% 55%',icon:[.37,.5,.46]},
- {name:'Felix and the Moon Palace',id:'moon-palace',bar:'#0a0820',pic:'pics/moonpalace.jpg',pixel:1,kind:'action',at:'50% 40%',icon:[.12,.12,.56]},
- {name:'Volt Ray',id:'volt-ray',bar:'#0b0a1f',pic:'pics/voltray.jpg',kind:'action',at:'50% 45%',icon:[.24,.1,.64]},
- {name:'Bass Drop',id:'bass-drop',bar:'#0b0a1f',pic:'pics/bassdrop.jpg',kind:'action learn',at:'50% 60%',icon:[.16,.16,.64]},
- {name:'Neon Knuckles',id:'neon-knuckles',bar:'#0b0a1f',pic:'pics/knuckles.jpg',pixel:1,kind:'action',at:'50% 100%',icon:[.6,.35,.4]},
- {name:'Lightning Fists',id:'lightning-fists',bar:'#0b0a1f',pic:'pics/fists.jpg',pixel:1,kind:'action',at:'50% 100%',icon:[.09,.29,.42]},
- {name:'Thunder Roll',id:'thunder-roll',bar:'#0b0a1f',pic:'pics/roll.jpg',kind:'action',at:'50% 55%',icon:[.18,.3,.55]},
- {name:'Neon Flip',id:'neon-flip',bar:'#0a1550',pic:'pics/neonflip.jpg',kind:'action make',at:'50% 60%',icon:[.2,.14,.44]},
- {name:'Pip and the Lost Lights',id:'pip-lights',bar:'#58c5d6',pic:'pics/pip.jpg',pixel:1,kind:'action',at:'50% 95%',icon:[.13,.2,.46]},
- {name:'Glitch Gates',id:'glitch-gates',bar:'#0b0a1f',pic:'pics/glitch.jpg',kind:'learn',at:'50% 65%',icon:[.22,.29,.56]},
- {name:"Felix's Learning Island",id:'felix-game',bar:'#1f54b8',pic:'pics/felix.jpg',kind:'learn',at:'50% 62%',icon:[.5,.36,.47]},
- {name:"Felix's Pearl Quest",id:'skills-quest',bar:'#1f54b8',pic:'pics/quest.jpg',kind:'learn',at:'50% 90%',icon:[.17,.22,.68]},
- {name:'Neon Knots',id:'neon-knots',bar:'#0b0a1f',pic:'pics/knots.jpg',kind:'learn',at:'50% 0%',icon:[.07,.15,.8]},
- {name:'Glitch Cube',id:'glitch-cube',bar:'#0d0a26',pic:'pics/cube.jpg',kind:'learn',at:'50% 60%',icon:[.17,.07,.8]},
- {name:'Block Builder',id:'block-builder',bar:'#1f54b8',pic:'pics/blocks.jpg',kind:'learn make',at:'50% 90%',icon:[.25,.15,.6]},
- {name:'Marble Run',id:'marble-run',bar:'#2a2350',pic:'pics/marble.jpg',kind:'learn make',at:'50% 75%',icon:[.29,.2,.71]},
- {name:'Rocket to Neptune',id:'rocket-game',bar:'#0a3a46',pic:'pics/neptune.jpg',kind:'space',at:'50% 40%',icon:[.005,.25,.41]},
- {name:'Octo Piano',id:'octo-piano',bar:'#1a1147',pic:'pics/piano.jpg',kind:'make',at:'50% 80%',icon:[.18,.23,.64]},
- {name:'Reef Band',id:'reef-band',bar:'#201a5e',pic:'pics/reef.jpg',kind:'learn make',at:'50% 60%',icon:[0,.34,.5]},
- {name:'Crumb Racers',id:'crumb-racers',bar:'#1d1a3d',pic:'pics/racers.jpg',kind:'action',at:'50% 30%',icon:[.46,.17,.37]},
- {name:'Submarine Rescue',id:'submarine-rescue',bar:'#0f0d2b',pic:'pics/submarine.jpg',kind:'learn',at:'50% 40%',icon:[.15,.18,.68]},
- {name:"Felix's Drawing Pad",id:'drawing-pad',bar:'#efefed',pic:'pics/drawing.jpg',kind:'make',at:'50% 90%',icon:[.44,.3,.5]},
- {name:'Peg Knight',id:'peg-knight',bar:'#3a1a10',pic:'pics/peg.jpg',kind:'action',at:'50% 75%',icon:[0,.19,.55]},
- {name:"Felix's Phonics Keyboard",id:'phonics-keyboard',bar:'#0b0a1f',pic:'pics/keyboard.jpg',kind:'learn',at:'50% 40%',icon:[.2,.02,.5]},
- {name:'Astro Squids',id:'astro-squids',bar:'#1a0b2e',pic:'pics/squids.jpg',pixel:1,kind:'space action',at:'50% 75%',icon:[.23,.17,.55]},
- {name:'Rocket Hopper',id:'rocket-hopper',bar:'#2a0f22',pic:'pics/hopper.png',pixel:1,kind:'space',at:'50% 60%',icon:[.2,.31,.29]}
+ {name:'Volt City',id:'volt-city',bar:'#0b0a1f',pic:'pics/voltcity.jpg',pixel:1,clip:'pics/clip-voltcity.mp4',tile:{pic:'pics/icon-voltcity.jpg'},kind:'jump',at:'50% 60%',icon:[.22,.23,.36]},
+ {name:'Comet Karts',id:'comet-karts',bar:'#0b0a1f',pic:'pics/karts.jpg',clip:'pics/clip-karts.mp4',tile:{pic:'pics/icon-karts.jpg'},kind:'race',at:'50% 60%',icon:[.44,.33,.32]},
+ {name:'Tower Smash',id:'tower-smash',bar:'#0b0a1f',pic:'pics/tower.jpg',pixel:1,clip:'pics/clip-tower.mp4',tile:{pic:'pics/icon-tower.jpg'},kind:'jump',at:'50% 55%',icon:[.37,.5,.46]},
+ {name:'Felix and the Moon Palace',id:'moon-palace',bar:'#0a0820',pic:'pics/moonpalace.jpg',pixel:1,clip:'pics/clip-moonpalace.mp4',tile:{pic:'pics/icon-moonpalace.jpg'},kind:'jump fight',at:'50% 40%',icon:[.12,.12,.56]},
+ {name:'Volt Ray',id:'volt-ray',bar:'#0b0a1f',pic:'pics/voltray.jpg',clip:'pics/clip-voltray.mp4',tile:{pic:'pics/icon-voltray.jpg'},kind:'race',at:'50% 45%',icon:[.24,.1,.64]},
+ {name:'Bass Drop',id:'bass-drop',bar:'#0b0a1f',pic:'pics/bassdrop.jpg',clip:'pics/clip-bassdrop.mp4',tile:{pic:'pics/icon-bassdrop.jpg'},kind:'puzzle music',at:'50% 60%',icon:[.16,.16,.64]},
+ {name:'Neon Knuckles',id:'neon-knuckles',bar:'#0b0a1f',pic:'pics/knuckles.jpg',pixel:1,clip:'pics/clip-knuckles.mp4',tile:{pic:'pics/icon-knuckles.jpg'},kind:'fight',at:'50% 100%',icon:[.6,.35,.4]},
+ {name:'Lightning Fists',id:'lightning-fists',bar:'#0b0a1f',pic:'pics/fists.jpg',pixel:1,clip:'pics/clip-fists.mp4',tile:{pic:'pics/icon-fists.jpg'},kind:'fight',at:'50% 100%',icon:[.09,.29,.42]},
+ {name:'Thunder Roll',id:'thunder-roll',bar:'#0b0a1f',pic:'pics/roll.jpg',clip:'pics/clip-roll.mp4',tile:{pic:'pics/icon-roll.jpg'},kind:'race',at:'50% 55%',icon:[.18,.3,.55]},
+ {name:'Neon Flip',id:'neon-flip',bar:'#0a1550',pic:'pics/neonflip.jpg',clip:'pics/clip-neonflip.mp4',tile:{pic:'pics/icon-neonflip.jpg'},kind:'jump music',at:'50% 60%',icon:[.2,.14,.44]},
+ {name:'Pip and the Lost Lights',id:'pip-lights',bar:'#58c5d6',pic:'pics/pip.jpg',pixel:1,clip:'pics/clip-pip.mp4',tile:{pic:'pics/icon-pip.jpg'},kind:'jump',at:'50% 95%',icon:[.13,.2,.46]},
+ {name:'Glitch Gates',id:'glitch-gates',bar:'#0b0a1f',pic:'pics/glitch.jpg',clip:'pics/clip-glitch.mp4',tile:{pic:'pics/icon-glitch.jpg'},kind:'puzzle',at:'50% 65%',icon:[.22,.29,.56]},
+ {name:"Felix's Learning Island",id:'felix-game',bar:'#1f54b8',pic:'pics/felix.jpg',clip:'pics/clip-felix.mp4',tile:{pic:'pics/icon-felix.jpg'},kind:'learn',at:'50% 62%',icon:[.5,.36,.47]},
+ {name:"Felix's Pearl Quest",id:'skills-quest',bar:'#1f54b8',pic:'pics/quest.jpg',clip:'pics/clip-quest.mp4',tile:{pic:'pics/icon-quest.jpg'},kind:'learn puzzle',at:'50% 90%',icon:[.17,.22,.68]},
+ {name:'Neon Knots',id:'neon-knots',bar:'#0b0a1f',pic:'pics/knots.jpg',clip:'pics/clip-knots.mp4',tile:{pic:'pics/icon-knots.jpg'},kind:'puzzle',at:'50% 0%',icon:[.07,.15,.8]},
+ {name:'Glitch Cube',id:'glitch-cube',bar:'#0d0a26',pic:'pics/cube.jpg',clip:'pics/clip-cube.mp4',tile:{pic:'pics/icon-cube.jpg'},kind:'puzzle',at:'50% 60%',icon:[.17,.07,.8]},
+ {name:'Block Builder',id:'block-builder',bar:'#1f54b8',pic:'pics/blocks.jpg',clip:'pics/clip-blocks.mp4',tile:{pic:'pics/icon-blocks.jpg'},kind:'make puzzle',at:'50% 90%',icon:[.25,.15,.6]},
+ {name:'Marble Run',id:'marble-run',bar:'#2a2350',pic:'pics/marble.jpg',clip:'pics/clip-marble.mp4',tile:{pic:'pics/icon-marble.jpg'},kind:'puzzle make',at:'50% 75%',icon:[.29,.2,.71]},
+ {name:'Rocket to Neptune',id:'rocket-game',bar:'#0a3a46',pic:'pics/neptune.jpg',clip:'pics/clip-neptune.mp4',tile:{pic:'pics/icon-neptune.jpg'},kind:'space',at:'50% 40%',icon:[.005,.25,.41]},
+ {name:'Octo Piano',id:'octo-piano',bar:'#1a1147',pic:'pics/piano.jpg',clip:'pics/clip-piano.mp4',tile:{pic:'pics/icon-piano.jpg'},kind:'music',at:'50% 80%',icon:[.18,.23,.64]},
+ {name:'Reef Band',id:'reef-band',bar:'#201a5e',pic:'pics/reef.jpg',clip:'pics/clip-reef.mp4',tile:{pic:'pics/icon-reef.jpg'},kind:'music',at:'50% 60%',icon:[0,.34,.5]},
+ {name:'Crumb Racers',id:'crumb-racers',bar:'#1d1a3d',pic:'pics/racers.jpg',clip:'pics/clip-racers.mp4',tile:{pic:'pics/icon-racers.jpg'},kind:'race',at:'50% 30%',icon:[.46,.17,.37]},
+ {name:'Submarine Rescue',id:'submarine-rescue',bar:'#0f0d2b',pic:'pics/submarine.jpg',clip:'pics/clip-submarine.mp4',tile:{pic:'pics/icon-submarine.jpg'},kind:'puzzle',at:'50% 40%',icon:[.15,.18,.68]},
+ {name:"Felix's Drawing Pad",id:'drawing-pad',bar:'#efefed',pic:'pics/drawing.jpg',clip:'pics/clip-drawing.mp4',tile:{pic:'pics/icon-drawing.jpg'},kind:'make',at:'50% 90%',icon:[.44,.3,.5]},
+ {name:'Peg Knight',id:'peg-knight',bar:'#3a1a10',pic:'pics/peg.jpg',clip:'pics/clip-peg.mp4',tile:{pic:'pics/icon-peg.jpg'},kind:'fight',at:'50% 75%',icon:[0,.19,.55]},
+ {name:"Felix's Phonics Keyboard",id:'phonics-keyboard',bar:'#0b0a1f',pic:'pics/keyboard.jpg',clip:'pics/clip-keyboard.mp4',tile:{pic:'pics/icon-keyboard.jpg'},kind:'learn',at:'50% 40%',icon:[.2,.02,.5]},
+ {name:'Astro Squids',id:'astro-squids',bar:'#1a0b2e',pic:'pics/squids.jpg',pixel:1,clip:'pics/clip-squids.mp4',tile:{pic:'pics/icon-squids.jpg'},kind:'space',at:'50% 75%',icon:[.23,.17,.55]},
+ {name:'Rocket Hopper',id:'rocket-hopper',bar:'#2a0f22',pic:'pics/hopper.png',pixel:1,clip:'pics/clip-hopper.mp4',tile:{pic:'pics/icon-hopper.jpg'},kind:'space',at:'50% 60%',icon:[.2,.31,.29]}
 ];
 </script>
 <script>
 {
 // Felix is 6 and can't read yet, so everything he needs is a picture. Names are only for screen readers.
 // To add a game: put a square picture beside this file and add an entry here.
-// kind: which round buttons show it. at: which part of the picture the big card keeps.
-// icon: the square of the picture used as the app icon, [left, top, size] as fractions of the picture's width.
+// kind: which round buttons show it; the first one is also the small badge on its icon. at: which part of the picture the big card keeps.
+// icon: a square of pic, [left, top, size] as fractions of its width. Only the app uses it now, where there is no tile.
+// clip: about 6 seconds of real play, silent, 480 by 420. tile: a 300 pixel square of real play for the app icon, showing what you do.
+// How both are filmed: tools/README.md beside this file.
 const KINDS=[
  ['all','All games','<g fill="#f2f8fa"><rect x="5" y="5" width="17" height="17" rx="4"/><rect x="26" y="5" width="17" height="17" rx="4"/><rect x="5" y="26" width="17" height="17" rx="4"/><rect x="26" y="26" width="17" height="17" rx="4"/></g>'],
- ['learn','Letters and numbers','<path d="M24 3a15 15 0 0 0-9 27c2 1.500 2.500 3 2.500 5h13c0-2 .5-3.500 2.500-5a15 15 0 0 0-9-27z" fill="#ffc928"/><path d="M26 9l-8 11h5l-1.500 8L30 17h-5z" fill="#0b0a1f"/><path d="M18 39h12M20 44h8" stroke="#f2f8fa" stroke-width="3.500" stroke-linecap="round"/>'],
+ ['race','Racing and chasing','<path d="M9 5v40" stroke="#ffc928" stroke-width="5" stroke-linecap="round"/><path d="M11 6h32v24H11z" fill="#fff"/><path d="M11 6h8v8h-8zM27 6h8v8h-8zM19 14h8v8h-8zM35 14h8v8h-8zM11 22h8v8h-8zM27 22h8v8h-8z" fill="#0b0a1f"/>'],
+ ['fight','Fighting','<path d="M12 33C5 27 5 8 21 5c15-3 24 5 23 16-.6 7-5 10-7 13z" fill="#ff3b45"/><path d="M12 33C6 26 6 14 13 13c7-1 10 5 8 11-1 4-4 6-9 5z" fill="#ff6a6f" stroke="#8f0f1c" stroke-width="2.500" stroke-linejoin="round"/><rect x="11" y="33" width="27" height="11" rx="3.500" fill="#fff"/><path d="M11 38.500h27" stroke="#c4261d" stroke-width="2.500"/>'],
+ ['jump','Jumping and climbing','<path d="M2 36h16v9H2zM31 29h15v16H31z" fill="#38b6ff"/><path d="M2 36h16v3.500H2zM31 29h15v3.500H31z" fill="#c9f0ff"/><path d="M8 29C10 11 23 3 34 15" fill="none" stroke="#ffc928" stroke-width="5" stroke-linecap="round" stroke-dasharray=".1 8.500"/><path d="M40 24L27 17l11-7z" fill="#ffc928" stroke="#ffc928" stroke-width="3" stroke-linejoin="round"/>'],
  ['space','Space','<g transform="rotate(42 24 24)"><path d="M19 38h10l-5 10z" fill="#ff9f0a"/><path d="M15 24L7 35v5l9-4zM33 24l8 11v5l-9-4z" fill="#c4261d"/><path d="M24 0c8 7 10 16 10 23 0 6-2 11-4 15H18c-2-4-4-9-4-15 0-7 2-16 10-23z" fill="#d9dee8"/><path d="M24 0c4 3.500 6.500 7.500 8 11.500H16C17.500 7.500 20 3.500 24 0z" fill="#ff3b30"/><circle cx="24" cy="21" r="5.500" fill="#0a7aff" stroke="#fff" stroke-width="2.500"/></g>'],
- ['action','Racing and battles','<path d="M24 1l5 11 10-7-3 12 12 1-10 7 9 8-12 1 3 12-10-6-4 11-5-11-10 6 3-12-12-1 9-8-9-7 12-1L9 5l10 7z" fill="#ffb800"/><path d="M24 12l3 7 6-3-2 6 6 2-6 3 3 6-7-2-3 6-3-6-6 2 2-6-6-3 6-2-2-6 6 3z" fill="#ff6a00"/>'],
- ['make','Music and drawing','<path d="M24 5C11 5 2 13 2 24s9 19 20 19c4 0 5-3 3.500-6-2-4 1-7 5-7H37c6 0 9-4 9-9C46 11 36 5 24 5z" fill="#d79a5b"/><circle cx="13" cy="21" r="4" fill="#ff3b30"/><circle cx="21" cy="13" r="4" fill="#ffd60a"/><circle cx="32" cy="13" r="4" fill="#34b759"/><circle cx="38.500" cy="21" r="4" fill="#0a7aff"/><circle cx="13" cy="31" r="4" fill="#8e44e8"/>']
+ ['puzzle','Puzzles','<path d="M6 15h10c-3-5-1-11 5-11s8 6 5 11h9v10c5-3 11-1 11 5s-6 8-11 5v9H6V34c5 3 9 1 9-4s-4-7-9-4z" fill="#34c56a" stroke="#0d6b33" stroke-width="2.500" stroke-linejoin="round"/>'],
+ ['learn','Letters and numbers','<rect x="2" y="3" width="25" height="25" rx="6" fill="#ffc928"/><rect x="21" y="20" width="25" height="25" rx="6" fill="#ff5f8f"/><path d="M19 11v11M19 16.500a5 5 0 1 1-10 0 5 5 0 0 1 10 0z" fill="none" stroke="#0b0a1f" stroke-width="3.500" stroke-linecap="round"/><path d="M30 28.500l4.500-3V40" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'],
+ ['music','Music','<path d="M17 36V10l24-6v26" fill="none" stroke="#c78bff" stroke-width="5" stroke-linejoin="round"/><path d="M17 12l24-6v7l-24 6z" fill="#c78bff"/><ellipse cx="11.500" cy="37" rx="8" ry="6.500" fill="#c78bff"/><ellipse cx="35.500" cy="31" rx="8" ry="6.500" fill="#c78bff"/>'],
+ ['make','Drawing and building','<path d="M5 43c1-6 2-9 4-12L33 7l8 8-24 24c-3 2-6 3-12 4z" fill="#ff9f0a"/><path d="M33 7l3-3c2-2 5-1 7 1s3 5 1 7l-3 3z" fill="#ff5f8f"/><path d="M29 11l8 8" stroke="#fff" stroke-width="3.500"/><path d="M9 31l8 8c-3 2-6 3-12 4 1-6 2-9 4-12z" fill="#ffe2b8"/><path d="M6 38l4 4-5 1z" fill="#0b0a1f"/>']
 ];
 const $=i=>document.getElementById(i),big=$('big'),icons=$('icons'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const badge=g=>{const k=g.kind.split(' ')[0];return`<span class="kind"><svg viewBox="0 0 48 48" aria-hidden="true">${KINDS.find(q=>q[0]==k)[2]}</svg></span>`};
 const link=(g,inner)=>`<button data-play="${g.id}" aria-label="Play ${g.name}">${inner}</button>`;
 $('kinds').innerHTML=KINDS.map(([k,n,p])=>`<button data-k="${k}" aria-label="${n}"><svg viewBox="0 0 48 48" aria-hidden="true">${p}</svg></button>`).join('');
 const arrows=()=>{$('prev').hidden=big.scrollLeft<12;$('next').hidden=big.scrollLeft>big.scrollWidth-big.clientWidth-12};
 function pick(k){
  const list=GAMES.filter(g=>k=='all'||g.kind.split(' ').includes(k));
  for(const b of $('kinds').children)b.setAttribute('aria-pressed',b.dataset.k==k);
- big.innerHTML=list.map(g=>link(g,`<img src="${g.pic}" alt="" class="${g.pixel?'pixel':''}" style="object-position:${g.at}"><span class="go"><svg viewBox="0 0 24 24"><path d="M5 3.500v17a1.500 1.500 0 002.300 1.300l13.400-8.500a1.500 1.500 0 000-2.600L7.300 2.200A1.500 1.500 0 005 3.500z"/></svg></span>`)).join('');
+ big.innerHTML=list.map(g=>link(g,`<img src="${g.pic}" alt="" class="${g.pixel?'pixel':''}" style="object-position:${g.at}">${badge(g)}<span class="go"><svg viewBox="0 0 24 24"><path d="M5 3.500v17a1.500 1.500 0 002.300 1.300l13.400-8.500a1.500 1.500 0 000-2.600L7.300 2.200A1.500 1.500 0 005 3.500z"/></svg></span>`)).join('');
  icons.className=list.length<5?'few':'';icons.style.setProperty('--n',list.length>20?Math.min(8,Math.ceil(list.length/3)):Math.max(5,Math.ceil(list.length/2)));icons.style.setProperty('--p',list.length>20?7:5); // two rows, or three for more than 20 games
- icons.innerHTML=list.map(g=>{const[x,y,s]=g.icon;return link(g,`<img src="${g.pic}" alt="" class="${g.pixel?'pixel':''}" style="width:${100/s}%;left:${-x/s*100}%;top:${-y/s*100}%">`)}).join('');
- big.scrollLeft=0;arrows();
+ const at=g=>KINDS.findIndex(q=>q[0]==g.kind.split(' ')[0]); // the same kinds sit together
+ icons.innerHTML=(k=='all'?[...list].sort((a,b)=>at(a)-at(b)):list).map(g=>link(g,`<img src="${g.tile.pic}" alt="">`+badge(g))).join('');
+ big.scrollLeft=0;arrows();soon();
 }
+
+// ---------- previews ----------
+// Only the picture at the front plays, silently, and only while it can be seen. Its still picture stays underneath, so
+// if a film can't load or start, or movement is switched off on the device, the picture is simply left as it is.
+let film=null,wait=0,off=false,seen=true;
+const drop=()=>{if(film){film.pause();film.removeAttribute('src');film.load();film.remove();film=null}};
+const front=()=>{const L=big.getBoundingClientRect().left+parseFloat(getComputedStyle(big).paddingLeft);let best=null,d=1e9;
+ for(const c of big.children){const e=Math.abs(c.getBoundingClientRect().left-L);if(e<d-1){d=e;best=c}}
+ if(big.scrollLeft>12&&big.scrollLeft>big.scrollWidth-big.clientWidth-12)best=big.lastElementChild; // at the far end the last one can't reach the front
+ return best};
+function play(){
+ if(calm||off||!seen||document.hidden)return drop();
+ const c=front(),g=c&&GAMES.find(g=>c.querySelector('img').getAttribute('src')==g.pic);
+ if(film&&film.parentNode==c){film.play().catch(()=>{});return}
+ drop();if(!g?.clip)return;
+ const v=film=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.disableRemotePlayback=true;
+ v.onplaying=()=>v.classList.add('on');v.onerror=()=>{if(film==v){film=null;v.remove()}};
+ v.src=g.clip;c.querySelector('img').after(v);v.play().catch(()=>{});
+}
+const soon=()=>{clearTimeout(wait);wait=setTimeout(play,450)};
+window.clips={stop(){off=true;clearTimeout(wait);drop()},start(){off=false;soon()}}; // the app stops them while a game is open
+big.addEventListener('scroll',soon,{passive:true});document.addEventListener('visibilitychange',()=>document.hidden?drop():soon());
+new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;seen?soon():drop()},{threshold:.4}).observe(big);
 $('kinds').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.k)};
 const move=d=>big.scrollBy({left:d*(big.firstElementChild.offsetWidth+18),behavior:calm?'auto':'smooth'});
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
