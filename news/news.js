@@ -4,11 +4,13 @@
 // It must never keep anybody out of a game: whatever goes wrong here, the game opens. A film that couldn't start is tried again next time.
 const News=(()=>{
 const gem='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3fe0ff" d="M6 3h12l4 6-10 12L2 9z"/><path fill="#fff" opacity=".45" d="M6 3h6L8 9H2z"/><path fill="#0b0a1f" opacity=".18" d="M22 9 12 21l4-12z"/></svg>';
+const tick='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#8fd6ff" stroke="#12103a" stroke-width="2"/><path d="M12 6v6l4 2" fill="none" stroke="#12103a" stroke-width="2.600" stroke-linecap="round"/></svg>';
 const pearl='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#dcecff"/><path d="M4 15a8.500 8.500 0 0 0 16 0 10 10 0 0 1-16 0z" fill="#8fb4ff"/><ellipse cx="8.500" cy="8" rx="3.200" ry="2.200" fill="#fff" transform="rotate(-35 8.500 8)"/></svg>';
 // name: its files, NAME.mp3 and NAME.mp4. A new film for a game takes the old one's place, with the next number.
 // at: when the film stops and the reward shows, in seconds (giftAt from voice.py). loop: no film was made, so show the game's short clip from the home screen.
 // gift: what is added to the game's own save (key), and how it looks. add() gets that save, or {} for somebody new, and changes it. Leave gift out to give a mystery sticker.
 const FILMS={
+ 'midnight-train':{name:'midnight-train-1',at:10.64,gift:{key:'moss-v1',n:150,icon:tick,label:'150 sparks',add:s=>{s.sparks=(s.sparks||0)+150}}},
  'rift-beasts':{name:'rift-beasts-2',at:9.28,gift:{key:'rift-beasts',n:50,icon:gem,label:'50 gems',add:s=>{s.own??={};s.team??=[];s.gems=(s.gems||0)+50}}},
  'numbeasts':{name:'numbeasts-1',at:10.32,gift:{key:'numbeasts',n:20,icon:pearl,label:'20 pearls',add:s=>{s.v??=1;s.own??={};s.sk??=[0,0,0,0,0,0];s.pearls=(s.pearls||0)+20}}},
  'neon-flip':{name:'neon-flip-1',at:10.16,gift:{key:'neon-flip',n:1,icon:'<img src="news/neon-flip-1.webp" alt="">',label:'A new character',add:s=>{s.gift=[...new Set([...s.gift||[],8])]}}},      // Pixel the ninja
