@@ -125,9 +125,9 @@ const FILES={
 "games/lightning-fists/voice.mp3": "3e4376ff0d",
 "games/marble-run/index.html": "06aa2bb74b",
 "games/marble-run/voice.mp3": "dc774d5e90",
-"games/midnight-train/index.html": "29cf3f816c",
+"games/midnight-train/index.html": "84d1a10707",
 "games/midnight-train/tune.mp3": "fb2518a632",
-"games/midnight-train/voice.mp3": "52128770bf",
+"games/midnight-train/voice.mp3": "0b5585dd7b",
 "games/moon-palace/art/cellar.png": "912f211f75",
 "games/moon-palace/art/hall.png": "ac00551f87",
 "games/moon-palace/art/sky.png": "de75a910bf",
@@ -332,13 +332,13 @@ const FILES={
 "index.html": "c9b71ba8cc",
 "manifest.webmanifest": "d742e3c657",
 "move.js": "7e06811630",
-"news/midnight-train-1.mp3": "b82e69063c",
-"news/midnight-train-1.mp4": "eef8710b18",
+"news/midnight-train-2.mp3": "27974bce52",
+"news/midnight-train-2.mp4": "5a7c8cb759",
 "news/neon-flip-1.mp3": "2385e9cc55",
 "news/neon-flip-1.mp4": "fc5f87ae1f",
 "news/neon-flip-1.webp": "9e2cccfeae",
 "news/news.css": "55c553b95d",
-"news/news.js": "e85b1d1b6e",
+"news/news.js": "4889b2ab4c",
 "news/numbeasts-1.mp3": "399cfdf9c9",
 "news/numbeasts-1.mp4": "ef8da2ad1a",
 "news/rift-beasts-2.mp3": "0e175cf455",
@@ -456,7 +456,9 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(CACHE),todo=Object.keys(FILES);
  const worker=async()=>{for(let p;p=todo.shift();){
   if(await c.match(key(p)))continue;                      // a download that was cut off carries on where it stopped
-  const r=await fetch(base+p,{cache:'no-cache'});if(!r.ok)throw Error(p+' '+r.status);
+  // GitHub can hand out an old copy for a few minutes after an update, so a file is only kept if its fingerprint is right. If not, this version is tried again next time
+  const r=await fetch(key(p),{cache:'no-cache'});if(!r.ok)throw Error(p+' '+r.status);
+  if(self.crypto?.subtle){const h=new Uint8Array(await crypto.subtle.digest('SHA-1',await r.clone().arrayBuffer()));if([...h].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,10)!=FILES[p])throw Error(p+' is not the new one yet')}
   await c.put(key(p),r)}};
  await Promise.all([worker(),worker(),worker(),worker()]);
 })()));

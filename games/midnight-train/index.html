@@ -111,7 +111,9 @@ svg{display:block}
 #panel{position:fixed;animation:rise .4s cubic-bezier(.2,1.2,.4,1)}@keyframes rise{from{transform:translateY(40vh) scale(.7);opacity:0}}
 #clock{width:100%;height:100%;touch-action:none;filter:drop-shadow(0 8px 18px #0b0a1faa)}
 .shut #panel,.shut #board{transform:translateY(60vh);opacity:0;transition:.35s ease-in}
-.starter #lever{display:none}.teach #ear{visibility:hidden}.teach #clock{pointer-events:none}
+.starter #lever,.nolever #lever{display:none}#board .lit{color:#fff;text-shadow:0 0 18px #ffc928}#board div.lit span{background:#8250ff}
+#who{position:fixed;left:12px;top:78px;width:56px;height:56px;border-radius:50%;background:#ffc928;color:var(--ink);display:grid;place-items:center;pointer-events:none;animation:gift2 .5s cubic-bezier(.2,1.6,.4,1)}#who svg{width:38px;display:none}#who.eye .e,#who.hand .h{display:block}@keyframes gift2{from{transform:scale(0)}}
+#point{position:fixed;z-index:2;width:84px;margin:-8px 0 0 -40px;pointer-events:none;animation:press .8s ease-in-out infinite alternate}@keyframes press{to{transform:translateY(12px) scale(.92)}}.teach #ear{visibility:hidden}.teach #clock{pointer-events:none}
 #gift{position:fixed;left:50%;top:50%;z-index:3;display:flex;align-items:center;gap:14px;padding:16px 34px;border-radius:26px;background:#1a1850;border:5px solid #ffc928;font-size:clamp(50px,11vh,96px);color:#ffc928;transform:translate(-50%,-50%);animation:gift .5s cubic-bezier(.2,1.6,.4,1)}#gift svg{width:1.05em}@keyframes gift{from{transform:translate(-50%,-50%) scale(0)}}
 #ear{position:absolute;left:0;top:0}
 #lever{position:absolute;right:-2px;bottom:-2px;width:clamp(68px,24%,124px);aspect-ratio:1;border-radius:26%;background:#3a3478;border:4px solid var(--ink);display:grid;place-items:center;color:#a9a3e6}
@@ -129,7 +131,7 @@ svg{display:block}
 #stars{display:flex;gap:10px}#stars svg{width:min(14vh,84px);fill:#3a3590}#stars .on{fill:#ffc928;animation:pop .5s backwards}#stars svg:nth-child(2){animation-delay:.2s}#stars svg:nth-child(3){animation-delay:.4s}@keyframes pop{0%{transform:scale(0) rotate(-60deg)}70%{transform:scale(1.25)}}
 #btns{display:flex;gap:14px;align-items:center}#go{width:116px;height:68px;border-radius:18px;background:#8250ff;display:grid;place-items:center}#go svg{height:38px}
 @media(max-aspect-ratio:1/1){.ask #lamps{display:none!important}#line{grid-auto-columns:21vw}#logo{font-size:7.4vw}#board{top:12px;font-size:clamp(44px,7vh,84px)}#end{top:14%}}
-@media(max-height:480px){.rnd{width:46px;height:46px;border-radius:13px}#top{padding:8px}#logo{font-size:30px}#paints{grid-template-columns:repeat(6,34px);gap:4px}#paints button{height:34px;border-radius:10px;font-size:12px}#line{padding-block:6px}#line button{padding:4px 4px 5px;border-radius:13px}#bolts{padding:0}#hud{inset:8px 8px auto}#board{top:8px;margin-left:24px;padding:5px 14px;font-size:42px;border-width:3px}#board.read{padding:5px 8px}#board button{height:40px}#lamps i{width:16px;height:16px}#lamps{bottom:8px;gap:7px}#end{top:4%;padding:10px 24px;gap:8px}}
+@media(max-height:480px){.rnd{width:46px;height:46px;border-radius:13px}#top{padding:8px}#logo{font-size:30px}#paints{grid-template-columns:repeat(6,34px);gap:4px}#paints button{height:34px;border-radius:10px;font-size:12px}#line{padding-block:6px}#line button{padding:4px 4px 5px;border-radius:13px}#bolts{padding:0}#hud{inset:8px 8px auto}#who{left:8px;top:60px;width:46px;height:46px}#point{width:62px;margin-left:-30px}#board{top:8px;margin-left:24px;padding:5px 14px;font-size:42px;border-width:3px}#board.read{padding:5px 8px}#board button{height:40px}#lamps i{width:16px;height:16px}#lamps{bottom:8px;gap:7px}#end{top:4%;padding:10px 24px;gap:8px}}
 @media(prefers-reduced-motion:reduce){#line .nxt,#lever.ready,#panel,#tap{animation:none}}
 </style>
 <meta name="robots" content="noindex">
@@ -161,6 +163,8 @@ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 <div id="hud"><button class="rnd" id="back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><div class="spk" id="spk"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#8fd6ff" stroke="#12103a" stroke-width="2"/><path d="M12 6v6l4 2" fill="none" stroke="#12103a" stroke-width="2.600" stroke-linecap="round"/></svg><b></b></div></div>
 <div id="lamps"></div>
 <svg id="tap" viewBox="0 0 100 110" hidden aria-hidden="true"><path d="M42 104c-14-8-22-24-28-34-4-8 6-13 12-6l9 10V28c0-11 15-11 15 0v24c2-7 13-6 14 1 3-6 13-4 13 3 4-5 12-2 12 5v18c0 14-6 20-10 25z" fill="#fff" stroke="#12103a" stroke-width="6" stroke-linejoin="round"/><path d="M42 12V3M22 20l-7-6M62 20l7-6" stroke="#ffc928" stroke-width="6" stroke-linecap="round"/></svg>
+<div id="who" hidden aria-hidden="true"><svg class="e" viewBox="0 0 24 24"><path d="M2 12c5-8 15-8 20 0-5 8-15 8-20 0z" fill="#fff" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="3.600" fill="currentColor"/></svg><svg class="h" viewBox="0 10 100 100"><path d="M42 104c-14-8-22-24-28-34-4-8 6-13 12-6l9 10V28c0-11 15-11 15 0v24c2-7 13-6 14 1 3-6 13-4 13 3 4-5 12-2 12 5v18c0 14-6 20-10 25z" fill="#fff" stroke="#12103a" stroke-width="6" stroke-linejoin="round"/></svg></div>
+<svg id="point" viewBox="0 10 100 100" hidden aria-hidden="true"><path d="M42 104c-14-8-22-24-28-34-4-8 6-13 12-6l9 10V28c0-11 15-11 15 0v24c2-7 13-6 14 1 3-6 13-4 13 3 4-5 12-2 12 5v18c0 14-6 20-10 25z" fill="#fff" stroke="#12103a" stroke-width="6" stroke-linejoin="round"/></svg>
 <div id="board" hidden></div>
 <div id="gift" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#8fd6ff" stroke="#12103a" stroke-width="2"/><path d="M12 6v6l4 2" fill="none" stroke="#12103a" stroke-width="2.600" stroke-linecap="round"/></svg><b>+25</b></div>
 <div id="panel" hidden><canvas id="clock" role="img" aria-label="Clock with hands you can turn"></canvas>
@@ -171,7 +175,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
  <button class="rnd" id="redo" aria-label="Play again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8a8 8 0 1 1-1 6M5 3v5h5"/></svg></button>
  <button id="go" aria-label="Next station"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 3.500v17L21 12z"/></svg></button></div></div>
 <script>
-const CLIPS={"title":[0.0,1.945],"intro":[2.095,9.75],"hop":[11.995,1.085],"l1":[13.231,7.351],"l2":[20.731,7.93],"l3":[28.812,8.635],"l4":[37.597,3.819],"l5":[41.566,8.7],"l6":[50.415,3.17],"l7":[53.736,4.112],"l8":[57.998,4.024],"bridge":[62.172,1.843],"gate":[64.165,1.574],"tide":[65.889,1.557],"whale":[67.597,2.354],"flower":[70.1,2.056],"board":[72.306,1.087],"read":[73.543,1.401],"later":[75.094,1.023],"that":[76.267,0.973],"need":[77.39,0.794],"p1":[78.335,0.89],"p2":[79.375,1.072],"p3":[80.596,1.227],"p4":[81.974,1.17],"p5":[83.294,2.192],"pal":[85.636,1.609],"perfect":[87.395,4.178],"win":[91.724,6.004],"free":[97.878,3.305],"l9":[101.332,8.968],"l10":[110.45,7.103],"l11":[117.703,8.347],"thx":[126.2,2.716],"slide":[129.066,2.582],"push":[131.798,2.542],"lock":[134.49,2.082],"day7":[136.722,1.201],"day9":[138.073,1.165],"day12":[139.388,1.006],"day3":[140.544,1.228],"day5":[141.923,1.103],"day8":[143.175,1.089],"m5":[144.414,0.969],"h1":[145.533,0.421],"m10":[146.104,0.912],"h2":[147.166,0.403],"m15":[147.719,0.957],"h3":[148.826,0.389],"m20":[149.365,0.922],"h4":[150.437,0.35],"m25":[150.937,1.258],"h5":[152.346,0.404],"m30":[152.899,0.856],"h6":[153.905,0.641],"t25":[154.696,1.5],"h7":[156.346,0.53],"t20":[157.026,1.124],"h8":[158.3,0.469],"t15":[158.92,0.994],"h9":[160.063,0.553],"t10":[160.766,0.903],"h10":[161.819,0.424],"t5":[162.393,0.936],"h11":[163.479,0.548],"h12":[164.177,0.425],"o1":[164.752,0.773],"o2":[165.675,0.772],"o3":[166.597,0.742],"o4":[167.489,0.703],"o5":[168.342,0.741],"o6":[169.233,0.794],"o7":[170.177,0.939],"o8":[171.267,0.727],"o9":[172.144,0.82],"o10":[173.114,0.72],"o11":[173.984,0.894],"o12":[175.029,0.844],"w5":[176.023,0.903],"w10":[177.075,0.88],"w15":[178.105,1.127],"w20":[179.383,0.974],"w25":[180.506,1.288],"w30":[181.945,0.796],"w60":[182.891,0.654]};
+const CLIPS={"title":[0.0,1.945],"intro":[2.095,9.75],"hop":[11.995,1.085],"bridge":[13.231,1.843],"gate":[15.224,1.574],"tide":[16.948,1.557],"whale":[18.656,2.354],"flower":[21.159,2.056],"board":[23.365,1.087],"read":[24.602,1.401],"later":[26.153,1.023],"that":[27.326,0.973],"need":[28.449,0.794],"p1":[29.394,0.89],"p2":[30.434,1.072],"p3":[31.655,1.227],"p4":[33.033,1.17],"p5":[34.353,2.192],"pal":[36.695,1.609],"perfect":[38.454,4.178],"win":[42.783,6.004],"free":[48.937,3.305],"l9":[52.391,8.968],"l11":[61.509,8.347],"thx":[70.006,2.716],"slide":[72.872,2.582],"push":[75.604,2.542],"lock":[78.296,2.082],"day7":[80.528,1.201],"day9":[81.879,1.165],"day12":[83.194,1.006],"day3":[84.35,1.228],"day5":[85.729,1.103],"day8":[86.981,1.089],"watch":[88.22,0.65],"you":[89.02,0.758],"miss":[89.928,2.542],"n5":[92.62,0.481],"n30":[93.251,0.576],"n40":[93.977,0.58],"n50":[94.708,0.587],"high":[95.445,3.574],"short":[99.169,1.686],"pull":[101.005,1.289],"half":[102.444,2.34],"down":[104.934,2.256],"pizza":[107.339,2.923],"qpast":[110.412,2.303],"qto":[112.865,2.42],"hours":[115.434,1.332],"mins":[116.916,0.956],"fives":[118.022,4.07],"c5":[122.242,0.507],"c10":[122.899,0.554],"c15":[123.603,0.738],"c20":[124.491,0.65],"c25":[125.291,0.799],"back":[126.24,3.17],"stuck":[129.561,1.658],"readit":[131.368,2.02],"shows":[133.538,1.681],"turnon":[135.369,1.87],"where":[137.389,1.864],"l10":[139.403,5.201],"m5":[144.754,0.969],"h1":[145.873,0.421],"m10":[146.445,0.912],"h2":[147.507,0.403],"m15":[148.06,0.957],"h3":[149.167,0.389],"m20":[149.706,0.922],"h4":[150.777,0.35],"m25":[151.278,1.258],"h5":[152.686,0.404],"m30":[153.24,0.856],"h6":[154.245,0.641],"t25":[155.036,1.5],"h7":[156.686,0.53],"t20":[157.366,1.124],"h8":[158.641,0.469],"t15":[159.26,0.994],"h9":[160.404,0.553],"t10":[161.106,0.903],"h10":[162.159,0.424],"t5":[162.733,0.936],"h11":[163.819,0.548],"h12":[164.517,0.425],"o1":[165.092,0.773],"o2":[166.015,0.772],"o3":[166.937,0.742],"o4":[167.829,0.703],"o5":[168.682,0.741],"o6":[169.573,0.794],"o7":[170.518,0.939],"o8":[171.607,0.727],"o9":[172.484,0.82],"o10":[173.455,0.72],"o11":[174.325,0.894],"o12":[175.369,0.844],"w5":[176.363,0.903],"w10":[177.416,0.88],"w15":[178.446,1.127],"w20":[179.723,0.974],"w25":[180.847,1.288],"w30":[182.285,0.796],"w60":[183.231,0.654]};
 /* ================= Time, levels and questions =================
    A time is minutes on a 12-hour dial, 0 to 719. 0 is 12 o'clock. */
 const DAY=720,mod=(a,n)=>((a%n)+n)%n,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k,pick=a=>a[Math.random()*a.length|0];
@@ -197,8 +201,18 @@ const LEVELS=[
  {theme:'town',  step:60,mode:'day',icon:420},{theme:'meadow',step:60,mode:'num',icon:180},{theme:'harbour',step:5,mode:'lap',icon:240}];
 const ORDER=[8,9,10,0,1,2,3,4,5,6,7],DAYTIMES=[7,9,12,15,17,20];      // the day's moments, on a 24-hour clock
 const KINDS=['bridge','gate','tide','whale','flower'],WAITS=[5,10,15,20,25,30,60];
+/** The hour a spoken time is named after: twenty to five is about five, half past four is about four. Boards and dials always use the hour that has gone. */
+const named=(t,mode)=>Math.floor(mod(t,DAY)/60)+(mode=='say'&&minOf(t)>30?1:0);
+/** An easy start: the short hand is already right, so only the long hand has to move. */
+const easyFrom=(t,mode)=>minOf(t)?named(t,mode)%12*60:t+30;
+const SHOWN={1:[30],2:[15,45],3:[15],4:[20],5:[40],6:[10],7:[20]};      // the minutes in each station's worked example, and in the ones done together after it
 /** Five questions for a station. No time and no obstacle twice running; every kind of minute comes up before one repeats. */
-function questions(i,bolt){
+function questions(i,bolt,teach){const qs=makeQuestions(i,bolt);if(!teach)return qs;
+ // first time here: the game does one by itself (watch), then the player does the same one with help at every step (guided)
+ if(i>7)qs[0].guided=1;else(SHOWN[i]||[0]).forEach((m,n)=>{const h=[3,8,4,9][(Math.random()*2|0)+n*2],q=qs[n];
+  if(q.mode=='later')Object.assign(q,{from:h*60,wait:m,t:h*60+m});else Object.assign(q,{t:h*60+m,from:(named(h*60+m,q.mode)+3)%12*60});q.guided=1});
+ return[{...qs[0],watch:1},...qs]}
+function makeQuestions(i,bolt){
  if(LEVELS[i].mode=='day')return DAYTIMES.map((h,n)=>({mode:'day',h24:h,t:h%12*60,from:n?DAYTIMES[n-1]%12*60:360}));
  if(LEVELS[i].mode=='lap'){const h=1+Math.random()*7|0;return shuffle(KINDS).slice(0,4).map((kind,n)=>({kind,mode:'lap',from:(h+n)*60,t:(h+n+1)%12*60}))}
  const L={mins:[0],...LEVELS[i]},kinds=shuffle(KINDS),hours=shuffle([...Array(12).keys()]);let mins=[];while(mins.length<5)mins.push(...shuffle(L.mins));
@@ -207,7 +221,7 @@ function questions(i,bolt){
   const t=hours[n]*60+mins[n];let mode=L.mode;
   if(bolt==2&&i>3&&i<7&&n%2)mode=mode=='read'?'board':'read';     // three bolts mixes reading and setting
   if(mode=='later'){const from=hours[n]*60+(bolt?pick([5,10,20,25,35,40,50]):mins[n]);return{kind,mode,from,wait:waits[n],t:mod(from+waits[n],DAY)}}
-  if(!bolt&&i>0&&i<6&&n<3)return{kind,mode,t,from:Math.floor(t/60)*60+(minOf(t)?0:30)};      // starts at the right hour, so only the long hand has to move
+  if(!bolt&&i>0&&i<6&&n<3)return{kind,mode,t,from:easyFrom(t,mode),easy:1};
   let from;do from=(Math.random()*12|0)*60+(L.step==60?0:(Math.random()*60/L.step|0)*L.step);while(from==t||minOf(from)==minOf(t)&&L.step<60||hourOf(from)==hourOf(t));
   return{kind,mode,t,from}})}
 const PALS=['Pinch','Ribbit','Inky','Flint','Blaze','Digger','Zap','Swipe','Shelly','Chip','Snap'];
@@ -376,16 +390,16 @@ const cog=(c,x,y,a)=>{cogPath(c,x,y,27,8,a);paint(c,'#e0386b');disc(c,x,y,9);pai
 function dial(c,S,o){const R=S*.455,x=S/2,y=S/2,at=(a,r)=>[x+Math.sin(a)*r,y-Math.cos(a)*r],txt=(s,a,r,f,col)=>{c.font=`400 ${f}px "Lilita One","Arial Black",sans-serif`;c.fillStyle=col;const[p,q]=at(a,r);c.fillText(s,p,q+f*.03)};c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
  disc(c,x,y+R*.03,R*1.03);c.fillStyle='#0b0a1f88';c.fill();disc(c,x,y,R);paint(c,'#4a35c8',INK,R*.025);disc(c,x,y,R*.965);paint(c,null,'#8f7bff',R*.02);
  disc(c,x,y,R*.84);paint(c,'#fbf8ff',INK,R*.02);
- const m=minOf(o.t),ma=m/60*TAU,ha=mod(o.t,DAY)/DAY*TAU;
+ const m=o.m??minOf(o.t),ma=m/60*TAU,ha=mod(o.t,DAY)/DAY*TAU;
  if(o.help){c.beginPath();c.moveTo(x,y);const past=m<=30;if(m){past?c.arc(x,y,R*.83,-TAU/4,ma-TAU/4):c.arc(x,y,R*.83,ma-TAU/4,TAU*.75);c.closePath();c.fillStyle=past?'#38b6ff44':'#a45cff44';c.fill()}
-  for(let i=0;i<12;i++){const s=i<=6?i*5:60-i*5;if(i)txt(s,i/12*TAU,R*.905,R*.105,i<=6?'#8fdcff':'#e2c4ff')}}
+  if(o.help!='slice')for(let i=0;i<12;i++){const s=i<=6?i*5:60-i*5;if(i)txt(s,i/12*TAU,R*.905,R*.105,i<=6?'#8fdcff':'#e2c4ff')}}
  if(o.span){const d=mod(o.span[1]-o.span[0],DAY),a=minOf(o.span[0])/60*TAU-TAU/4;if(d&&d<=60){c.beginPath();c.moveTo(x,y);c.arc(x,y,R*.83,a,a+d/60*TAU);c.closePath();c.fillStyle='#ffc92855';c.fill();c.beginPath();c.arc(x,y,R*.905,a,a+d/60*TAU);c.strokeStyle='#ffc928';c.lineWidth=R*.07;c.stroke()}}
  if(o.glow!=null){const[p,q]=at((o.glow%12)/12*TAU,R*.635),z=1+.12*Math.sin(performance.now()/170);glow(c,p,q,R*.3,'#ffb000',.9);disc(c,p,q,R*.15*z);paint(c,'#ffc928',INK,R*.02)}
  for(let i=0;i<60;i++){if(o.only=='h'&&i%5)continue;const a=i/60*TAU,b=i%5==0;c.beginPath();c.moveTo(...at(a,R*.82));c.lineTo(...at(a,R*(b?.755:.79)));c.strokeStyle=INK;c.lineWidth=R*(b?.02:.008);c.lineCap='butt';c.stroke()}
  for(let i=1;i<=12;i++)if(!o.hard||i%3==0)txt(i,i/12*TAU,R*.635,R*(o.big?.2:.165),INK);
- const hand=(a,l,w,col,k,bad)=>{c.save();c.translate(x,y);c.rotate(a+(bad?Math.sin(performance.now()/45)*.035:0));box(c,-w/2,-l,w,l+R*.08,w/2);paint(c,bad?'#ff3d5e':col,INK,R*.018);if(k){disc(c,0,-l,k);paint(c,bad?'#ff3d5e':col,INK,R*.018);c.fillStyle='#ffffff99';disc(c,-k*.3,-l-k*.3,k*.28);c.fill()}c.restore()};
+ const hand=(a,l,w,col,k,bad,faint)=>{c.save();if(faint)c.globalAlpha=.28;c.translate(x,y);c.rotate(a+(bad?Math.sin(performance.now()/45)*.035:0));box(c,-w/2,-l,w,l+R*.08,w/2);paint(c,bad?'#ff3d5e':col,INK,R*.018);if(k){disc(c,0,-l,k);paint(c,bad?'#ff3d5e':col,INK,R*.018);c.fillStyle='#ffffff99';disc(c,-k*.3,-l-k*.3,k*.28);c.fill()}c.restore()};
  if(o.ghost!=null){c.globalAlpha=.45+.35*Math.sin(performance.now()/180);const gh=mod(o.ghost,DAY)/DAY*TAU,gm=minOf(o.ghost)/60*TAU;c.save();c.setLineDash([R*.05,R*.04]);c.strokeStyle='#ff9d00';c.lineCap='butt';for(const[a,l,w]of[[gh,.44,.13],[gm,.74,.08]]){c.lineWidth=R*w;c.beginPath();c.moveTo(x,y);c.lineTo(...at(a,R*l));c.stroke()}c.restore();c.globalAlpha=1}
- hand(ha,R*.44,R*.105,'#8250ff',o.dim||o.only=='m'?0:R*.095,o.bad?.h);if(o.only!='h')hand(ma,R*.74,R*.06,'#1c8fe8',o.dim||o.lock=='m'?0:R*.085,o.bad?.m);
+ hand(ha,R*.44,R*.105,'#8250ff',o.dim||o.only=='m'?0:R*.095,o.bad?.h,o.faint=='h');if(o.only!='h')hand(ma,R*.74,R*.06,'#1c8fe8',o.dim||o.lock=='m'?0:R*.085,o.bad?.m,o.faint=='m');
  disc(c,x,y,R*.065);paint(c,'#ffc928',INK,R*.018);
  if(o.finger){const[p,q]=at(o.finger[0],R*o.finger[1]);c.globalAlpha=o.finger[2];disc(c,p,q,R*.13);paint(c,'#ffffff66','#fff',R*.02);c.save();c.translate(p-R*.02,q);c.scale(R*.0042,R*.0042);c.beginPath();c.moveTo(-6,0);c.bezierCurveTo(-6,-14,14,-14,14,0);c.lineTo(14,34);c.bezierCurveTo(30,28,56,36,56,52);c.lineTo(54,84);c.quadraticCurveTo(50,100,36,104);c.lineTo(6,104);c.quadraticCurveTo(-20,84,-30,60);c.bezierCurveTo(-30,46,-14,44,-6,56);c.closePath();paint(c,'#fff',INK,6);c.restore();c.globalAlpha=1}}
 
@@ -471,26 +485,27 @@ function view(){const f=G.phase;
 
 /* ---- a run ---- */
 function cars(now){const l=ORDER.filter(i=>best(i)&&i!=now);if(now!=null)l.unshift(null);const o=[];for(let i=0;i<Math.max(1,Math.ceil(l.length/2));i++)o.push([l[i*2+1]??null,l[i*2]??null]);return o}
-function menu(){runId++;hush();G={phase:'menu',x:0,v:120,y:0,vy:0,roll:0,t:0,disp:0,theme:'town',obs:[],items:[],bits:[],trail:[],cars:cars(),mood:0};document.body.className='menu';closePanel();$('end').hidden=true;drawMenu();tune()}
-function play(i){runId++;hush();clearTimeout(hold);const qs=questions(i,save.bolt);G={phase:'run',lv:i,x:0,v:200,y:0,vy:0,hops:0,roll:0,t:qs[0].from,disp:qs[0].from,theme:LEVELS[i].theme,qs,qi:0,obs:[],items:[],bits:[],trail:[],cars:cars(i),first:0,mood:0,shake:0,got:0,swipe:null};
- document.body.className='play';$('end').hidden=true;closePanel();lamps();sparks();SND.whistle();if(LEVELS[i].mode=='day'){G.h24=6;return ask()}segment(1500);if(!save.seen.hop)later(1.6,()=>{if(G.phase=='run'){say('hop');$('tap').hidden=false}})}
+function menu(){runId++;hush();$('gift').hidden=true;G={phase:'menu',x:0,v:120,y:0,vy:0,roll:0,t:0,disp:0,theme:'town',obs:[],items:[],bits:[],trail:[],cars:cars(),mood:0};document.body.className='menu';closePanel();$('end').hidden=true;drawMenu();tune()}
+function play(i){runId++;hush();clearTimeout(hold);$('gift').hidden=true;const teach=!save.seen['W'+i]||!save.bolt&&!best(i),qs=questions(i,save.bolt,teach);G={phase:'run',lv:i,x:0,v:200,y:0,vy:0,hops:0,roll:0,t:qs[0].from,disp:qs[0].from,dm:minOf(qs[0].from),theme:LEVELS[i].theme,qs,qi:0,obs:[],items:[],bits:[],trail:[],cars:cars(i),first:0,mood:0,shake:0,got:0,swipe:null};
+ document.body.className='play';$('end').hidden=true;closePanel();lamps();sparks();SND.whistle();if(LEVELS[i].mode=='day'){G.h24=6;return ask()}segment(1500);if(!save.seen.hop)later(1.6,()=>{if(G.phase=='run'){say('hop');$('tap').toggleAttribute('hidden',false)}})}
 /** Lays the next stretch of line: sparks and cogs, then the next thing in the way, or the station. */
 function segment(len){const q=G.qs[G.qi],a=G.x+620,b=G.x+len-420,turbo=G.turbo;let x=a;const cogs=[1,2,3][save.bolt];
  for(let k=0;x<b;k++){if(k%2==0){const n=turbo?9:6,up=k%4==0?150:210;for(let j=0;j<n;j++){const u=j/(n-1);G.items.push({x:x+j*36,y:-62-up*4*u*(1-u)*.8,k:'s',gold:turbo})}if(k%4==0&&k/2<cogs)G.items.push({x:x+(n-1)*18,y:-26,k:'c'});x+=n*36+130}
   else{if(save.bolt||G.qi>1)G.items.push({x:x+90,y:-26,k:'c'});x+=230}}
  if(q){G.obs.push({x:G.x+len,q,p:0});G.swipe={x:G.x+len+190,y:-250,go:0}}else G.st={x:G.x+len,hop:0}}
-function hop(){if(!G||G.phase!='run'||G.hops>1)return;G.vy=-640;G.hops++;SND.hop();if(!save.seen.hop){save.seen.hop=1;store()}$('tap').hidden=true}
+function hop(){if(!G||G.phase!='run'||G.hops>1)return;G.vy=-640;G.hops++;SND.hop();if(!save.seen.hop){save.seen.hop=1;store()}$('tap').toggleAttribute('hidden',true)}
 const burst=(x,y,n,c,v=260)=>{for(let i=0;i<n;i++){const a=Math.random()*TAU,s=v*(.3+Math.random()*.7);G.bits.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-120,t:0,l:.5+Math.random()*.6,c:c||pick(['#ffc928','#38b6ff','#b69bff','#fff']),r:3+Math.random()*5})}};
-const lamps=()=>{$('lamps').innerHTML=G.qs.map((q,i)=>`<i class="${q.ok==1?'gold':q.ok?'on':i==G.qi?'now':''}"></i>`).join('')};
+const lamps=()=>{$('lamps').innerHTML=G.qs.map((q,i)=>q.watch?'':`<i class="${q.ok==1?'gold':q.ok?'on':i==G.qi?'now':''}"></i>`).join('')};
 const sparks=()=>{$('spk').lastElementChild.textContent=save.sparks};
 
 function step(dt){now+=dt;const g=G,f=g.phase;if(!document.hidden&&Math.abs(g.t-g.disp)>.01){let d=mod(g.t-g.disp+DAY/2,DAY)-DAY/2;g.disp=mod(g.disp+d*Math.min(1,dt*16),DAY);if(Math.abs(d)<.3)g.disp=g.t}
+ if(!document.hidden){const d=mod(minOf(g.t)-(g.dm??=minOf(g.t))+30,60)-30;g.dm=Math.abs(d)<.3?minOf(g.t):mod(g.dm+d*Math.min(1,dt*16),60)}      // the long hand on its own, so it stays still while the short one is moved
  g.mood=Math.max(0,g.mood-dt);g.shake=Math.max(0,(g.shake||0)-dt*3);let v=0;
  if(f=='menu'){v=150;if(Math.random()<dt*.6)g.items.push({x:g.x+900,y:-90-Math.random()*160,k:'s'});g.t=g.disp=mod(g.t+dt*14,DAY)}
  if(f=='run'){const ob=g.obs.at(-1),to=ob&&!ob.done?ob.x-26:g.st?g.st.x+690:Infinity,left=to-g.x;v=Math.min(g.turbo?470:350,Math.sqrt(Math.max(0,left)*620)+16);v=lerp(g.v,v,Math.min(1,dt*(v<g.v?9:2.5)));if(left<220&&g.y==0)g.hops=2;else if(g.y==0)g.hops=0;
   if(left<4&&g.y==0){v=0;g.x=to;g.st?arrive():ask()}}
  if(g.h24!=null&&!document.hidden)g.h24=demo?demo.h24??g.h24:lerp(g.h24,g.hTo??6,Math.min(1,dt*2.2));
- if(f=='open'){const o=g.obs.at(-1);g.hold-=dt;if(g.hold<.4)o.p=Math.min(1,o.p+dt/1.25);if(o.p>=1){o.done=1;g.phase='run';g.turbo=o.q.ok==1;closePanel();g.qi++;lamps();segment(g.qs[g.qi]?1900:1500)}}
+ if(f=='open'){const o=g.obs.at(-1);g.hold-=dt;if(g.hold<.4)o.p=Math.min(1,o.p+dt/1.25);if(o.p>=1){o.done=1;g.phase='run';g.turbo=o.q.ok==1;closePanel();g.qi++;lamps();segment(o.q.watch?1300:g.qs[g.qi]?1900:1500)}}
  g.v=v;g.x+=v*dt;g.roll+=v*dt;if(g.y<0||g.vy<0){g.vy+=1750*dt;g.y+=g.vy*dt;if(g.y>=0){g.y=g.vy=0;g.hops=0;hiss(.08,500,.3)}}
  g.trail.push([g.x,g.y]);while(g.trail.length>2&&g.trail[1][0]<g.x-1500)g.trail.shift();
  if(v>60&&Math.random()<dt*9)g.bits.push({x:g.x-36,y:g.y-180,vx:-40,vy:-70,t:0,l:1.3,smoke:1,r:9});
@@ -531,63 +546,113 @@ function bedTo(c,x0,a,b,depth){if(b<=a)return;c.save();c.translate(-x0,0);drawBe
 
 /* ---- the question ---- */
 let Q=null,demo=null;      // Q: what is being asked now
-function ask(){const q=G.qs[G.qi],lv=G.lv,b=save.bolt;G.phase='ask';G.t=q.from;Q={...q,starter:lv>7,only:{day:'h',num:'h',lap:'m'}[q.mode],glow:q.mode=='day'?q.t/60:null,at:now,step:LEVELS[lv].step,miss:0,moved:false,set:[12,0],help:b==0&&lv>0&&lv<8&&q.mode!='later',hard:b==2,span:q.mode=='lap'||b==0&&q.mode=='later',t0:performance.now()};if(q.mode=='read')G.t=q.t;
- if(q.mode!='day')SND.caw();else G.hTo=G.qi?G.hTo:6;openPanel();const k='l'+(lv+1),key='L'+lv,teach=G.qi==0&&(!save.seen[key]||lv>7&&!best(lv));
- if(!teach)return prompt();
- // The explanation can't be skipped: the clock ignores touches until it is over. Listening to the end earns sparks; leaving half way means hearing it again.
- document.body.classList.add('teach');const d=Math.max(2.5,say(k)+.4),from=q.mode=='read'?q.t:q.from,h=from-minOf(from);
- demo={k:0,d,path:{0:[h,h+60,h+120,h+180],1:[h,h+30,h+30],2:[h,h+15,h+15,h+45,h+45],4:[h,h+25],5:[h+30,h+55],8:[420,1200],9:[0,180,180,180],10:[from,from+60,from+60]}[lv]||[from,from]};if(lv==7)demo.path=[from,from+10,from+10];Q.back=q.mode=='read'?q.t:q.from;
- const mine=demo;later(d,()=>{if(demo!=mine)return;endDemo();Q.busy=1;save.seen[key]=1;save.sparks+=25;store();sparks();SND.win();$('gift').hidden=false;later(Math.max(2.2,say('thx')),()=>{$('gift').hidden=true;document.body.classList.remove('teach');Q.busy=0;Q.at=now;prompt()})})}
-function endDemo(){if(demo){demo=null;G.t=Q.back}}
-const words=()=>({say:[Q.kind,...phrase(Q.t)],board:['board'],read:['read'],later:['later','w'+Q.wait],day:['day'+hourOf(Q.t),...(G.qi<2?['slide']:phrase(Q.t))],num:[Q.kind,...phrase(Q.t)],lap:G.qi<2?['push']:[Q.kind,...phrase(Q.t)]})[Q.mode];
-function prompt(){if(Q.mode=='day')G.hTo=Q.h24;Q.idle=now+say(words())+1.5}
-function openPanel(){$('panel').hidden=false;const b=$('board'),m=Q?.mode;document.body.classList.add('ask');b.className=m||'';b.hidden=!Q||m=='say'||m=='day'||m=='lap';document.body.classList.toggle('starter',!!Q?.starter);if(m=='num')b.innerHTML=`<span>${hourOf(Q.t)}</span>`;$('panel').classList.toggle('dim',m=='read');
+function ask(){const q=G.qs[G.qi],lv=G.lv,b=save.bolt;G.phase='ask';G.t=q.from;Q={...q,starter:lv>7,only:{day:'h',num:'h',lap:'m'}[q.mode],glow:q.mode=='day'?q.t/60:null,at:now,step:LEVELS[lv].step,miss:0,moved:false,set:[12,0],help:b==0&&lv>0&&lv<8&&q.mode!='later'&&(lv<3?'slice':true),hard:b==2,span:q.mode=='lap'||b==0&&q.mode=='later',part:null,ring:null};if(q.mode=='read')G.t=q.t;
+ if(q.mode!='day')SND.caw();else if(q.h24==7)G.hTo=6;openPanel();
+ if(q.watch)return show();
+ if(q.guided)return guide(['you',...words()]);
+ prompt()}
+
+/* ---- the worked example: the game does one whole go by itself, then the same one is done together ----
+   It can't be skipped: the clock ignores touches until it is over. Watching to the end earns sparks; leaving half way means seeing it again. */
+const count=n=>n<30?['c'+n]:n%10?[n>49?'n50':n>39?'n40':'n30','n5']:['n'+n];
+/** What to do for this question, one thing at a time. part: the hand, number (d0, d1) or lever to use. to: the time it should end on. count: fives to count aloud, minus to go back. more: extra words, only in the example */
+function steps(){const m=minOf(Q.t),H=named(Q.t,Q.mode)%12,h={part:'h',to:H*60,say:['short','h'+(H||12)]},pull={part:'lever',say:['pull']},c=m>30&&Q.mode=='say'?m-60:m;
+ if(Q.mode=='day')return[{part:'h',to:Q.t,say:['slide']}];
+ if(Q.mode=='num')return[{part:'h',to:Q.t,say:['short','h'+(H||12)]}];
+ if(Q.mode=='lap')return[{part:'m',to:Q.t,say:['push']}];
+ if(Q.mode=='later')return[{part:'m',to:Q.t,more:['shows'],say:Q.wait==60?['push']:['turnon'],count:Q.wait==60?0:Q.wait},pull];
+ if(Q.mode=='read')return[{part:'d0',more:['stuck'],say:['where','hours','h'+hourOf(Q.t)]},{part:'d1',say:['fives'],count:m},pull];
+ if(Q.mode=='board')return[{part:'h',to:H*60,say:['hours','short']},...m?[{part:'m',to:Q.t,say:['mins'],count:m}]:[],pull];
+ return[{...h,...G.lv==0?{more:['high'],look:'m'}:{}},...m?[{part:'m',to:Q.t,...m==30?{more:['half'],say:['down']}:m==15?{more:['pizza'],say:['qpast']}:m==45?{say:['qto']}:{say:[c<0?'back':'fives'],count:c}}]:[],pull]}
+/** Only the part in use is bright, and the lever stays away until it is wanted. */
+function part(p){Q.part=p;document.body.classList.toggle('nolever',!!p&&p!='lever');const c=$('board').children;if(Q.mode=='board'||Q.mode=='read')[0,2].forEach((i,n)=>c[i]?.classList.toggle('lit',p==(n?'d1':'d0')||Q.mode=='board'&&p==(n?'m':'h')));lever()}
+const rest=s=>new Promise(ok=>later(s,ok)),who=k=>{const w=$('who');w.hidden=!k;w.className=k||''};
+/** Moves a hand from where it is to time b, with the pretend finger on it. */
+async function moveTo(b,hand,sec){const a=G.t,d=mod(b-a+DAY/2,DAY)-DAY/2,m=demo;m.mv={a,b:a+(hand=='m'&&Q.mode=='lap'?60:d),at:now,sec,hand};await rest(sec+.05);if(demo==m){m.mv=null;G.t=mod(b,DAY);G.disp=G.t;SND.tick(1)}}
+async function press(n,i){for(let k=0;k<n;k++){i?Q.set[1]=mod(Q.set[1]+5,60):Q.set[0]=Q.set[0]%12+1;digits();SND.tick(!i);$('point').classList.toggle('dn');await rest(.42)}$('point').classList.remove('dn')}
+async function show(){const q=G.qs[G.qi],lv=G.lv,m=minOf(Q.t);document.body.classList.add('teach','nolever');who('eye');
+ if(lv>7){demo={k:0,d:Math.max(2.5,say('l'+(lv+1))+.4),path:{8:[420,1200],9:[0,180,180,180],10:[Q.from,Q.from+60,Q.from+60]}[lv]};await rest(demo.d);G.t=G.disp=Q.from;G.dm=minOf(G.t);if(lv==8)G.h24=6}
+ demo={walk:1};if(q.mode=='day')G.hTo=7;await rest(say(['watch',...words().filter(w=>w!='slide'&&w!='push')],{gap:.12})+.4);
+ for(const s of steps()){part(s.look||s.part);if(s.more)await rest(say(s.more)+.25);part(s.part);const d=say(s.say,{gap:.12});
+  if(s.part=='h'){await rest(d+.1);const n=Math.abs(mod(s.to-G.t+360,DAY)-360)/60;await moveTo(s.to,'h',.6+n*.35);await rest(.5)}
+  if(s.part=='m'){await rest(d+.1);if(s.count){const a=G.t,g=Math.sign(s.count);for(let n=5;n<=Math.abs(s.count);n+=5){await moveTo(mod(a+n*g,DAY),'m',.35);say(count(n));await rest(.75)}}else await moveTo(s.to,'m',Q.mode=='lap'?3:1.5);await rest(.5)}
+  if(s.part=='d0'){await rest(d+.1);await press(hourOf(Q.t),0);await rest(.4)}
+  if(s.part=='d1'){await rest(d+.1);await countRing(m);await press(m/5,1);await rest(.4)}
+  if(s.part=='lever'){await rest(d+.3);SND.lever();pull()}}
+ save.seen['W'+lv]||later(q.mode=='day'?1.8:2.3,gift);save.seen['W'+lv]=1;store();
+ if(q.mode!='day')return clearWay(q,true,phrase(Q.t));
+ SND.yes();G.mood=3;await rest(say(phrase(Q.t),{at:.2})+3.4);demo=null;document.body.classList.remove('teach','nolever');G.qi++;lamps();G.h24=6;ask()}
+/** Counts round the clock in fives up to the long hand, lighting each number. */
+async function countRing(m){for(let n=5;n<=m;n+=5){Q.ring=n/5;say(count(n));await rest(.8)}await rest(.2);if(Q)Q.ring=null}
+function gift(){save.sparks+=25;store();sparks();SND.win();$('gift').hidden=false;later(Math.max(2.2,say('thx')),()=>$('gift').hidden=true)}
+
+/** Done together: the same steps, but the player does them, one at a time. */
+function guide(pre){Q.guide=steps().map(s=>({...s}));if(Q.starter)Q.guide=null;who('hand');if(!Q.guide){Q.idle=now+say(pre)+.5;return}
+ const s=Q.guide[0];if(Q.miss){if(Q.mode=='later')G.t=Q.from;else if(Q.mode!='read')G.t=mod(s.to+180,DAY)}Q.from=Q.mode=='later'?Q.from:G.t;Q.gi=-1;Q.bad=null;Q.moved=false;nextStep(pre)}
+async function nextStep(pre=[]){const q=Q;Q.gi++;const s=Q.guide[Q.gi];part(s.part);if(s.part=='lever')Q.moved=true;lever();const d=say([...pre,...s.say],{gap:.12});Q.idle=now+d*.6;
+ if(s.part=='d1'){Q.busy=1;await rest(d+.1);if(Q!=q)return;await countRing(s.count);if(Q==q){Q.busy=0;Q.idle=now}}}
+function stepDone(){const q=Q;Q.busy=1;SND.pick();later(.5,()=>{if(Q==q){Q.busy=0;nextStep()}})}
+/** Letting go of a hand while being helped: on to the next step, or have another go at this one. */
+function checkStep(){const s=Q.guide[Q.gi];if(!Q.moved||s.part!='h'&&s.part!='m')return;Q.moved=false;if(G.t==s.to)return stepDone();SND.no();if(Q.mode=='later')G.t=Q.from;Q.idle=now;say(['miss',...s.say],{at:.15,gap:.12})}
+const words=()=>({say:[Q.kind,...phrase(Q.t)],board:['board'],read:['read'],later:['later','w'+Q.wait],day:['day'+hourOf(Q.t),...(G.qi<3?['slide']:phrase(Q.t))],num:[Q.kind,...phrase(Q.t),...Q.guided?['short','h'+hourOf(Q.t)]:[]],lap:G.qi<3?['push']:[Q.kind,...phrase(Q.t)]})[Q.mode];
+function prompt(){if(Q.mode=='day')G.hTo=Q.h24;const s=Q.guide?.[Q.gi];Q.idle=now+(s?say(s.say,{gap:.12})*.6:say(words())+1.5)}
+function openPanel(){who();$('panel').hidden=false;const b=$('board'),m=Q?.mode;document.body.classList.add('ask');b.className=m||'';b.hidden=!Q||m=='say'||m=='day'||m=='lap';document.body.classList.toggle('starter',!!Q?.starter);if(m=='num')b.innerHTML=`<span>${hourOf(Q.t)}</span>`;$('panel').classList.toggle('dim',m=='read');
  if(m=='board'){const[h,n]=digital(Q.t);b.innerHTML=`<span>${h}</span><em>:</em><span>${n}</span>`}
  if(m=='later')b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3c0 5 4 6 4 9s-4 4-4 9M17 3c0 5-4 6-4 9s4 4 4 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>+${Q.wait}</span>`;
  if(m=='read'){const ar=(c,d,l)=>`<button data-c="${c}" data-d="${d}" aria-label="${l}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d>0?'M4 16l8-9 8 9z':'M4 8l8 9 8-9z'}" fill="currentColor"/></svg></button>`;b.innerHTML=`<div>${ar(0,1,'Hour up')}<span id="d0"></span>${ar(0,-1,'Hour down')}</div><em>:</em><div>${ar(1,1,'Minutes up')}<span id="d1"></span>${ar(1,-1,'Minutes down')}</div>`;digits()}
  lever()}
-function closePanel(){$('gift').hidden=true;document.body.classList.remove('teach');$('panel').hidden=$('board').hidden=true;document.body.classList.remove('ask');Q=null;demo=null}
-const digits=()=>{$('d0').textContent=Q.set[0];$('d1').textContent=String(Q.set[1]).padStart(2,'0')},lever=()=>$('lever').classList.toggle('ready',G.phase=='free'||!!Q?.moved);
-$('board').onclick=e=>{const b=e.target.closest('[data-c]');if(!b||!Q||G.phase!='ask'||Q.busy||demo)return;const c=+b.dataset.c,d=+b.dataset.d;c?Q.set[1]=mod(Q.set[1]+d*5,60):Q.set[0]=mod(Q.set[0]-1+d,12)+1;b.parentElement.classList.remove('no');Q.moved=true;SND.tick(!c);digits();lever()};
+function closePanel(){who();$('point').toggleAttribute('hidden',true);document.body.classList.remove('teach','nolever');$('panel').hidden=$('board').hidden=true;document.body.classList.remove('ask');Q=null;demo=null}
+const digits=()=>{$('d0').textContent=Q.set[0];$('d1').textContent=String(Q.set[1]).padStart(2,'0')},lever=()=>$('lever').classList.toggle('ready',G.phase=='free'||!!Q?.moved&&(!Q.part||Q.part=='lever'));
+$('board').onclick=e=>{const b=e.target.closest('[data-c]');if(!b||!Q||G.phase!='ask'||Q.busy||demo)return;const c=+b.dataset.c,d=+b.dataset.d;if(Q.guide&&Q.part!='d'+c)return;c?Q.set[1]=mod(Q.set[1]+d*5,60):Q.set[0]=mod(Q.set[0]-1+d,12)+1;b.parentElement.classList.remove('no');Q.moved=true;SND.tick(!c);digits();lever();Q.idle=now+2;if(Q.guide&&(c?Q.set[1]==minOf(Q.t):Q.set[0]==hourOf(Q.t)))stepDone()};
 $('lever').onclick=()=>{if(G.phase=='free'){SND.lever();pull();say(phrase(G.t));return}
- if(!Q||G.phase!='ask'||Q.busy||demo)return;if(!Q.moved){prompt();return}
+ if(!Q||G.phase!='ask'||Q.busy||demo||Q.guide&&Q.part!='lever')return;if(!Q.moved){prompt();return}
  SND.lever();pull();const v=Q.mode=='read'?mod(Q.set[0],12)*60+Q.set[1]:G.t;v==Q.t?right():wrong(v)};
 const pull=()=>{const l=$('lever');l.classList.remove('pull');void l.offsetWidth;l.classList.add('pull')};
-function right(){const q=G.qs[G.qi],first=!Q.miss;if(Q.mode=='day')return dayRight(q);q.ok=first?1:2;if(!q.again){if(Q.mode!='lap')learned(first);if(first)G.first++}Q.busy=1;G.mood=3.5;G.phase='open';G.hold=LEVELS[G.lv].step&&G.lv>7?1.4:1;SND.yes();later(q.mode=='lap'||q.mode=='num'?.9:.5,()=>{SND.rumble();document.body.classList.add('shut')});
- later(.35,()=>say(Q?.starter?phrase(q.t):first&&!q.again&&Math.random()<.4?'p5':'p'+(1+Math.random()*4|0)));later(q.mode=='lap'||q.mode=='num'?1.3:.9,()=>{document.body.classList.remove('shut');closePanel();const o=G.obs.at(-1);if(G.swipe){G.swipe.go=.01;SND.caw();for(let i=0;i<(first?12:5);i++)G.items.push({x:o.x+330+i*44,y:-70-Math.sin(i/2)*20,k:'s',gold:first})}burst(o.x+150,-120,first?40:18)})}
+function right(){const q=G.qs[G.qi],first=!Q.miss;if(Q.mode=='day')return dayRight(q);q.ok=first?1:2;if(!q.again){if(Q.mode!='lap'&&!q.guided)learned(first);if(first)G.first++}
+ clearWay(q,first,Q.starter||q.guided?phrase(q.t):first&&!q.again&&Math.random()<.4?'p5':'p'+(1+Math.random()*4|0))}
+/** The bridge comes down, the gate opens... and the train goes on. */
+function clearWay(q,first,words){const slow=q.watch||q.mode=='lap'||q.mode=='num';Q.busy=1;G.mood=3.5;G.phase='open';G.hold=slow?1.4:1;SND.yes();later(slow?.9:.5,()=>{SND.rumble();document.body.classList.add('shut')});
+ later(.35,()=>say(words));later(slow?1.3:.9,()=>{document.body.classList.remove('shut');closePanel();const o=G.obs.at(-1);if(G.swipe){G.swipe.go=.01;SND.caw();for(let i=0;i<(first?12:5);i++)G.items.push({x:o.x+330+i*44,y:-70-Math.sin(i/2)*20,k:'s',gold:first})}burst(o.x+150,-120,first?40:18)})}
 /** A moment of the day done: no obstacle, just on to the next one, and at bedtime the train goes home. */
 function dayRight(q){q.ok=1;G.first++;Q.busy=1;Q.glow=null;G.mood=3;SND.yes();lamps();save.sparks+=3;sparks();const n=G.qi+1<G.qs.length;later(Math.max(1.5,say(phrase(q.t),{at:.2})+.5),()=>{G.qi++;lamps();if(n)return ask();closePanel();G.phase='run';segment(1100)})}
 /** The first stations have no lever: letting go of the hand is the answer. */
 function letGo(){if(!Q?.starter||Q.busy||demo||!Q.moved)return;if(G.t==Q.t)return right();if(Q.mode=='lap'){Q.moved=false;return}
- Q.miss++;Q.moved=false;Q.busy=1;Q.glow=Q.t/60;SND.no();if(Q.mode=='num'){const q=G.qs[G.qi];if(!q.missed){q.missed=1;if(G.qs.length<8){G.qs.push({...q,again:1,ok:0,kind:pick(KINDS.filter(k=>k!=G.qs.at(-1).kind))});lamps()}}}
+ Q.miss++;Q.moved=false;Q.busy=1;Q.glow=Q.t/60;SND.no();if(Q.mode=='num'){const q=G.qs[G.qi];if(!q.missed){q.missed=1;if(G.qs.length<9){G.qs.push({...q,again:1,ok:0,guided:0,kind:pick(KINDS.filter(k=>k!=G.qs.at(-1).kind))});lamps()}}}
  later(Math.min(3.6,say(['that',...phrase(G.t),'slide'],{at:.2})),()=>{if(Q&&G.phase=='ask'){Q.busy=0;Q.idle=now}})}
 function wrong(v){const h=hourOf(v)!=hourOf(Q.t),m=minOf(v)!=minOf(Q.t),q=G.qs[G.qi];Q.miss++;Q.busy=1;Q.moved=false;lever();SND.no();Q.bad={h,m};if(Q.mode=='read'){const c=$('board').children;c[0].classList.toggle('no',h);c[2].classList.toggle('no',m)}
- if(!q.missed){q.missed=1;if(G.qs.length<8){let from;do from=save.bolt||G.lv==0?(Math.random()*12|0)*60+minOf(q.from):Math.floor(q.t/60)*60+(minOf(q.t)?0:30);while(G.lv==0&&from==q.t);G.qs.push({...q,again:1,missed:1,ok:0,from:q.mode=='later'?q.from:from,kind:pick(KINDS.filter(k=>k!=G.qs.at(-1).kind))});lamps()}}
- if(Q.mode!='later')Q.help=G.lv>0;else Q.span=true;if(G.lv==0)Q.glow=Q.t/60;
- const tell=Q.miss>1?['need',...phrase(Q.t)]:Q.mode=='say'?['need',...phrase(Q.t)]:words(),d=say(['that',...phrase(v),...tell],{at:.25,gap:.02});
- later(Math.min(d,3),()=>{if(Q&&G.phase=='ask'){Q.busy=0;Q.bad=null;if(Q.miss>1)Q.ghost=1;if(Q.mode=='later')G.t=Q.from}})}
+ if(!q.missed){q.missed=1;if(G.qs.length<9){const easy=!save.bolt&&G.lv>0&&G.lv<6;let from;do from=easy?easyFrom(q.t,q.mode):(Math.random()*12|0)*60+minOf(q.from);while(from==q.t);G.qs.push({...q,again:1,missed:1,ok:0,guided:0,easy,from:q.mode=='later'?q.from:from,kind:pick(KINDS.filter(k=>k!=G.qs.at(-1).kind))});lamps()}}
+ if(Q.mode!='later')Q.help=G.lv>0&&(G.lv<3?'slice':true);else Q.span=true;if(G.lv==0)Q.glow=Q.t/60;
+ // then it is done together, one step at a time: at once on one bolt, after a second miss on the harder ones
+ const help=!save.bolt||Q.miss>1,d=say(['that',...phrase(v),...help?[]:Q.mode=='say'?['need',...phrase(Q.t)]:words()],{at:.25,gap:.02}),mine=Q;
+ later(Math.min(d+.3,3.2),()=>{if(Q!=mine||G.phase!='ask')return;Q.busy=0;Q.bad=null;if(help)return guide(['miss']);if(Q.mode=='later')G.t=Q.from})}
 
-function drawClock(){let t=G.disp;if(demo){demo.k=Math.min(1,demo.k+1/60/demo.d);const p=demo.path,u=demo.k*(p.length-1),i=Math.min(p.length-2,u|0);t=G.disp=G.t=lerp(p[i],p[i+1]??p[i],ease(u-i));if(G.lv==8){demo.h24=t/60;t=G.disp=G.t=mod(t,DAY)}}
+function drawClock(){let t=G.disp,fg=null;if(demo?.walk){const v=demo.mv,m=Q.part=='m';if(v){const u=ease(clamp((now-v.at)/v.sec,0,1));t=G.disp=mod(lerp(v.a,v.b,u),DAY);if(m)G.dm=minOf(t)}if(m||Q.part=='h')fg=[m?G.dm/60*TAU:t/DAY*TAU,m?.74:.44,.95]}
+ else if(demo){demo.k=Math.min(1,demo.k+1/60/demo.d);const p=demo.path,u=demo.k*(p.length-1),i=Math.min(p.length-2,u|0);t=G.disp=G.t=lerp(p[i],p[i+1]??p[i],ease(u-i));if(G.lv==8){demo.h24=t/60;t=G.disp=G.t=mod(t,DAY)}G.dm=minOf(t)}
  // nobody has touched the clock for a while: a pretend finger shows the move (the first four stations)
- let fg=null;if(Q&&!Q.busy&&!demo&&!grab&&G.phase=='ask'&&(Q.starter?Q.mode!='num'||G.qi==0||Q.glow!=null:Q.glow!=null)&&now>Q.idle){const u=((now-Q.idle)/2.4)%1.25,m=Q.only=='m',a=m?minOf(G.t)/60*TAU:G.t/DAY*TAU;let d=m?(1-mod(G.t-Q.from,60)/60)*TAU:mod(Q.t-G.t+DAY/2,DAY)/DAY*TAU-Math.PI;fg=[a+d*ease(Math.min(1,u)),m?.74:.44,u<1?.95:Math.max(0,1-(u-1)*5)]}
+ const st=Q?.guide?.[Q.gi],idle=Q&&!Q.busy&&!demo&&!grab&&G.phase=='ask'&&now>Q.idle;
+ if(idle&&(st?st.to!=null:Q.starter?Q.mode!='num'||Q.guided||Q.glow!=null:Q.glow!=null)){const u=((now-Q.idle)/2.4)%1.25,m=(st?.part||Q.only)=='m',a=m?G.dm/60*TAU:G.t/DAY*TAU,far=mod((st?st.to:Q.t)-G.t+DAY/2,DAY)-DAY/2,d=m?(st?far:60-mod(G.t-Q.from,60))/60*TAU:far/DAY*TAU;fg=[a+d*ease(Math.min(1,u)),m?.74:.44,u<1?.95:Math.max(0,1-(u-1)*5)]}
+ // the same finger over the lever or an arrow of the board
+ const el=Q&&(demo?.walk||idle)&&(st||demo?Q.part=='lever'?$('lever'):Q.part?.[0]=='d'&&Q.ring==null&&!Q.busy?$('board').querySelector(`[data-c="${Q.part[1]}"]`):null:!save.bolt&&Q.moved&&!Q.starter&&now>Q.idle+3?$('lever'):null),pt=$('point');pt.toggleAttribute('hidden',!el);if(el){const r=el.getBoundingClientRect();pt.style.left=r.left+r.width/2+'px';pt.style.top=r.top+r.height/2+'px'}
  const k=ck.width/S;K.setTransform(k,0,0,k,0,0);K.clearRect(0,0,S,S);const l0=G.lv==0&&G.phase=='ask';
- dial(K,S,{t,help:Q?Q.help:G.phase=='free',hard:Q?.hard,bad:Q?.bad,dim:Q?.mode=='read',lock:l0?'m':'',only:Q?.only,big:Q?.starter,glow:demo?(demo.k>.45?{9:3,10:hourOf(demo.path[1])}[G.lv]:null):Q?.glow,finger:fg,ghost:Q?.ghost&&Q.mode!='read'?Q.t:null,span:Q?.span?[demo?demo.path[0]:Q.from,Q.mode=='lap'&&Q.lap>=60?Q.from+59.99:G.t]:null})}
+ dial(K,S,{t,m:G.dm,faint:{h:'m',d0:'m',m:'h',d1:'h'}[Q?.part],help:Q?Q.help:G.phase=='free',hard:Q?.hard,bad:Q?.bad,dim:Q?.mode=='read',lock:l0?'m':'',only:Q?.only,big:Q?.starter,glow:demo?.path?(demo.k>.45?{9:3,10:hourOf(demo.path[1])}[G.lv]:null):Q?.ring??Q?.glow,finger:fg,ghost:Q?.ghost&&Q.mode!='read'?Q.t:null,span:Q?.span?[demo?.path?demo.path[0]:Q.from,Q.mode=='lap'&&Q.lap>=60?Q.from+59.99:demo?t:G.t]:null})}
 
 /* ---- turning the hands ---- */
 let grab=null;
 const spot=e=>{const r=ck.getBoundingClientRect(),x=e.clientX-r.left-S/2,y=e.clientY-r.top-S/2;return{a:mod(Math.atan2(x,-y),TAU),r:Math.hypot(x,y),x,y}};
 ck.addEventListener('pointerdown',e=>{if(!asking()||Q?.busy||Q?.mode=='read'||grab||demo)return;e.preventDefault();const p=spot(e),R=S*.455;if(p.r>R*1.05)return;if(Q)Q.idle=now+4;
  const ha=mod(G.t,DAY)/DAY*TAU,ma=minOf(G.t)/60*TAU,d=(a,l)=>Math.hypot(p.x-Math.sin(a)*l,p.y+Math.cos(a)*l);
- const hand=Q?.only?Q.only:G.phase=='ask'&&G.lv==0?'h':d(ha,R*.44)<d(ma,R*.74)?'h':'m';grab={id:e.pointerId,hand};try{ck.setPointerCapture(e.pointerId)}catch(x){}turn(p)});
+ const hand=Q?.guide?(Q.part=='h'||Q.part=='m'?Q.part:null):Q?.easy?'m':Q?.only?Q.only:G.phase=='ask'&&G.lv==0?'h':d(ha,R*.44)<d(ma,R*.74)?'h':'m';if(!hand)return;grab={id:e.pointerId,hand};try{ck.setPointerCapture(e.pointerId)}catch(x){}turn(p)});
 function turn(p){const st=Q?.step||5,old=G.t;if(p.r<S*.03)return;
  if(grab.hand=='m'){if(st==60)return;const at=p.a/TAU*60;      // follows the finger round, so which way it turns always counts
-  const d=mod(at-(grab.at??minOf(G.t)+1e-6)+30,60)-30;grab.at=at;grab.raw=(grab.raw??G.t)+(d==-30?30:d);
+  // while being helped, or with the hour already right, the long hand just goes where the finger is and the hour can't be lost
+  if((Q?.easy||Q?.guide)&&Q.mode!='later'){const m=mod(Math.round(at/st)*st,60),h=named(Q.t,Q.mode)*60;G.t=mod(named(Q.t,Q.mode)>Math.floor(Q.t/60)?m?h-60+m:h:h+m,DAY)}
+  else{const d=mod(at-(grab.at??minOf(G.t)+1e-6)+30,60)-30;grab.at=at;grab.raw=(grab.raw??G.t)+(d==-30?30:d);
   if(Q?.mode=='lap'){grab.lap=grab.lap==null?(Q.lap||0)+(Math.abs(d)>8?0:d):grab.lap+d;Q.lap=clamp(Math.round(grab.lap/st)*st,0,60);G.t=mod(Q.from+Q.lap,DAY);if(Q.lap>=60){Q.moved=true;grab=null;SND.tick(1);return right()}}
-  else G.t=mod(Math.round(grab.raw/st)*st,DAY)}
+  else G.t=mod(Math.round(grab.raw/st)*st,DAY)}}
  else{const m=minOf(G.t),h=mod(Math.round((p.a/TAU*DAY-m)/60),12);G.t=h*60+m}
- if(G.t!=old){SND.tick(hourOf(old)!=hourOf(G.t));if(Q){Q.moved=true;Q.bad=null;lever()}}}
+ if(G.t!=old){SND.tick(hourOf(old)!=hourOf(G.t));const s=Q?.guide?.[Q.gi];if(s?.count&&grab?.hand=='m'){const n=Math.abs(s.count<0?mod(-minOf(G.t),60):Q.mode=='later'?mod(G.t-Q.from,DAY):minOf(G.t));if(n&&n<=60&&n%5==0&&n<60)say(count(n))}if(Q){Q.moved=true;Q.bad=null;lever()}}}
 ck.addEventListener('pointermove',e=>{if(grab?.id==e.pointerId&&asking()&&!Q?.busy)turn(spot(e))});
-for(const n of['pointerup','pointercancel','lostpointercapture'])ck.addEventListener(n,e=>{if(grab?.id==e.pointerId){grab=null;if(Q)Q.idle=now+3;letGo()}});
+for(const n of['pointerup','pointercancel','lostpointercapture'])ck.addEventListener(n,e=>{if(grab?.id==e.pointerId){grab=null;if(Q){Q.idle=now+3;if(Q.guide){if(!Q.busy)checkStep()}else letGo()}}});
 
 /* ---- arriving ---- */
 function arrive(){G.phase='arrive';SND.whistle();G.mood=9;const n=G.first,st=n>=5||G.lv==8||G.lv==10?3:n>=3?2:1,k=G.lv+'@'+save.bolt,all=best(7)==0&&G.lv==7;save.st[k]=Math.max(save.st[k]||0,st);store();
