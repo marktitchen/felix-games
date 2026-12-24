@@ -436,35 +436,18 @@ let ac=null,out,mus,sfx,noise,voice=null,song=null,songOn=null,talk=[];
 // Fetches and unpacks a sound file as the page opens, before any tap, so it can play the moment sound is allowed.
 const OAC=self.OfflineAudioContext||self.webkitOfflineAudioContext;
 const early={},soundFile=u=>early[u]??=(async()=>{const r=await fetch(u);if(!r.ok)throw 0;const b=await r.arrayBuffer(),o=new OAC(2,1,48000);return new Promise((ok,no)=>{const p=o.decodeAudioData(b,ok,no);if(p?.catch)p.catch(no)})})().catch(e=>{delete early[u];throw e}),soundFiles=(...a)=>a.forEach(u=>soundFile(u).catch(()=>{}));
-soundFiles('voice.mp3');
-/** The tune is written here and turned into sound as the page opens: 16 bars, no recording involved, so nobody else owns it. */
-const TUNE=(async()=>{
- const R=44100,B=60/104,LEN=64*B,o=new OAC(2,Math.round(LEN*R),R),hz=m=>440*2**((m-69)/12),bus=o.createDynamicsCompressor();bus.connect(o.destination);
- const nb=o.createBuffer(1,R,R),nd=nb.getChannelData(0);for(let i=0;i<R;i++)nd[i]=Math.random()*2-1;
- const note=(m,t,d,v,type,cut,pan=0)=>{const k=o.createOscillator(),f=o.createBiquadFilter(),g=o.createGain(),p=o.createStereoPanner?.();k.type=type;k.frequency.value=hz(m);f.frequency.value=cut;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.04,d/4));g.gain.setTargetAtTime(.0001,t+d*.6,d*.18);k.connect(f);f.connect(g);if(p){p.pan.value=pan;g.connect(p);p.connect(bus)}else g.connect(bus);k.start(t);k.stop(Math.min(LEN,t+d*1.5))};
- const hit=(t,f,d,v,type)=>{const s=o.createBufferSource(),q=o.createBiquadFilter(),g=o.createGain();s.buffer=nb;q.type=type;q.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(q);q.connect(g);g.connect(bus);s.start(t);s.stop(t+d)};
- const kick=t=>{const k=o.createOscillator(),g=o.createGain();k.frequency.setValueAtTime(130,t);k.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);k.connect(g);g.connect(bus);k.start(t);k.stop(t+.25)};
- // D minor, four chords to a turn, with a different last turn
- const CH=[[38,[62,65,69,72]],[34,[62,65,70,74]],[41,[60,65,69,72]],[36,[60,64,67,72]]],ALT=[[43,[62,67,70,74]],[34,[62,65,70,74]],[45,[61,64,69,73]],[45,[61,64,67,73]]];
- const LEAD={8:[[0,74,1.5],[1.5,77,.5],[2,81,2]],9:[[0,79,1.5],[1.5,77,.5],[2,74,2]],10:[[0,72,1],[1,77,1],[2,76,1],[3,72,1]],11:[[0,76,3]],12:[[0,79,1.5],[1.5,82,.5],[2,81,1],[3,79,1]],13:[[0,77,1.5],[1.5,74,.5],[2,70,2]],14:[[0,73,1],[1,76,1],[2,81,1.5]],15:[[0,79,1],[1,76,1],[2,73,1.5]]};
- for(let b=0;b<16;b++){const[root,c]=(b>11?ALT:CH)[b%4],t=b*4*B;
-  for(const m of c)note(m-12,t,4*B*.8,.045,'sawtooth',620);
-  for(const[k,d]of[[0,1],[1.5,.5],[2.5,.5],[3,.8]])note(root,t+k*B,d*B,.2,'triangle',700);
-  for(let k=0;k<8;k++)if(b>1)note(c[[0,2,1,3,2,1,3,2][k]]+(b%8>5?12:0),t+k*B/2,.32,.05,'square',1500+b*60,k%2?.5:-.5);
-  if(b>3){kick(t);kick(t+2.5*B);hit(t+B,1900,.13,.1,'bandpass');hit(t+3*B,1900,.13,.1,'bandpass')}
-  for(let k=0;k<8;k++)if(b>5)hit(t+k*B/2,7500,.04,k%2?.05:.025,'highpass');
-  for(const[k,m,d]of LEAD[b]||[])note(m,t+k*B,d*B*.9,.085,'triangle',2600)}
- return new Promise(ok=>{o.oncomplete=e=>ok(e.renderedBuffer);const p=o.startRendering();if(p?.catch)p.catch(()=>{})})})().catch(()=>null);
+soundFiles('tune.mp3','voice.mp3');
+const LOOP=[.2,.2+64*60/104];      // the tune is ours: written in tune.js, made into a file by tune.mjs
 function wake(){if(!ac){const A=self.AudioContext||self.webkitAudioContext;if(!A)return;ac=new A;out=ac.createDynamicsCompressor();out.threshold.value=-10;out.ratio.value=6;out.connect(ac.destination);
   mus=ac.createGain();mus.gain.value=0;mus.connect(out);sfx=ac.createGain();sfx.gain.value=.8;sfx.connect(out);songOn=null;
   noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   if(!voice)soundFile('voice.mp3').then(b=>{voice=b}).catch(()=>{});
-  if(song)tune();else TUNE.then(b=>{song=b;tune()})}
+  if(song)tune();else soundFile('tune.mp3').then(b=>{song=b;tune()}).catch(()=>{})}
  if(ac.state!='running')ac.resume().catch(()=>{})}
 silentModeFix(()=>ac,()=>{ac=null},wake);
 let talkEnd=0;
-function tune(){if(!ac||!song)return;if(!songOn){songOn=ac.createBufferSource();songOn.buffer=song;songOn.loop=true;songOn.connect(mus);songOn.start()}
- mus.gain.setTargetAtTime(save.mute||document.hidden||paused?0:performance.now()<talkEnd?.13:panel?.2:.5,ac.currentTime,.15)}
+function tune(){if(!ac||!song)return;if(!songOn){songOn=ac.createBufferSource();songOn.buffer=song;songOn.loop=true;[songOn.loopStart,songOn.loopEnd]=LOOP;songOn.connect(mus);songOn.start(0,LOOP[0])}
+ mus.gain.setTargetAtTime(save.mute||document.hidden||paused?0:performance.now()<talkEnd?.09:panel?.15:.36,ac.currentTime,.15)}
 function hush(){for(const s of talk)try{s.stop()}catch(e){}talk=[];talkEnd=0}
 /** Plays clips one after another and returns how long that takes in seconds. `at` waits first; keep:true lets what is playing go on. */
 function say(names,{at=0,keep=false,gap=0}={}){
