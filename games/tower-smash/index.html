@@ -3,6 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<!-- phone-gate: portrait (made by phone-gate/add.py, change it there) -->
+<style>
+#pgate{position:fixed;inset:0;z-index:2147483647;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4vmin;padding:20px;box-sizing:border-box;background:#0b0a1f;color:#eef0ff;font:600 18px/1.35 system-ui,sans-serif;text-align:center;touch-action:none;-webkit-user-select:none;user-select:none}
+#pgate.pgon{display:flex}
+#pgate>svg{width:min(62vmin,300px);height:auto;flex:none;overflow:visible}
+#pgate .pgph{transform-box:fill-box;transform-origin:center;animation:pgturn 3.6s infinite ease-in-out}
+#pgate .pgok{animation:pgok 3.6s infinite}
+#pgate .pgno{animation:pgno 3.6s infinite}
+#pgate p{margin:0;max-width:22em}
+#pgate small{display:none;font-size:15px;font-weight:500;color:#b9b4ee}
+#pgate button{display:none;align-items:center;gap:12px;min-height:56px;margin:0;padding:8px 20px;border:2px solid #7c5cff;border-radius:16px;background:#1a1850;color:#eef0ff;font:600 15px/1.25 system-ui,sans-serif;text-align:left}
+#pgate button svg{width:34px;height:34px;flex:none;fill:none;stroke:#ffc928}
+#pgate.pglate small,#pgate.pglate.pgapp button{display:flex}#pgate.pglate.pgapp small{display:none}
+@media(orientation:landscape){#pgate{gap:10px}#pgate>svg{width:min(48vh,240px)}}
+@keyframes pgturn{0%,22%{transform:rotate(var(--a))}50%,100%{transform:rotate(var(--b))}}
+@keyframes pgok{0%,48%{opacity:0}56%,100%{opacity:1}}
+@keyframes pgno{0%,24%{opacity:1}36%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#pgate .pgph{animation:none;transform:rotate(var(--b))}#pgate .pgok{animation:none}#pgate .pgno{display:none}}
+</style>
+<script>
+// Phones only: this game is played portrait, so any other way up it is covered and paused until the phone is turned. Tablets and computers never see this.
+{const WAY='portrait',root=document.documentElement,wide=matchMedia('(orientation:landscape)');
+const phone=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
+if(phone){
+ let shut=false,late=0,box=null;
+ const native=Object.getOwnPropertyDescriptor(Document.prototype,'hidden');
+ // every game already pauses and goes quiet when the page is hidden, so a covered game says it is hidden
+ Object.defineProperty(document,'hidden',{configurable:true,get:()=>shut||native.get.call(document)});
+ const build=()=>{box=document.createElement('div');box.id='pgate';box.setAttribute('role','dialog');box.setAttribute('aria-label','Turn your phone');
+  const side=WAY=='landscape';box.style.cssText=side?'--a:0deg;--b:-90deg':'--a:-90deg;--b:0deg';
+  // the picture inside the phone stands the right way up once the phone has turned
+  box.innerHTML=`<svg viewBox="0 0 300 300" aria-hidden="true"><g class="pgph"><rect x="84" y="28" width="132" height="244" rx="24" fill="#17143a" stroke="#eef0ff" stroke-width="8"/><rect x="132" y="40" width="36" height="9" rx="4.500" fill="#eef0ff"/><rect x="98" y="60" width="104" height="184" rx="8" fill="#2a2478"/><g transform="rotate(${side?90:0} 150 152)"><g class="pgok"><circle cx="150" cy="152" r="40" fill="#8250ff"/><path d="M138 131v42l36-21z" fill="#fff"/></g></g><g class="pgno" stroke="#ff5a7a" stroke-width="14" stroke-linecap="round"><path d="M126 128l48 48M174 128l-48 48"/></g></g><g fill="none" stroke="#ffc928" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="${side?'M70 24A150 150 0 0 0 8 92M4 60l4 34 32-10':'M230 24a150 150 0 0 1 62 68M260 84l32 10 4-34'}"/></g></svg><p>${side?'Turn your phone sideways to play':'Hold your phone upright to play'}</p><button><svg viewBox="0 0 24 24" fill="none" stroke="#ffc928" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11a7 7 0 1 1 2 6M5 11l-2-3M5 11l3-2"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10 11V9.500a2 2 0 0 1 4 0V11"/></svg><span>Turned it, but the screen stayed put?<br>Tap here</span></button><small>Screen not turning? Switch off the rotation lock.</small>`;
+  root.append(box)};
+ const check=()=>{const w=wide.matches,bad=WAY=='landscape'?!w:w;if(bad==shut)return;
+  if(!box)build();
+  shut=bad;box.classList.toggle('pgon',bad);box.classList.remove('pglate');clearTimeout(late);
+  if(bad)late=setTimeout(()=>{box.classList.toggle('pgapp',!!self.IN_APP&&parent!==self);box.classList.add('pglate')},4500);
+  document.dispatchEvent(new Event('visibilitychange'));
+  if(!bad){const r=()=>dispatchEvent(new Event('resize'));r();setTimeout(r,120);setTimeout(r,450)}};
+ // nothing reaches the game underneath
+ for(const n of['pointerdown','pointerup','pointermove','pointercancel','touchstart','touchmove','touchend','mousedown','mouseup','mousemove','click','keydown','keyup'])addEventListener(n,e=>{if(!shut||!e.isTrusted)return;
+  e.stopImmediatePropagation();if(n=='touchmove')e.preventDefault();
+  if(n=='click'&&e.target.closest?.('#pgate button'))parent.postMessage('app:sideways',location.origin)},{capture:true,passive:false});
+ check();wide.addEventListener('change',check);addEventListener('resize',check);addEventListener('pageshow',check);
+ try{screen.orientation.lock(WAY).catch(()=>{})}catch(e){}      // Android only; iPhones don't allow it
+}}
+</script>
+<!-- /phone-gate -->
 <title>Tower Smash</title>
 <style>
 :root{color-scheme:dark;--bg:#0b0a1f;--panel:#1a1850;--edge:#4a43b0;--violet:#8250ff;--blue:#38b6ff;--gold:#ffc928;--ink:#f1f3ff}
@@ -58,9 +106,13 @@ svg{display:block;fill:currentColor}
 @media(max-height:520px){#menu{padding:8px 14px}#low{gap:9px}#go{height:56px;width:104px}#hard button{height:40px}.sq{width:48px;height:48px}.tw canvas{width:auto;height:15vh}.tw button{height:46px}.tw b{font-size:18px}.tw{padding-bottom:6px}#stick{transform:scale(.8);transform-origin:0 100%}.card{gap:8px;padding:12px 24px}.card .sq,.card .sq.go{height:60px}#whoc{width:min(240px,46vh)}#pauseb{width:44px;height:44px}#pts{font-size:24px}}
 @media(prefers-reduced-motion:reduce){#jump.beat{animation:none}}
 </style>
+<style>/* phones */
+@media(orientation:portrait) and (max-width:480px){#bar>div{flex:1;justify-content:space-between}#bar .allg+div{padding-left:10px}}
+</style>
 <meta name="robots" content="noindex">
 <style>html,body{overscroll-behavior:none}a[href="#app-home"]{display:none!important}</style>
 <script>
+self.IN_APP=1;      // the phone-gate offers "draw it sideways" only here, where shell.js can do it
 // The app has its own home button above every game, so the games' own "All games" links are hidden.
 // Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
 {const all=[];for(const k of['AudioContext','webkitAudioContext']){const A=self[k];if(A)self[k]=class extends A{constructor(...a){super(...a);all.push(this)}}}
@@ -529,7 +581,7 @@ function tick(){const S=g.S;if(g.stop>0){g.stop--;return}
  if(S.phase=='lost'){if(S.t-S.end==1)SND.lost();if(S.t-S.end>75)finish()}}
 /** Signs for the first stage: an arrow at the next ladder. */
 function signs(S){if(!S.L.teach||S.phase!='play'||g.intro)return;const y0=ticks>>3&1;for(const l of S.lads){if(Math.abs(l.yB-S.p.y)>14||S.p.st!='walk'||l.x==205&&S.p.y>S.v.y+20)continue;const x=Math.round((VW-W)/2+l.x),y=Math.round(l.yB-cam-34-y0*3);for(let i=0;i<9;i++){cx.fillStyle=INK;cx.fillRect(x-i-2,y+i-1,2*i+4,3)}cx.fillStyle=INK;cx.fillRect(x-5,y+8,10,11);for(let i=0;i<9;i++){cx.fillStyle='#ffe45c';cx.fillRect(x-i,y+i,2*i+1,1)}cx.fillRect(x-3,y+8,7,9)}}
-function drawMenu(){const S=g.S;S.t++;if(S.t%260==0)S.v.act='throw',S.v.at=S.t;if(S.v.act=='throw'&&S.t-S.v.at>40)S.v.act='idle';draw(S,{});const k=VW>560?5:4;cx.fillStyle='#0b0a1f66';cx.fillRect(0,0,VW,VH);const y=document.body.classList.contains('tall')?30:VH<350?8:14;const q=VH<350?3:k;text(cx,'TOWER',VW/2-q*19,y,q,'volt','center');text(cx,'SMASH',VW/2+q*19,y+q*6,q,'gold','center')}
+function drawMenu(){const S=g.S;S.t++;if(S.t%260==0)S.v.act='throw',S.v.at=S.t;if(S.v.act=='throw'&&S.t-S.v.at>40)S.v.act='idle';draw(S,{});const k=VW>560?5:4;cx.fillStyle='#0b0a1f66';cx.fillRect(0,0,VW,VH);const y=document.body.classList.contains('tall')?(innerWidth<500?46:30):VH<350?8:14;const q=VH<350?3:k;text(cx,'TOWER',VW/2-q*19,y,q,'volt','center');text(cx,'SMASH',VW/2+q*19,y+q*6,q,'gold','center')}
 let last=0,left0=0;
 function frame(now){requestAnimationFrame(frame);const d=Math.min(70,now-last);last=now;if(document.hidden||!g.S)return;left0+=d;let n=0;while(left0>=16.6&&n++<5){left0-=16.667;if(g.paused)continue;moveBits();if(g.mode=='play')tick()}if(!n)return;
  if(g.mode=='menu')return drawMenu();draw(g.S);signs(g.S);hud()}

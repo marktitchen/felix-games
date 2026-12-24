@@ -169,6 +169,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 <meta name="robots" content="noindex">
 <style>html,body{overscroll-behavior:none}a[href="#app-home"]{display:none!important}</style>
 <script>
+self.IN_APP=1;      // the phone-gate offers "draw it sideways" only here, where shell.js can do it
 // The app has its own home button above every game, so the games' own "All games" links are hidden.
 // Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
 {const all=[];for(const k of['AudioContext','webkitAudioContext']){const A=self[k];if(A)self[k]=class extends A{constructor(...a){super(...a);all.push(this)}}}

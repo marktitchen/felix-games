@@ -19,25 +19,29 @@ function play(id,el){
  frame.src='games/'+g.id+'/index.html';
  const out=document.createElement('button');out.setAttribute('aria-label','Home');
  out.innerHTML='<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg></span>';out.onclick=()=>home();
- stage.append(frame,img,out);stage.hidden=false;stage.offsetWidth;
+ const pitch=document.createElement('div');pitch.id='pitch';pitch.append(frame);stage.append(pitch,img,out);stage.hidden=false;stage.offsetWidth;
  stage.style.clipPath='inset(0)';
  setTimeout(()=>{busy=false},500);
 }
 function home(next){
  if(!frame||busy)return;
- busy=true;const f=frame;
+ busy=true;const f=frame;try{screen.orientation.unlock()}catch(e){}
  try{f.contentWindow.dispatchEvent(new Event('pagehide'))}catch(e){}      // saves the drawing and stops all sound, see BRIDGE in build.py
  stage.style.opacity=0;
  setTimeout(()=>{f.remove();frame=null;stage.hidden=true;stage.innerHTML='';stage.style.cssText='';busy=false;if(next)play(next)},700);
 }
 hall.addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(b)play(b.dataset.play,b)});
 addEventListener('message',e=>{if(e.origin!==location.origin||!frame||e.source!==frame.contentWindow)return;
- if(e.data=='app:home')home();else if(typeof e.data=='string'&&e.data.startsWith('app:play:'))home(e.data.slice(9))});
+ if(e.data=='app:home')home();
+ // the phone has been turned but its rotation lock keeps the screen still: draw the game a quarter turn round instead
+ else if(e.data=='app:sideways')stage.classList.add('quarter');else if(typeof e.data=='string'&&e.data.startsWith('app:play:'))home(e.data.slice(9))});
+matchMedia('(orientation:landscape)').addEventListener('change',()=>stage.classList.remove('quarter'));
 for(const n of['gesturestart','dblclick'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
 
 const splash=$('splash');
 setTimeout(()=>{splash.style.opacity=0;setTimeout(()=>splash.hidden=true,360)},calm?200:900);
 if(!standalone&&/iPad|iPhone|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)$('add').hidden=false;
+if(/iPhone/.test(navigator.userAgent))$('device').textContent='iPhone';
 $('skip').onclick=()=>$('add').hidden=true;
 
 // Keeps a copy of every game on the device, so they open at once and work with no internet.
