@@ -169,6 +169,9 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 <meta name="robots" content="noindex">
 <style>html,body{overscroll-behavior:none}a[href="#app-home"]{display:none!important}</style>
 <script>
+// Mum and Dad save under their own names; Felix's saves keep the plain ones. See family.js
+{const p=new URLSearchParams(location.search).get('p');if(p=='mum'||p=='dad')for(const[P,fs]of[[Storage.prototype,['getItem','setItem','removeItem']],[IDBFactory.prototype,['open','deleteDatabase']]])
+ for(const f of fs){const o=P[f];P[f]=function(k,...a){return o.call(this,p+':'+k,...a)}}}
 self.IN_APP=1;      // the phone-gate offers "draw it sideways" only here, where shell.js can do it
 // The app has its own home button above every game, so the games' own "All games" links are hidden.
 // Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
@@ -392,17 +395,19 @@ const showQuestion = () => {
 };
 const start = (g) => { game=g; done=0; $('#home').hidden=false; $('.allg').hidden=true; showQuestion(); };
 
+// How it went, by day, for the family's weekly page in the app: {day:{topic:[right first time, answered]}}
+const learnt=(topic,right,of)=>{try{const d=new Date,day=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-'),all=JSON.parse(localStorage.getItem('learn-v1'))||{},t=(all[day]??={})[topic]??=[0,0];t[0]+=right;t[1]+=of;for(const k of Object.keys(all).sort().slice(0,-120))delete all[k];localStorage.setItem('learn-v1',JSON.stringify(all))}catch(e){}};
 const answer = (btn) => {
   if(busy) return;
   if(btn.dataset.v == q.answer){
     busy=true; btn.classList.add('right'); $('#guide')?.classList.add('happy');
-    yay(); const said=say(q.praise), round=q; state.stars++; done++; save(); $('#stars').textContent=state.stars;
+    learnt(game, q.missed?0:1, 1); yay(); const said=say(q.praise), round=q; state.stars++; done++; save(); $('#stars').textContent=state.stars;
     const pause = ms => new Promise(r=>setTimeout(r,ms));
     // let the voice finish before moving on, unless Felix has gone home meanwhile
     Promise.all([pause(1700), Promise.race([said, pause(6000)])]).then(()=>{ if(game && q===round) done>=ROUND ? celebrate() : showQuestion(); });
   } else {
     btn.classList.remove('wrong'); void btn.offsetWidth; btn.classList.add('wrong');
-    oops(); say('Not that one. Have another go.');
+    q.missed=true; oops(); say('Not that one. Have another go.');
   }
 };
 const celebrate = () => {

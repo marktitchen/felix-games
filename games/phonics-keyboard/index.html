@@ -182,6 +182,9 @@ main{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;ov
 <meta name="robots" content="noindex">
 <style>html,body{overscroll-behavior:none}a[href="#app-home"]{display:none!important}</style>
 <script>
+// Mum and Dad save under their own names; Felix's saves keep the plain ones. See family.js
+{const p=new URLSearchParams(location.search).get('p');if(p=='mum'||p=='dad')for(const[P,fs]of[[Storage.prototype,['getItem','setItem','removeItem']],[IDBFactory.prototype,['open','deleteDatabase']]])
+ for(const f of fs){const o=P[f];P[f]=function(k,...a){return o.call(this,p+':'+k,...a)}}}
 self.IN_APP=1;      // the phone-gate offers "draw it sideways" only here, where shell.js can do it
 // The app has its own home button above every game, so the games' own "All games" links are hidden.
 // Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
@@ -507,9 +510,12 @@ function page(){
   if(!before||before.alien!=p.alien)line(p.alien?'x-alien':'x-real');
 }
 const ready=()=>{const p=run.pages[run.at];$('#chk .go').disabled=!p.warm&&!p.words.every(w=>w in run.mark);$('#chk [data-a=stop]').textContent=Object.keys(run.mark).length?'Finish early':'Stop'};
+// How it went, by day, for the family's weekly page in the app: {day:{topic:[right first time, answered]}}
+const learnt=(topic,right,of)=>{try{const d=new Date,day=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-'),all=JSON.parse(localStorage.getItem('learn-v1'))||{},t=(all[day]??={})[topic]??=[0,0];t[0]+=right;t[1]+=of;for(const k of Object.keys(all).sort().slice(0,-120))delete all[k];localStorage.setItem('learn-v1',JSON.stringify(all))}catch(e){}};
 function results(){
   hush();const m=Object.entries(run.mark),n=m.filter(x=>x[1]).length,of=m.length,miss=m.filter(x=>!x[1]).map(x=>x[0]),full=run.y!='quick'&&of==40,need=full&&PAPERS[run.y][0];
   if(!of)return openCheck();
+  learnt('words',n,of);
   if(full){last[run.y]=n;try{localStorage.setItem('phonics-check',JSON.stringify(last))}catch(e){}}
   const aliens=new Set(run.pages.filter(p=>p.alien).flatMap(p=>p.words)),all=run.pages.every(p=>p.warm||p.words.every(w=>w in run.mark));
   chk.innerHTML=`<header><button class="pill" data-a="shut">Keyboard</button><h1>${all?'Finished!':'Good reading!'}</h1></header>

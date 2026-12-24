@@ -16,19 +16,20 @@ function play(id,el){
  frame=document.createElement('iframe');frame.title=g.name;frame.allow='autoplay; fullscreen';
  const f=frame,show=()=>{if(f!==frame||stage.classList.contains('on'))return;stage.classList.add('on');try{f.contentWindow.focus()}catch(e){}};
  frame.onload=()=>setTimeout(show,calm?0:260);
- frame.src='games/'+g.id+'/index.html';
+ frame.src='games/'+g.id+'/index.html?p='+Family.who();Family.start(id);window.clips?.stop();
  const out=document.createElement('button');out.setAttribute('aria-label','Home');
  out.innerHTML='<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg></span>';out.onclick=()=>home();
  const pitch=document.createElement('div');pitch.id='pitch';pitch.append(frame);stage.append(pitch,img,out);stage.hidden=false;stage.offsetWidth;
  stage.style.clipPath='inset(0)';
  setTimeout(()=>{busy=false},500);
 }
+window.play=play;      // play(game id, the element pressed), for the add-ons
 function home(next){
  if(!frame||busy)return;
  busy=true;const f=frame;try{screen.orientation.unlock()}catch(e){}
  try{f.contentWindow.dispatchEvent(new Event('pagehide'))}catch(e){}      // saves the drawing and stops all sound, see BRIDGE in build.py
  stage.style.opacity=0;
- setTimeout(()=>{f.remove();frame=null;stage.hidden=true;stage.innerHTML='';stage.style.cssText='';busy=false;if(next)play(next)},700);
+ setTimeout(()=>{f.remove();frame=null;stage.hidden=true;stage.innerHTML='';stage.style.cssText='';busy=false;window.clips?.start();Family.stop(next);if(next)play(next)},700);
 }
 hall.addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(b)play(b.dataset.play,b)});
 addEventListener('message',e=>{if(e.origin!==location.origin||!frame||e.source!==frame.contentWindow)return;

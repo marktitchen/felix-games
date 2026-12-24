@@ -1,4 +1,4 @@
-// Moves Felix's progress to another shortcut. Each Home Screen shortcut keeps its own saved data, so this puts
+// Moves everyone's progress to another shortcut. Each Home Screen shortcut keeps its own saved data, so this puts
 // everything the games saved into one file, and loads that file into the new shortcut. Nothing leaves the device.
 // It copies every localStorage entry and every IndexedDB database, so a new game needs no change here.
 // File: "FELIXSAVE1", header length (4 bytes), SHA-256 of the header, header (JSON), then the raw pictures and songs.
@@ -78,8 +78,8 @@ async function load(x){
 // ---------- the screen ----------
 const OWNER={'volt-city':'volt-city','comet-karts':'comet-karts','tower-smash':'tower-smash','moon-palace-v1':'moon-palace','voltray-v1':'volt-ray','bassdrop-v1':'bass-drop','squids-v1':'astro-squids','crumb-v1':'crumb-racers','drawing-pad':'drawing-pad','drawing-pad-brush':'drawing-pad','felixGame':'felix-game','marblerun-v1':'marble-run','neon-flip':'neon-flip',
  'octo-piano-v1':'octo-piano','octo-piano':'octo-piano','peg-v1':'peg-knight','phonics-check':'phonics-keyboard','rocket-v1':'rocket-game','hopper-v1':'rocket-hopper',
- 'subrescue-v1':'submarine-rescue','thunder-roll':'thunder-roll','pearlquest-v1':'skills-quest','reefband-v1':'reef-band','glitchcube-v1':'glitch-cube','neonknots-v1':'neon-knots','glitchgates-v1':'glitch-gates','lightning-fists':'lightning-fists','neon-knuckles':'neon-knuckles','blockbuilder-v1':'block-builder','pip-v1':'pip-lights'};
-const games=x=>{const h=JSON.parse(x.head),ids=new Set([...Object.keys(h.saved),...h.dbs.map(d=>d.name)].map(k=>OWNER[k]));return GAMES.filter(g=>ids.has(g.id))};
+ 'subrescue-v1':'submarine-rescue','thunder-roll':'thunder-roll','pearlquest-v1':'skills-quest','reefband-v1':'reef-band','glitchcube-v1':'glitch-cube','neonknots-v1':'neon-knots','glitchgates-v1':'glitch-gates','lightning-fists':'lightning-fists','neon-knuckles':'neon-knuckles','blockbuilder-v1':'block-builder','pip-v1':'pip-lights','learn-v1':'felix-game'};
+const games=x=>{const h=JSON.parse(x.head),ids=new Set([...Object.keys(h.saved),...h.dbs.map(d=>d.name)].map(k=>OWNER[k.replace(/^(mum|dad):/,'')]));return GAMES.filter(g=>ids.has(g.id))};
 let now=null,file=null,next=null,busy=false;
 const say=t=>$('movesay').textContent=t;
 function show(x){
@@ -101,7 +101,7 @@ $('movesave').onclick=async()=>{
 $('moveload').onclick=()=>{$('movefile').value='';$('movefile').click()};
 $('movefile').onchange=async()=>{
  const f=$('movefile').files[0];if(!f||busy)return;$('movesure').hidden=true;
- try{next=await fromFile(f)}catch(e){say('That is not a full copy of Felix’s progress. Nothing here was changed.');return}
+ try{next=await fromFile(f)}catch(e){say('That is not a full copy of the saved progress. Nothing here was changed.');return}
  if(!now){say('The progress on this shortcut could not be read, so nothing was changed.');return}
  if(next.sum==now.sum){say(`This shortcut already has everything in that file. Code ${code(now.sum)} matches.`);return}
  if(games(now).length){say(`This shortcut already has progress in ${games(now).length} ${games(now).length==1?"game":"games"}. Loading the file replaces it.`);$('movesure').hidden=false;return}
@@ -110,7 +110,7 @@ $('movefile').onchange=async()=>{
 $('movesure').onclick=()=>bring();
 async function bring(){
  if(busy)return;busy=true;$('movesure').hidden=true;say('Loading');
- try{await load(next);show(next);say(`Everything arrived. Code ${code(next.sum)} matches the file.`)}
+ try{await load(next);show(next);Family.refresh();say(`Everything arrived. Code ${code(next.sum)} matches the file.`)}
  catch(e){say('The progress could not be loaded. This shortcut is as it was before.')}
  busy=false;
 }
