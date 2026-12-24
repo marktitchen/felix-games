@@ -1,11 +1,19 @@
-/* Neon Flip: the rules of movement and the eight levels.
+/* Neon Flip: the rules of movement and all the levels.
    Everything is measured in beats of the music and in blocks. The hero is always at x = beat * v, so obstacles stay in time.
    Tap exactly on a beat and the hero lands exactly on the next one. test.js (in source/) plays every level with these rules. */
 const STEP=1/64,JUMP=8.8,GRAV=17.6,FLYH=8,FLIPH=5;           // a jump lasts one beat and is 2.2 blocks high
+/* The ways to move in the Overdrive levels, all with one finger:
+   wave   a dart between two canyon walls: holding climbs, letting go dives, always at the same angle
+   swing  over a pit: holding hooks the next glowing anchor, letting go flings the hero to the one after
+   phase  like running, but every jump swaps the hero's colour, and things of the hero's own colour are only light
+   tunnel seen from behind, inside a tube 12 steps round: holding spins one way, letting go the other */
+const TUBE=12,HOOKH=3,SWG=10.5,around=(a,b)=>((a-b)%TUBE+TUBE*1.5)%TUBE-TUBE/2;   // shortest way round the tube from b to a
 
 class Level{
- constructor(o){Object.assign(this,{solids:[],spikes:[],saws:[],pads:[],rings:[],gems:[],taps:[],way:[],cps:[0],modes:[{b:-99,m:'run'}],marks:[],end:124,cols:[]},o);o.make(this);
-  const by=k=>(a,b)=>a[k]-b[k];this.solids.sort(by('x0'));this.spikes.sort(by('x'));this.saws.sort(by('x'));this.pads.sort(by('x'));this.rings.sort(by('x'));this.taps.sort(by('b'));this.way.sort(by('b'));this.modes.sort(by('b'));this.marks.sort(by('b'))}
+ constructor(o){Object.assign(this,{solids:[],spikes:[],saws:[],pads:[],rings:[],gems:[],taps:[],way:[],walls:[],gates:[],anchors:[],canyons:[],beams:[],fx:[],cps:[0],modes:[{b:-99,m:'run'}],marks:[],end:124,cols:[]},o);o.make(this);
+  const by=k=>(a,b)=>a[k]-b[k];this.solids.sort(by('x0'));this.spikes.sort(by('x'));this.saws.sort(by('x'));this.pads.sort(by('x'));this.rings.sort(by('x'));this.taps.sort(by('b'));this.way.sort(by('b'));this.modes.sort(by('b'));this.marks.sort(by('b'));for(const k of['walls','gates','anchors'])this[k].sort(by('x'));this.fx.sort(by('b'));this.beams.sort(by('b'))}
+ // the colour a run of the plain taps has at beat b
+ colourAt(b){const m=this.modes.findLast(m=>m.b<=b);return this.taps.filter(t=>!t.opt&&t.b>=m.b&&t.b<b).length%2}
  modeAt(b){let r=this.modes[0];for(const m of this.modes)if(m.b<=b)r=m;return r.m}
  tap(b,opt){this.taps.push({b,opt:!!opt})}
  solid(b0,b1,y0,y1,k){this.solids.push({x0:b0*this.v,x1:b1*this.v,y0,y1,k:k||0})}
@@ -23,6 +31,7 @@ class Level{
   else if(c=='b'){this.tap(q);this.solid(q+.5,q+1.6,0,1)}
   else if(c=='p'){this.pads.push({x:q*this.v,y:0});this.solid(q+.5,q+1,0,3,1);this.row(q+.2,q+.5);this.row(q+1,q+1.2)}
   else if(c=='g'){this.tap(q,1);this.gem(q+.5,2.6)}})}
+ wgem(b){this.gem(b,this.middle(b).y)}
  gem(b,y){this.gems.push({x:b*this.v,y,b})}
  // steps up, one a beat, then a flat top for tail beats
  stairs(b,n,tail=1,gem){for(let k=0;k<n;k++){this.tap(b+k);this.solid(b+k+.5,b+k+1.5+(k==n-1?tail:0),0,k+1)}if(gem)this.gem(b+n+.4,n+.6)}
@@ -45,19 +54,38 @@ class Level{
    if(fill)for(let q=t+o+1/this.v;q<n+.5-.36;q+=1/this.v)this.spike(q,y,d);
    else if(n-t>1.6)this.spike((t+n)/2+.2,y,d);
    up=!up})}
+ // zigzag canyon, w high: how many beats each stretch lasts, going up first
+ wave(b0,b1,runs,w){let at=b0+1;const turns=runs.map(r=>at+=r);while(at<b1-1.4)turns.push(at+=1);this.mode(b0,'wave');this.modes.push({b:b1,m:'run'});this.cp(b1);const W=.65*this.v,p=[[b0-1,1.6],[b0+1,1.6]];let d=1;
+  for(const t of[...turns,b1]){const q=p.at(-1);p.push([t,q[1]+d*W*(t-q[0])]);d=-d}this.canyons.push({b0,b1,p,w})}
+ // anchors: [beat, height]. Hold from half a beat before to half a beat after each one
+ swing(b0,b1,list){this.mode(b0,'swing');this.modes.push({b:b1,m:'run'});list.forEach(([b,y])=>this.anchors.push({x:b*this.v,y,b,b0}));
+  const e=list.at(-1)[0]+1.5;this.anchors.push({x:(e+.5)*this.v,y:2+HOOKH,b:e+.5,b0,land:1});this.row(b0+.4,e-.35,0,1,.8);this.solid(e-.3,b1+.02,0,2)}
+ // Every jump swaps colour. '.' rest, 1-3 plain spikes, T a jump just to swap, w a wall that only the right colour gets through,
+ // W a wall in the middle of a jump, f spikes of the hero's own colour: they do nothing, and jumping over them brings the wrong colour
+ phase(b0,b1,t){this.mode(b0,'phase');this.modes.push({b:b1,m:'run'});this.cp(b1);let c=0;[...t.replace(/ /g,'')].forEach((k,i)=>{const q=b0+i,jump=/[123TW]/.test(k);
+  if(jump){c^=1;if(k>'0'&&k<'4')this.s(q,+k);else this.tap(q)}
+  if(k=='w'||k=='W')this.walls.push({x:(q+.5)*this.v,c});
+  if(k=='f')for(const d of[-.5,.5])this.spikes.push({x:(q+.5)*this.v+d,y:0,d:1,z:1,c})})}
+ // gates across the tube: [beat, middle of the gap, size of the gap, how many gaps]. spin: steps round a beat
+ tunnel(b0,b1,gates,spin=3.4){this.mode(b0,'tunnel');this.modes.push({b:b1,m:'run'});this.cp(b1);this.spin=spin;for(const[b,c,g,n=1]of gates)this.gates.push({x:b*this.v,b,g,c:Array.from({length:n},(_,i)=>(c+i*TUBE/n+TUBE*4)%TUBE)})}
+ // the Glitch King fires on each beat listed and leaves one lane of three free: 0 low, 1 middle, 2 high
+ boss(b0,b1,shots){this.fly(b0,b1,[]);this.king=[b0,b1];const Y=[0,2.7,5.3,FLYH];for(const[b,lane]of shots){for(let i=0;i<3;i++)if(i!=lane)this.beams.push({b,y0:Y[i]+(i&&lane<i?.3:0),y1:Y[i+1]-(lane>i?.3:0)});this.way.push({b,y:(Y[lane]+Y[lane+1])/2-.5})}}
+ middle(b){for(const c of this.canyons)if(b>=c.b0-1&&b<=c.b1+.1){const f=c.p.findIndex(q=>q[0]>=b),i=f<0?c.p.length-1:Math.max(1,f),q=c.p[i],a=c.p[i-1];return{y:a[1]+(q[1]-a[1])*(b-a[0])/(q[0]-a[0]),w:c.w+Math.max(0,b<c.b0+2?(c.b0+2-b)*4:0)+Math.max(0,b>c.b1-1?(b-c.b1+1)*7:0),up:q[1]>a[1]}}return null}
 }
 
-function newState(L,b){const m=L.modeAt(b);return{b,y:m=='fly'?3.5:0,vy:0,m,g:1,ground:m!='fly',held:0,press:-9,off:-9,ring:new Set,pad:new Set,gem:new Set,ev:[],dead:0}}
+function newState(L,b){const m=L.modeAt(b);return{b,y:m=='fly'?3.5:m=='wave'?L.middle(b).y-.5:0,vy:0,m,g:1,c:m=='phase'?L.colourAt(b):0,hook:null,used:-1,ground:m!='fly'&&m!='wave'&&m!='tunnel',held:0,press:-9,off:-9,grab:-9,ring:new Set,pad:new Set,gem:new Set,ev:[],dead:0}}
 // One small step of time. held: is the finger down. Returns nothing; look at s.dead and s.ev.
 function step(s,L,held){
  if(s.dead)return;const dt=STEP,v=L.v,b=s.b+=dt,x=b*v,m=L.modeAt(b);
- if(m!=s.m){s.ev.push({t:'mode',m,from:s.m});s.m=m;s.ground=false;s.g=1;if(m=='fly')s.vy=Math.max(-2,Math.min(2,s.vy*.4))}
+ if(m!=s.m){s.ev.push({t:'mode',m,from:s.m});s.m=m;s.ground=false;s.g=1;s.hook=null;s.c=0;if(m=='tunnel')s.y=0;if(m=='fly')s.vy=Math.max(-2,Math.min(2,s.vy*.4))}
  if(held&&!s.held)s.press=b
  s.held=held;
  let py=s.y,was=s.ground;
- if(m=='run'){
+ const run=m=='run'||m=='phase';
+ if(m=='wave'||m=='swing'||m=='tunnel')return special(s,L,held,x);
+ if(run){
   const want=held||b-s.press<.16;
-  if(want&&(s.ground||b-s.off<.1)&&!(s.vy>0)){s.vy=JUMP;s.ground=false;s.off=-9;s.press=-9;s.ev.push({t:'jump'})}
+  if(want&&(s.ground||b-s.off<.1)&&!(s.vy>0)){s.vy=JUMP;s.ground=false;s.off=-9;s.press=-9;s.ev.push({t:'jump'});if(m=='phase')s.c^=1}
   // an early tap waits for the middle of the ring, so the next one is still in time
   if(b-s.press<.34&&!s.ground)for(let i=0;i<L.rings.length;i++){const r=L.rings[i];if(r.x>x+2)break;if(s.ring.has(i)||r.x-x>.3||x-r.x>1.6||Math.abs(r.y-.5-s.y)>2.3)continue;
    s.ring.add(i);const T=1-(x-r.x)/v;s.vy=(r.y-.5-s.y)/T+GRAV/2*T;  // always back at ring height one beat later, however late the tap
@@ -75,16 +103,48 @@ function step(s,L,held){
  for(const o of L.solids){if(o.x0>x+.42)break;if(o.x1<x-.42)continue;
   if(s.y<o.y1&&s.y+1>o.y0){
    if(s.y>o.y1-.32&&(s.vy<=0||m=='fly')){s.y=o.y1;s.vy=Math.max(0,s.vy);s.ground=true}
-   else if(m!='run'&&s.y+1<o.y0+.32){s.y=o.y0-1;s.vy=Math.min(0,s.vy)}
+   else if(!run&&s.y+1<o.y0+.32){s.y=o.y0-1;s.vy=Math.min(0,s.vy)}
    else if(s.y>o.y1-.32);
    else{s.dead=1;return}}}
- for(let i=0;i<L.pads.length;i++){const p=L.pads[i];if(p.x>x+1)break;if(!s.pad.has(i)&&Math.abs(p.x-x)<.5&&s.y<p.y+.4&&m=='run'){s.pad.add(i);s.vy=JUMP*1.5;s.ground=false;s.y=Math.max(s.y,.01);s.ev.push({t:'pad',i})}}
- if(was&&!s.ground&&s.vy<=0&&m=='run'){s.off=b;s.vy=0}
+ for(let i=0;i<L.pads.length;i++){const p=L.pads[i];if(p.x>x+1)break;if(!s.pad.has(i)&&Math.abs(p.x-x)<.5&&s.y<p.y+.4&&run){s.pad.add(i);s.vy=JUMP*1.5;s.ground=false;s.y=Math.max(s.y,.01);s.ev.push({t:'pad',i})}}
+ if(was&&!s.ground&&s.vy<=0&&run){s.off=b;s.vy=0}
  if(!was&&s.ground)s.ev.push({t:'land',vy:py-s.y});
- for(const k of L.spikes){if(k.x>x+2)break;if(k.x<x-2)continue;const hw=.2*k.z,h=.62*k.z,a=k.d>0?k.y:k.y-h;if(Math.abs(k.x-x)<hw+.32&&s.y+.16<a+h&&s.y+.84>a){s.dead=1;return}}
+ for(const k of L.spikes){if(k.x>x+2)break;if(k.x<x-2||k.c!=null&&k.c==s.c)continue;const hw=.2*k.z,h=.62*k.z,a=k.d>0?k.y:k.y-h;if(Math.abs(k.x-x)<hw+.32&&s.y+.16<a+h&&s.y+.84>a){s.dead=1;return}}
  for(const k of L.saws){if(k.x>x+3)break;if(Math.hypot(k.x-x,k.y-s.y-.5)<k.r*.82+.32){s.dead=1;return}}
+ for(const k of L.walls){if(k.x>x+1)break;if(Math.abs(k.x-x)<.45&&k.c!=s.c){s.dead=1;return}}
+ lasers(s,L);if(s.dead)return;
+ gems(s,L,x);
+}
+function lasers(s,L){for(const k of L.beams)if(s.b>k.b&&s.b<k.b+.2&&s.y+.8>k.y0&&s.y+.2<k.y1){s.dead=1;return}}
+function gems(s,L,x){
  L.gems.forEach((k,i)=>{if(!s.gem.has(i)&&Math.abs(k.x-x)<1&&Math.abs(k.y-s.y-.5)<1.15){s.gem.add(i);s.ev.push({t:'gem',i})}});
 }
+
+function special(s,L,held,x){
+ const dt=STEP,v=L.v,b=s.b;s.ground=false;
+ if(s.m=='wave'){const W=.65*v,c=L.middle(b);s.vy=held?W:-W;s.y+=s.vy*dt;if(b<c.b0||b<L.canyons.find(c=>b<=c.b1).b0+1)s.y=Math.max(0,s.y);
+  if(Math.abs(s.y+.5-c.y)>c.w/2-.26){s.dead=1;return}}
+ else if(s.m=='tunnel'){s.vy=held?L.spin:-L.spin;s.y=(s.y+s.vy*dt+TUBE)%TUBE;
+  for(const g of L.gates){if(g.x>x+1)break;if(Math.abs(g.x-x)<.3&&!g.c.some(c=>Math.abs(around(s.y,c))<g.g/2-.3)){s.dead=1;return}}}
+ else{
+  const A=L.anchors,a=v/2;let n=A[s.used+1];while(n&&n.x<x-1.5&&!s.hook){s.used++;n=A[s.used+1]}
+  // fling towards the next anchor so as to arrive in time, if there is enough speed
+  const fling=(t,p)=>{const T=(t.x-a-x)/v;s.vy=T>.12?Math.max(-9,Math.min(9.5,((t.y-HOOKH-s.y)/T+SWG/2*T)*p)):2};
+  if(s.hook){const k=s.hook,d=x-k.x;s.L+=(Math.hypot(a,HOOKH)-s.L)*(1-Math.exp(-dt*7));const y=k.y-Math.sqrt(Math.max(.2,s.L*s.L-d*d));
+   if(!held||d>a+1.3){const p=Math.min(1,.55+d/a*.6);s.hook=null;s.ev.push({t:'let'});if(d>a+1.3)s.vy=1;else if(n)fling(n,Math.max(0,p))}else{s.vy=(y-s.y)/dt;s.y=y}}
+  else if(n&&!n.land&&held&&s.press>s.grab&&n.x-x<a+1.1){s.hook=n;s.used++;s.grab=b;s.L=Math.hypot(n.x-x,n.y-s.y);s.ev.push({t:'hook'})}
+  else{if(b<=L.modes.findLast(m=>m.b<=b).b+dt*1.5)fling(n,1);s.y+=s.vy*dt-SWG*dt*dt/2;s.vy-=SWG*dt}
+  for(const o of L.solids){if(o.x0>x+.42)break;if(o.x1<x-.42||o.k==1&&o.y1<1)continue;if(s.y<o.y1&&s.y+1>o.y0){if(s.y>o.y1-.6){s.y=o.y1;s.vy=0;s.ground=true}else{s.dead=1;return}}}
+  if(s.y<.45&&!s.ground&&b>L.modes.findLast(m=>m.b<=b).b+.4){s.dead=1;return}}
+ lasers(s,L);if(!s.dead)gems(s,L,x);
+}
+// How a perfect player holds and lets go: used by the show on the menu, the lights on the ground, the helping hand and test.js
+function robot(L,s,aim=0){const b=s.b;
+ if(s.m=='fly'){const w=L.way.find(w=>w.b+.12>b)||{y:3};return s.y+s.vy*.16<w.y-.05+aim?1:0}
+ if(s.m=='wave'){const c=L.middle(b+.03),d=s.y+.5-c.y-aim;return c.up?d<.3?1:0:d<-.3?1:0}
+ if(s.m=='tunnel'){const g=L.gates.find(g=>g.b+.06>b);if(!g)return b*4&1;const d=g.c.map(c=>around(c+aim,s.y)).sort((p,q)=>Math.abs(p)-Math.abs(q))[0];return Math.abs(d)<.08?b*8&1:d>0?1:0}
+ if(s.m=='swing')return L.anchors.some(k=>!k.land&&b>=k.b-.5&&b<k.b+.5)?1:0;
+ for(const t of L.taps){if(t.b>b)break;if(b<t.b+.14)return 1}return 0}
 
 /* id is the music file in music/. bolts: how hard. drop: the bar where the music kicks in. cols: sky colours, changing at each beat listed. */
 const LEVELS=[
@@ -128,5 +188,31 @@ const LEVELS=[
  L.fly(56,78,[[59,3,3.1],[60.6,5,3],[62.2,3,3],[63.8,5.2,3],[65.4,3.2,3],[67,2.2,2.9],[68.6,4.2,2.9],[70.2,6,2.9],[71.8,4,2.9],[73.4,2.6,2.9]]);L.flygem(76,6);
  L.flip(78,102,[81,82,83,84,85,86.5,87.5,88.5,89.5,91,92,93,94,95,96.5,97.5],.56,1);
  L.pat(104,'3.o.2.11.'); L.cp(113); L.pat(115,'3.3.g3.2');}}
+/* ---------- Overdrive: harder levels in bright cyberpunk colours ---------- */
+,{id:'replicant',od:1,bpm:128,v:6,bolts:2,drop:48,scene:'signs',hot:['#ff2fa0','#f8ff2e'],cols:[[0,'#3d0066','#ff2fa0'],[16,'#003b5c','#00f0ff'],[32,'#5c004a','#ff5a1f'],[48,'#4a0080','#ff1fd1'],[74,'#005a52','#2bffb0'],[108,'#6b0052','#ffe600']],make(L){
+ L.pat(4,'2.2.11.'); L.wave(14,30,[1,1,1,1,1,1,1.5,1.5,1,1,1,1,1],4.4); L.pat(32,'3..'); L.cp(35); L.phase(36,46,'..W..Ww.');
+ L.wave(48,74,[1,1,.5,.5,1,.5,.5,1,1,1,.5,.5,.5,.5,1.5,1.5,.5,.5,1,1,.5,.5,.5,.5,1,1,.5,.5,1],3.2);L.wgem(58.5);L.cp(61);
+ L.pat(76,'11.3..'); L.cp(82); L.phase(84,106,'..2.f.W.3.w1.f.TW.2'); L.gem(95.5,2.6);
+ L.wave(108,121,[1,.5,.5,.5,.5,1,1,.5,.5,1,1,1,1],3);L.wgem(116);}},
+{id:'horizonendin',od:1,bpm:140,v:6.2,bolts:3,drop:48,end:136,scene:'sun',hot:['#ffe600','#ff2f7d'],cols:[[0,'#4a0072','#ff7a1f'],[16,'#6b003e','#ff3d5a'],[48,'#1f0080','#ff2fd6'],[72,'#004a66','#12cfc0'],[100,'#700038','#ffd400'],[124,'#2b0090','#00e5ff']],make(L){
+ L.pat(4,'3..2.11.'); L.swing(14,24,[[15.5,6],[17.5,6.5],[19.5,6],[21.5,6]]); L.pat(27,'3.b.'); L.cp(33); L.isles(35,5,1,.27,3); L.pat(43,'2.');
+ L.swing(48,68,[[49.5,6],[51.5,7],[53.5,6],[55.5,7.4],[57.5,6],[59.5,6],[61.5,7],[63.5,6],[65.5,6]]);L.gem(57.5,2.4);
+ L.pat(70,'2.111.'); L.wave(78,98,[1,.5,.5,1,1,.5,.5,.5,.5,1,1.5,1.5,.5,.5,1,1,.5,.5,.5,.5,1],3.3);
+ L.pat(100,'3..'); L.cp(103); L.ringrun(105,4); L.cp(114);
+ L.fly(116,132,[[119,3,3.1],[120.5,5,3],[122,3,3],[123.5,5.4,3],[125,3.4,3],[126.5,2.4,2.9],[128,4.4,2.9]]);L.flygem(130.3,6); L.pat(133.5,'2');}},
+{id:'decades',od:1,bpm:143,v:6.4,bolts:4,drop:32,end:136,scene:'core',hot:['#00f6ff','#c6ff00'],cols:[[0,'#003d5c','#00e1ff'],[16,'#52007a','#ff28e0'],[32,'#12007a','#7a5cff'],[56,'#005744','#a8ff00'],[84,'#6b0052','#ff5f9e'],[108,'#004a75','#00ffc8']],make(L){
+ L.pat(4,'3.11.2.'); L.tunnel(14,30,[[17.5,3,5.2],[20,9,5],[22.5,6,4.8],[25,1,4.6],[27.5,8,4.6]]); 
+ L.pat(32,'2.3.'); L.cp(36); L.phase(38,56,'..1.w.2f.WW..3w.1');L.gem(48.5,2.6);
+ L.flip(58,78,[61,62,63,64.5,65.5,66.5,68,69,70,71,72.5,73.5],.6,1);L.gem(70.25,2.5);
+ L.pat(80,'3.o.'); L.tunnel(86,108,[[89,2,4.4],[91,7,4,2],[93,4,4.2],[95,10,4],[97,1,3.8,2],[99,4,4],[101,8,4],[102.5,5,3.8,2],[104,2,4],[105.5,6,3.8,2]]);
+ L.pat(110,'2.'); L.cp(113); L.swing(115,125,[[116.5,6],[118.5,7],[120.5,6],[122.5,6.4]]);L.gem(120.5,2.4); L.pat(128,'3.11.2');}},
+{id:'granulardrea',od:1,bpm:150,v:6.6,bolts:5,drop:64,end:152,scene:'throne',hot:['#ff2fd6','#00f6ff'],cols:[[0,'#001f70','#00c8ff'],[16,'#4d0080','#d42bff'],[32,'#6b0048','#ff2f8f'],[48,'#703000','#ffae00'],[64,'#58008a','#ff1fe0'],[80,'#005c50','#1fffa0'],[96,'#702000','#ff8a1f'],[112,'#15008f','#2fa8ff'],[136,'#7a0068','#ffe600']],make(L){
+ L.pat(4,'2.3.1.'); L.phase(12,26,'..W.2w.1.f.W'); L.pat(28,'3..'); L.swing(32,42,[[33.5,6],[35.5,7],[37.5,6],[39.5,6.6]]);
+ L.pat(45,'2.'); L.cp(47); L.pat(49,'111.3..2.1111');
+ L.wave(64,80,[1,.5,.5,.5,.5,1,1,.5,.5,.5,.5,1,1.5,1.5,.5,.5,1],3.3);L.wgem(71.5);
+ L.tunnel(82,96,[[85,4,4.2],[87,9,3.8,2],[89,1,4],[90.5,5,3.8,2],[92,8,4],[93.5,5,3.8,2]]);
+ L.flip(98,112,[101,102,103,104,105.5,106.5,107.5,108.5],.58,1);L.gem(103.25,2.5);
+ L.boss(114,142,[[118,1],[120,2],[122,1],[124,0],[126,1],[128,2],[130,1],[132,0],[134,1],[136,2],[138,1],[140,0]]);L.flygem(129,6.4);L.cp(127);
+ L.pat(144,'2.11.2');}}
 ];
 LEVELS.forEach((o,i)=>LEVELS[i]=new Level(o));

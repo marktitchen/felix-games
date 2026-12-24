@@ -13,7 +13,7 @@ const SCORES={
  'bass-drop':{key:'bassdrop-v1',get:s=>one(s.best)},
  'octo-piano':{key:'octo-piano-v1',get:s=>one(s.run)},
  'crumb-racers':{key:'crumb-v1',get:s=>list(s.time),low:1,levels:1,open:(s,i)=>{const b=(s.best||[])[i-1];return b>0&&b<4}},
- 'neon-flip':{key:'neon-flip',get:s=>list(s.best,['free','fly','paradise','utopia','temple','houseu','ascend','cascada']),levels:1,top:100,open:()=>true,unit:'%'},
+ 'neon-flip':{key:'neon-flip',get:s=>list(s.best,['free','fly','paradise','utopia','temple','houseu','ascend','cascada','replicant','horizonendin','decades','granulardrea']),levels:1,top:100,open:()=>true,unit:'%'},
  'rocket-hopper':{key:'hopper-v1',get:s=>list(s.best),low:1,levels:1,open:(s,i)=>(s.done||[])[i-1]>0},
  'astro-squids':{key:'squids-v1',get:s=>one(s.best),open:s=>(s.done||[])[4]>0},
 };
