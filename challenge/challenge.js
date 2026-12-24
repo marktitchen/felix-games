@@ -8,7 +8,7 @@ const list=(o,ids)=>(ids||Object.keys(o||{})).map(k=>+(o||{})[k]||0),one=v=>[+v|
 // levels: show the level's number. top: nobody can score more than this, so reaching it counts as winning. open: can it be played yet?
 const SCORES={
  'numbeasts':{key:'numbeasts',get:s=>one(Object.keys(s.book||{}).length),top:26},      // beasts in the book
- 'rift-beasts':{key:'rift-beasts',get:s=>one(Object.keys(s.book||{}).length),top:49},      // beasts in the book
+ 'rift-beasts':{key:'rift-beasts',get:s=>one(Object.keys(s.book||{}).length),top:53},      // beasts in the book
  'tower-smash':{key:'tower-smash',get:s=>one(s.best)},
  'bass-drop':{key:'bassdrop-v1',get:s=>one(s.best)},
  'octo-piano':{key:'octo-piano-v1',get:s=>one(s.run)},
