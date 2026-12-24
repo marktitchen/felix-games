@@ -18,11 +18,13 @@ const MORE={
  heaven:{n:'8-Bit Heaven',a:'Geoff Harvey, Purple Planet Music (www.purple-planet.com)',bpm:120.01,len:248,u:'https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/quirky-moments/8-bit-heaven/'},
  ghostparty:{n:'Halloween Ghost Party',a:'Loyalty Freak Music',bpm:130,len:248,u:'https://freemusicarchive.org/music/Loyalty_Freak_Music/WITCHY_BATTY_SPOOKY_HALLOWEEN_IN_SEPTEMBER_/Halloween_Ghost_Party/',cc0:1},
 };
-const LEN={free:248,fly:248,paradise:248,utopia:248,temple:248,houseu:248,ascend:248,cascada:248,replicant:248,horizonendin:280,decades:280,granulardrea:312};     // in half beats
+const LEN={free:248,fly:248,paradise:248,utopia:248,temple:248,houseu:248,ascend:248,cascada:248,replicant:248,horizonendin:280,decades:280,granulardrea:312,morning:256};     // in half beats
 const INSIDE=['free','fly','paradise','utopia','temple','houseu','ascend','cascada'];                    // these are in music/, the rest in tracks/
-const trackURL=id=>INSIDE.includes(id)?`music/${id}.mp3`:(self.IN_APP?'../octo-piano/music/':'tracks/')+id+'.mp3';       // the app already holds the rest for Octo Piano
+const trackURL=id=>INSIDE.includes(id)||id.startsWith('morning')?`music/${id}.mp3`:(self.IN_APP?'../octo-piano/music/':'tracks/')+id+'.mp3';       // the app already holds the rest for Octo Piano
 const TRACKS=[];
-function allTracks(){if(!TRACKS.length){for(const L of LEVELS)TRACKS.push({id:L.id,n:SONG[L.id][0].replace(/ \(.*/,''),a:SONG[L.id][1],bpm:L.bpm,len:LEN[L.id]});for(const id in MORE)TRACKS.push({id,...MORE[id]})}return TRACKS}
+function allTracks(){if(!TRACKS.length){for(const L of LEVELS)TRACKS.push({id:L.id,n:SONG[L.id][0].replace(/ \(.*/,''),a:SONG[L.id][1],bpm:L.bpm,len:LEN[L.id]});
+ // the long track: the bar where each part starts, and which part (32 strong bars) the other levels use
+ Object.assign(TRACKS.find(t=>t.id=='morning'),{parts:[0,24,56,88,120,152,184],best:3});for(const id in MORE)TRACKS.push({id,...MORE[id]})}return TRACKS}
 const track=id=>allTracks().find(t=>t.id==id);
 /** How a song and a level go together. The song is nudged by up to 7% to run at the level's own speed. When that is not enough, the level runs at the
     song's speed: faster still counts, slower is only for practice, so nobody gets a best score the easy way. */
@@ -136,15 +138,15 @@ function hushSong(){pick.turn++;const s=pick.src;pick.src=null;if(s&&ac){const t
 async function listen(T){hushSong();const my=pick.turn;pick.wait=1;$('play').classList.add('load');let ok=1;try{await loadSong(T)}catch(e){ok=0}if(my!=pick.turn)return;pick.wait=0;$('play').classList.remove('load');
  if(!ok){note('This song did not load. The level still plays, without music.');return}if(!ac||!song.buf||song.id!=T.id)return;
  const f=fit(LEVELS[pick.i],T),s=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime+.03;s.buffer=song.buf;s.playbackRate.value=f.rate;s.connect(g);g.connect(mus);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.8,t+.15);g.gain.setValueAtTime(.8,t+11);g.gain.linearRampToValueAtTime(0,t+13);
- s.start(t,song.zero+Math.min(48,Math.floor(T.len/16)*4)*60/T.bpm);s.stop(t+13.1);pick.src=s;pick.g=g}
+ s.start(t,song.zero+(T.parts?0:Math.min(48,Math.floor(T.len/16)*4))*60/T.bpm);s.stop(t+13.1);pick.src=s;pick.g=g}
 const tag=(L,T)=>{const f=fit(L,T);return f.speed<0?`<i class="tag slow">${SNAIL}</i>`:f.speed>0?`<i class="tag fast">${FAST}</i>`:T.id==L.id?`<i class="tag">${STAR}</i>`:''};
-function shelf(){const L=LEVELS[pick.i],A=allTracks(),l=[track(L.id),...A.filter(t=>t.own).reverse(),...A.filter(t=>!t.own&&t.id!=L.id).sort((a,b)=>fit(L,b).counts-fit(L,a).counts)];
+function shelf(){const L=LEVELS[pick.i],A=allTracks(),l=[track(L.id),...(L.id=='morning'?[]:[track('morning')]),...A.filter(t=>t.own).reverse(),...A.filter(t=>!t.own&&t.id!=L.id&&t.id!='morning').sort((a,b)=>fit(L,b).counts-fit(L,a).counts)];
  const row=$('songs'),at=row.scrollLeft;row.replaceChildren(...l.map(T=>{const b=document.createElement('button');b.dataset.id=T.id;b.setAttribute('aria-pressed',T.id==pick.id);b.setAttribute('aria-label',`${T.n}, ${T.a}`);b.innerHTML=`<canvas></canvas>${tag(L,T)}<span></span>`;b.lastChild.textContent=T.n;cover(b.firstChild,T.id);return b}));
  const add=document.createElement('label');add.className='add';add.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/></svg><span>Add a song</span><input type="file" accept="audio/*,.mp3,.m4a,.aac,.wav" aria-label="Add a song from this device">';row.children[0].after(add);
  add.querySelector('input').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)addSong(f)};row.scrollLeft=at}
 function choose(id,quiet){const L=LEVELS[pick.i],T=track(id)||track(L.id),f=fit(L,T);pick.id=T.id;(save.song??={})[L.id]=T.id==L.id?undefined:T.id;store();shelf();
  $('pname').textContent=T.n;$('partist').textContent=T.a;cover($('pcover'),T.id);
- note(f.speed<0?'Slower than this level, so this is just for practice. No scores or gems are saved.':f.speed>0?'Faster than this level. Harder, and scores count!':T.id==L.id?'The music this level was made for.':'Runs at this level\u2019s own speed. Scores count.');if(!quiet)listen(T)}
+ note(f.speed<0?'Slower than this level, so this is just for practice. No scores or gems are saved.':f.speed>0?'Faster than this level. Harder, and scores count!':T.id==L.id?T.parts?'Six minutes, from midnight to sunrise.':'The music this level was made for.':'Runs at this level\u2019s own speed. Scores count.');if(!quiet)listen(T)}
 function openPick(i){pick.i=i;run.i=i;const L=LEVELS[i];$('plevel').innerHTML=`<b>${i+1}</b><span class="bolts">${L.od?SKULL.repeat(L.bolts-1):BOLT.repeat(L.bolts)}</span>`;$('plevel').className=L.od?'od':'';$('pick').hidden=false;$('songs').scrollLeft=0;choose(save.song?.[L.id]||L.id)}
 function shutPick(){hushSong();pick.wait=0;$('play').classList.remove('load');$('pick').hidden=true}
 function setupPick(){mySongs();$('songs').onclick=e=>{const b=e.target.closest('button');if(b){choose(b.dataset.id);$('songs').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})}};

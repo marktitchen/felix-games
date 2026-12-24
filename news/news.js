@@ -13,7 +13,7 @@ const FILMS={
  'midnight-train':{name:'midnight-train-2',at:11.4,gift:{key:'moss-v1',n:150,icon:tick,label:'150 sparks',add:s=>{s.sparks=(s.sparks||0)+150}}},
  'rift-beasts':{name:'rift-beasts-4',at:11.45,gift:{key:'rift-beasts',n:50,icon:gem,label:'50 gems',add:s=>{s.own??={};s.team??=[];s.gems=(s.gems||0)+50}}},
  'numbeasts':{name:'numbeasts-1',at:10.32,gift:{key:'numbeasts',n:20,icon:pearl,label:'20 pearls',add:s=>{s.v??=1;s.own??={};s.sk??=[0,0,0,0,0,0];s.pearls=(s.pearls||0)+20}}},
- 'neon-flip':{name:'neon-flip-1',at:10.16,gift:{key:'neon-flip',n:1,icon:'<img src="news/neon-flip-1.webp" alt="">',label:'A new character',add:s=>{s.gift=[...new Set([...s.gift||[],8])]}}},      // Pixel the ninja
+ 'neon-flip':{name:'neon-flip-2',at:9.92,gift:{key:'neon-flip',n:1,icon:'<img src="news/neon-flip-2.webp" alt="">',label:'A new character',add:s=>{s.gift=[...new Set([...s.gift||[],8,10])]}}},      // Nova the phoenix (and Pixel the ninja, for anyone who missed film 1)
 };
 const KEY='news-v1',here='news/',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),soon=(p,ms)=>Promise.race([p,wait(ms).then(()=>{throw Error('too slow')})]);
