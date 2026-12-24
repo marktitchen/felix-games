@@ -262,7 +262,7 @@ const FILES={
 "games/pip-lights/index.html": "d0998d6fda",
 "games/reef-band/index.html": "eafc80f302",
 "games/reef-band/voice.mp3": "1d6efd2574",
-"games/rift-beasts/index.html": "d0b495ece3",
+"games/rift-beasts/index.html": "e326c4acd0",
 "games/rift-beasts/voice.mp3": "5bc505dcef",
 "games/rocket-game/index.html": "8e52c0b8b7",
 "games/rocket-hopper/index.html": "1e8bd4fc7d",
