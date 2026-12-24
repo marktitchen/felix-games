@@ -308,7 +308,7 @@ const FILES={
 "icon-180.png": "9b1b6af353",
 "icon-192.png": "8628471da5",
 "icon-512.png": "a15f4b6065",
-"index.html": "d1d7236272",
+"index.html": "ee54002aff",
 "manifest.webmanifest": "d742e3c657",
 "move.js": "8712533777",
 "pics/bassdrop.jpg": "a93890065d",
@@ -395,8 +395,8 @@ const FILES={
 "pics/tower.jpg": "9468eced44",
 "pics/voltcity.jpg": "d3769cba7e",
 "pics/voltray.jpg": "3a37dc58a4",
-"shell.css": "95a5e49554",
-"shell.js": "6650f0cc92",
+"shell.css": "18e1900f7d",
+"shell.js": "f011c7777e",
 "who/dad.png": "cd08c8b785",
 "who/felix.png": "014958a9db",
 "who/mum.png": "c477b98fdf"
@@ -410,6 +410,8 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
   await c.put(key(p),r)}};
  await Promise.all([worker(),worker(),worker(),worker()]);
 })()));
+// The "Update ready" button in shell.js sends this. Without it, a new version waits until the app has been fully closed.
+self.addEventListener('message',e=>{if(e.data=='update')self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  const c=await caches.open(CACHE),keep=new Set(Object.keys(FILES).map(key));
  for(const r of await c.keys())if(!keep.has(r.url))await c.delete(r);

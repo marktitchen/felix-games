@@ -46,6 +46,23 @@ if(/iPhone/.test(navigator.userAgent))$('device').textContent='iPhone';
 $('skip').onclick=()=>$('add').hidden=true;
 
 // Keeps a copy of every game on the device, so they open at once and work with no internet.
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// A new version downloads in the background. Once all of it is here, "Update ready" shows at the top of the home screen.
+// Tapping it switches version and opens the app again. Only the stored files change: nothing here touches saved progress.
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(reg=>{
+ const sw=navigator.serviceWorker,b=$('update'),text=b.innerHTML;let looked=Date.now(),going=false;
+ const show=()=>{if(reg.waiting&&sw.controller)b.hidden=false};
+ const follow=()=>reg.installing?.addEventListener('statechange',show);
+ show();follow();reg.addEventListener('updatefound',follow);
+ // an app left open for days never loads its page again, so look for a new version when it comes back to the screen
+ document.addEventListener('visibilitychange',()=>{if(document.hidden||Date.now()-looked<6e5)return;looked=Date.now();reg.update().catch(()=>{})});
+ const go=()=>{if(going){going=false;location.reload()}};
+ sw.addEventListener('controllerchange',go);
+ b.onclick=()=>{
+  if(going)return;going=true;b.disabled=true;b.textContent='Updating';
+  if(!reg.waiting)return go();      // it has already switched by itself
+  reg.waiting.postMessage('update');
+  setTimeout(()=>{if(!going)return;going=false;b.disabled=false;b.innerHTML=text;$('updatesay').hidden=false},15000);
+ };
+}).catch(()=>{});
 navigator.storage?.persist?.().catch(()=>{});
 }
