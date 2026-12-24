@@ -20,21 +20,38 @@ const add=(id,html,label)=>{const e=document.createElement('div');e.id=id;e.hidd
 const open=e=>{e.hidden=false;e.scrollTop=0;window.clips?.stop()},shut=e=>{e.hidden=true;window.clips?.start()};
 
 // ---------- the order of the games ----------
-// Icons: most played first. Big pictures: games this person hasn't played for a while, or ever, take turns at the front.
-// A new turn is drawn each time the app opens, someone else picks up, or a game is closed.
+// Each person's favourites come first, with a gold 1, 2 and 3 on the top three. Everything else takes turns.
+// Favourite means played most lately: every play is a point, so is every five minutes, and points halve every ten days.
+// Icons: the TOP favourites, then the rest in a new order each day, longest unplayed near the front.
+// Big pictures: the FRONT favourites, then a new draw each time the app opens, someone else picks up, or a game is closed.
+const TOP=6,FRONT=2,HALF=10,MEDALS=3;
+const midnight=t=>new Date(t).setHours(0,0,0,0),since=k=>Math.max(0,Math.round((midnight(Date.now())-new Date(k+'T00:00'))/864e5));
+const points=r=>Object.entries(r?.days||{}).reduce((a,[k,[n,s]])=>a+(n+s/300)*.5**(since(k)/HALF),0);
+// a steady number from 0 to 1 for a word, so today's order stays put all day
+const chance=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^h>>>16)>>>0)/4294967296};
+const weight=(days,r,luck)=>Math.min(30,days)*(.4+luck*.6)*(r?.vote<0?.2:1);
 let turn={};
-function sort(fresh){
- const d=read(),g=mine(d),now=Date.now();
- if(fresh){turn={};for(const x of GAMES){const r=g[x.id],days=r?.last?Math.min(30,(now-r.last)/864e5):30;turn[x.id]=days*(.4+Math.random()*.6)*(r?.vote<0?.2:1)}}
- const at=Object.fromEntries(GAMES.map((x,i)=>[x.id,i])),n=i=>g[i]?.n||0,s=i=>g[i]?.s||0;
- put($('icons'),(a,b)=>n(b)-n(a)||s(b)-s(a)||at[a]-at[b]);
- put($('big'),(a,b)=>turn[b]-turn[a]||at[a]-at[b]);
+function sort(fresh,glide){
+ const d=read(),g=mine(d),now=Date.now(),today=dayOf(now),pts={},day={};
+ for(const{id}of GAMES){
+  const r=g[id],before=Object.keys(r?.days||{}).filter(k=>k<today).sort().at(-1);pts[id]=points(r);
+  day[id]=weight(before?since(before):30,r,chance(today+d.who+id));
+  if(fresh)turn[id]=weight(r?.last?(now-r.last)/864e5:30,r,Math.random());
+ }
+ put($('icons'),pts,TOP,day,glide);put($('big'),pts,FRONT,turn);
  if(fresh){$('big').scrollLeft=0;$('hall').scrollTop=0;$('big').dispatchEvent(new Event('scroll'))}
 }
-function put(box,by){
- const id=e=>(e.matches('[data-play]')?e:e.querySelector('[data-play]'))?.dataset.play;
- const had=[...box.children],want=had.filter(id).sort((a,b)=>by(id(a),id(b)));
- if(want.length==had.length&&want.some((e,i)=>e!=had[i]))box.append(...want);
+function put(box,pts,top,rest,glide){
+ const id=e=>(e.matches('[data-play]')?e:e.querySelector('[data-play]'))?.dataset.play,had=[...box.children];
+ if(had.every(id)){
+  const best=had.filter(e=>pts[id(e)]>0).sort((a,b)=>pts[id(b)]-pts[id(a)]).slice(0,top),want=[...best,...had.filter(e=>!best.includes(e)).sort((a,b)=>rest[id(b)]-rest[id(a)])];
+  const at=glide&&new Map(had.map(e=>[e,e.getBoundingClientRect()]));
+  if(want.some((e,i)=>e!=had[i]))box.append(...want);
+  want.forEach((e,i)=>{if(i<best.length&&i<MEDALS)e.dataset.rank=i+1;else delete e.dataset.rank});
+  if(at&&!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const e of want){
+   const a=at.get(e),b=e.getBoundingClientRect(),x=a.left-b.left,y=a.top-b.top;
+   if(x||y)e.animate([{transform:`translate(${x}px,${y}px)`},{transform:'none'}],{duration:700,easing:'cubic-bezier(.3,.7,.2,1)'})}
+ }
  for(const w of watch)w.takeRecords();
 }
 // the round buttons draw the page again, so put it in order again before it is seen
@@ -68,10 +85,11 @@ function count(){
 const cards=[],after=(place,fn)=>{cards.push({place,fn});cards.sort((a,b)=>a.place-b.place)};
 async function stop(next){
  if(!now)return;clearInterval(now.tick);if(!document.hidden)count();
- const p=now;now=null;sort(true);
+ const p=now;now=null;
  const about={id:p.id,who:p.who,seconds:Math.round(p.s)};tell('app:closed',{...about,next:next||null});
- if(next)return;
+ if(next)return sort(true);
  for(const c of cards)try{await c.fn(about)}catch(e){console.error(e)}
+ if(!now)sort(true,true);      // after the cards, so the icons can be seen moving to their new places
 }
 after(50,p=>{
  if(p.seconds<COUNTS)return;
@@ -90,7 +108,7 @@ rate.onclick=e=>{
  const v=+e.target.closest('[data-v]')?.dataset.v;if(!v)return;
  const{id,who}=rate.game;
  change(d=>{const r=mine(d,who)[id];r[v>0?'up':'down']++;r.vote=v;r.votes=[...r.votes||[],[Date.now(),v]].slice(-40)});
- rate.classList.add('done',v>0?'yes':'no');setTimeout(()=>{sort();rated()},650);
+ rate.classList.add('done',v>0?'yes':'no');setTimeout(rated,650);
 };
 
 // ---------- what everyone plays and likes, for the grown-ups ----------

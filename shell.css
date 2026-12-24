@@ -99,3 +99,6 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 #update svg{flex:none;width:30px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 #update b,#update small{display:block}#update b{font-size:20px;line-height:1.2}#update small{font-size:15px;line-height:1.3}
 #updatesay{margin:8px var(--g) 0;font-size:16px;color:#eef0ff}#updatesay[hidden]{display:none}
+/* This person's three most played games: family.js */
+#hall [data-rank]::before{content:attr(data-rank);position:absolute;left:5%;top:5%;z-index:2;width:32%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#ffc928;color:#0b0a1f;font-size:clamp(17px,2.4vw,26px);font-weight:800;line-height:1;box-shadow:0 0 0 2px #0b0a1f,0 2px 8px #0006}
+#hall #big [data-rank]::before{left:14px;top:14px;width:62px;font-size:36px}
