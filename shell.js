@@ -25,13 +25,15 @@ function play(id,el){
  const img=new Image;img.src=g.pic;img.alt='';if(g.pixel)img.className='pixel';
  frame=document.createElement('iframe');frame.title=g.name;frame.allow='autoplay; fullscreen';
  const f=frame,show=()=>{if(f!==frame||stage.classList.contains('on'))return;stage.classList.add('on');try{f.contentWindow.focus()}catch(e){}};
- frame.onload=()=>setTimeout(show,calm?0:260);
- frame.src='games/'+g.id+'/index.html?p='+Family.who();Family.start(id);window.clips?.stop();
+ // a game that has changed shows its film first (news/news.js); the game opens after it, or at once if there is none
+ const load=()=>{if(f!==frame)return;f.onload=()=>setTimeout(show,calm?0:260);f.src='games/'+g.id+'/index.html?p='+Family.who()};
+ Family.start(id);window.clips?.stop();
  const out=document.createElement('button');out.setAttribute('aria-label','Home');
  out.innerHTML='<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg></span>';out.onclick=()=>home();
  const pitch=document.createElement('div');pitch.id='pitch';pitch.append(frame);stage.append(pitch,img,out);stage.hidden=false;stage.offsetWidth;
  stage.style.clipPath='inset(0)';
  setTimeout(()=>{busy=false},500);
+ try{typeof News=='object'&&News.next(id)?News.before(id,stage,()=>soundReady()?sound:null).then(load,load):load()}catch(e){load()}
 }
 window.play=play;      // play(game id, the element pressed), for the add-ons
 function home(next){
