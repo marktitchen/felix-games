@@ -7,6 +7,7 @@ const list=(o,ids)=>(ids||Object.keys(o||{})).map(k=>+(o||{})[k]||0),one=v=>[+v|
 // key: the game's own save. get: its scores, one per level (0 is no score yet). low: smaller is better, like a race time.
 // levels: show the level's number. top: nobody can score more than this, so reaching it counts as winning. open: can it be played yet?
 const SCORES={
+ 'submerge':{key:'submerge-v1',get:s=>list(s.best),levels:1,open:(s,i)=>(s.stars||[])[i-1]>0},
  'numbeasts':{key:'numbeasts',get:s=>one(Object.keys(s.book||{}).length),top:26},      // beasts in the book
  'rift-beasts':{key:'rift-beasts',get:s=>one(Object.keys(s.book||{}).length),top:53},      // beasts in the book
  'tower-smash':{key:'tower-smash',get:s=>one(s.best)},
