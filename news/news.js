@@ -9,7 +9,7 @@ const pearl='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12"
 // at: when the film stops and the reward shows, in seconds (giftAt from voice.py). loop: no film was made, so show the game's short clip from the home screen.
 // gift: what is added to the game's own save (key), and how it looks. add() gets that save, or {} for somebody new, and changes it. Leave gift out to give a mystery sticker.
 const FILMS={
- 'rift-beasts':{name:'rift-beasts-1',at:9.88,gift:{key:'rift-beasts',n:50,icon:gem,label:'50 gems',add:s=>{s.own??={};s.team??=[];s.gems=(s.gems||0)+50}}},
+ 'rift-beasts':{name:'rift-beasts-2',at:9.28,gift:{key:'rift-beasts',n:50,icon:gem,label:'50 gems',add:s=>{s.own??={};s.team??=[];s.gems=(s.gems||0)+50}}},
  'numbeasts':{name:'numbeasts-1',at:10.32,gift:{key:'numbeasts',n:20,icon:pearl,label:'20 pearls',add:s=>{s.v??=1;s.own??={};s.sk??=[0,0,0,0,0,0];s.pearls=(s.pearls||0)+20}}},
  'neon-flip':{name:'neon-flip-1',at:10.16,gift:{key:'neon-flip',n:1,icon:'<img src="news/neon-flip-1.webp" alt="">',label:'A new character',add:s=>{s.gift=[...new Set([...s.gift||[],8])]}}},      // Pixel the ninja
 };
