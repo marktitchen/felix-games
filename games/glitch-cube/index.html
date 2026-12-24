@@ -159,8 +159,11 @@ h1{margin:0 auto 0 2px;font:400 clamp(30px,5.8vw,64px)/1 "Rubik Glitch","Chakra 
 self.IN_APP=1;      // the phone-gate offers "draw it sideways" only here, where shell.js can do it
 // The app has its own home button above every game, so the games' own "All games" links are hidden.
 // Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
-{const all=[];for(const k of['AudioContext','webkitAudioContext']){const A=self[k];if(A)self[k]=class extends A{constructor(...a){super(...a);all.push(this)}}}
-addEventListener('pagehide',()=>{for(const a of all)try{a.close()}catch(e){}try{speechSynthesis.cancel()}catch(e){}for(const m of document.querySelectorAll('audio,video'))m.pause()})}
+{const all=[];for(const k of['AudioContext','webkitAudioContext']){const A=self[k];if(A)self[k]=class extends A{constructor(...a){let g=null;try{g=parent!==self&&parent.giveSound?.()}catch(e){}if(g){all.push(g);return g}super(...a);all.push(this)}}}
+addEventListener('pagehide',()=>{for(const a of all)try{a.close().catch(()=>{})}catch(e){}try{speechSynthesis.cancel()}catch(e){}for(const m of document.querySelectorAll('audio,video'))m.pause()})}
+// iPhone and iPad allow sound only after a tap, and the tap that opened the game was outside this frame. So shell.js starts
+// a sound player on that tap and hands it over here, and the game's music plays at once instead of after one more tap.
+addEventListener('DOMContentLoaded',()=>{let n=0;const go=()=>{let r=0;try{r=parent!==self&&parent.soundReady?.()}catch(e){}if(r)dispatchEvent(new Event('app:sound'));else if(n++<60)setTimeout(go,50)};go()});
 // Inside the app, "All games" and links to other games go back through the app instead of opening a web page.
 document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#app-"]');if(!a)return;e.preventDefault();
  if(parent===self)location.href='../../';else parent.postMessage(a.hash.slice(1).replace(/^app-play-/,'app:play:').replace(/^app-home$/,'app:home'),location.origin)},true);
@@ -484,7 +487,7 @@ function silentModeFix(getPlayer,dropPlayer,wakePlayer){
       if(a===getPlayer()&&!document.hidden&&a.state=='running'&&a.currentTime==t0){try{a.close()}catch(e){}dropPlayer();wakePlayer()}},900);
   }
   playback();
-  for(const k of['touchend','pointerup','click','keydown'])addEventListener(k,unlock,true);
+  for(const k of['touchend','pointerup','click','keydown','app:sound'])addEventListener(k,unlock,true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clip?.pause()});
 }
 

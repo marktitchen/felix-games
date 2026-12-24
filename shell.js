@@ -5,9 +5,19 @@ const standalone=navigator.standalone===true||matchMedia('(display-mode:standalo
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let frame=null,from='inset(0)',busy=false;
 
+// iPhone and iPad allow sound only after a tap. The tap that opens a game starts a sound player here, and the game takes it
+// over as it loads (BRIDGE in build.py), so its music plays at once. A game makes its own if this one isn't running.
+let sound=null;
+const startSound=()=>{endSound();const A=window.AudioContext||window.webkitAudioContext;if(!A||navigator.userActivation?.isActive===false)return;
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{sound=new A({latencyHint:'interactive'});sound.resume().catch(()=>{})}catch(e){sound=null}};
+const endSound=()=>{try{sound?.close().catch(()=>{})}catch(e){}sound=null};
+window.soundReady=()=>sound?.state=='running';
+window.giveSound=()=>{if(!soundReady())return null;const a=sound;sound=null;return a};
+
 function play(id,el){
  const g=GAMES.find(g=>g.id==id);if(!g||busy||frame)return;
- busy=true;
+ busy=true;startSound();
  const b=el?.getBoundingClientRect();
  from=b?`inset(${Math.max(0,b.top)}px ${Math.max(0,innerWidth-b.right)}px ${Math.max(0,innerHeight-b.bottom)}px ${Math.max(0,b.left)}px round 28px)`:'inset(40% round 28px)';
  stage.className='';stage.style.cssText=`background:${g.bar};clip-path:${calm?'inset(0)':from}`;
@@ -29,7 +39,7 @@ function home(next){
  busy=true;const f=frame;try{screen.orientation.unlock()}catch(e){}
  try{f.contentWindow.dispatchEvent(new Event('pagehide'))}catch(e){}      // saves the drawing and stops all sound, see BRIDGE in build.py
  stage.style.opacity=0;
- setTimeout(()=>{f.remove();frame=null;stage.hidden=true;stage.innerHTML='';stage.style.cssText='';busy=false;window.clips?.start();Family.stop(next);if(next)play(next)},700);
+ setTimeout(()=>{f.remove();frame=null;stage.hidden=true;stage.innerHTML='';stage.style.cssText='';busy=false;endSound();window.clips?.start();Family.stop(next);if(next)play(next)},700);
 }
 hall.addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(b)play(b.dataset.play,b)});
 addEventListener('message',e=>{if(e.origin!==location.origin||!frame||e.source!==frame.contentWindow)return;

@@ -131,8 +131,11 @@ button:active,.sq:active{transform:scale(.93)}
 self.IN_APP=1;      // the phone-gate offers "draw it sideways" only here, where shell.js can do it
 // The app has its own home button above every game, so the games' own "All games" links are hidden.
 // Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
-{const all=[];for(const k of['AudioContext','webkitAudioContext']){const A=self[k];if(A)self[k]=class extends A{constructor(...a){super(...a);all.push(this)}}}
-addEventListener('pagehide',()=>{for(const a of all)try{a.close()}catch(e){}try{speechSynthesis.cancel()}catch(e){}for(const m of document.querySelectorAll('audio,video'))m.pause()})}
+{const all=[];for(const k of['AudioContext','webkitAudioContext']){const A=self[k];if(A)self[k]=class extends A{constructor(...a){let g=null;try{g=parent!==self&&parent.giveSound?.()}catch(e){}if(g){all.push(g);return g}super(...a);all.push(this)}}}
+addEventListener('pagehide',()=>{for(const a of all)try{a.close().catch(()=>{})}catch(e){}try{speechSynthesis.cancel()}catch(e){}for(const m of document.querySelectorAll('audio,video'))m.pause()})}
+// iPhone and iPad allow sound only after a tap, and the tap that opened the game was outside this frame. So shell.js starts
+// a sound player on that tap and hands it over here, and the game's music plays at once instead of after one more tap.
+addEventListener('DOMContentLoaded',()=>{let n=0;const go=()=>{let r=0;try{r=parent!==self&&parent.soundReady?.()}catch(e){}if(r)dispatchEvent(new Event('app:sound'));else if(n++<60)setTimeout(go,50)};go()});
 // Inside the app, "All games" and links to other games go back through the app instead of opening a web page.
 document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#app-"]');if(!a)return;e.preventDefault();
  if(parent===self)location.href='../../';else parent.postMessage(a.hash.slice(1).replace(/^app-play-/,'app:play:').replace(/^app-home$/,'app:home'),location.origin)},true);
@@ -610,6 +613,8 @@ if(!open(save.at))save.at=1;
 
 /* ---------- sound ---------- */
 let ac=null,out,mus,sfx,roll=null;
+// Fetches and unpacks a sound file as the page opens, before any tap, so it can play the moment sound is allowed.
+const early={},soundFile=u=>early[u]??=(async()=>{const r=await fetch(u);if(!r.ok)throw 0;const b=await r.arrayBuffer(),o=new(self.OfflineAudioContext||self.webkitOfflineAudioContext)(2,1,48000);return new Promise((ok,no)=>{const p=o.decodeAudioData(b,ok,no);if(p?.catch)p.catch(no)})})().catch(e=>{delete early[u];throw e}),soundFiles=(...a)=>a.forEach(u=>soundFile(u).catch(()=>{}));
 function wake(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A;out=ac.createDynamicsCompressor();out.threshold.value=-9;out.ratio.value=6;out.connect(ac.destination);mus=ac.createGain();mus.gain.value=save.mute?0:.6;mus.connect(out);sfx=ac.createGain();sfx.gain.value=.8;sfx.connect(out);
   const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);let q=0;for(let i=0;i<n;i++){q=q*.96+(R()*2-1)*.04;a[i]=q*6}const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;s.loop=true;f.type='bandpass';f.Q.value=.8;f.frequency.value=120;g.gain.value=0;s.connect(f);f.connect(g);g.connect(out);s.start();roll={f,g};music()}
  if(ac.state!='running')ac.resume().catch(()=>{})}
@@ -636,7 +641,7 @@ function silentModeFix(getPlayer,dropPlayer,wakePlayer){
       if(a===getPlayer()&&!document.hidden&&a.state=='running'&&a.currentTime==t0){try{a.close()}catch(e){}dropPlayer();wakePlayer()}},900);
   }
   playback();
-  for(const k of['touchend','pointerup','click','keydown'])addEventListener(k,unlock,true);
+  for(const k of['touchend','pointerup','click','keydown','app:sound'])addEventListener(k,unlock,true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clip?.pause()});
 }
 silentModeFix(()=>ac,()=>{ac=null;roll=null;song.src=null;song.buf={}},wake);
@@ -647,7 +652,7 @@ const FX={coin(k){tone(880*Math.pow(1.0595,Math.min(k,19)),.12,{v:.13});tone(176
  fall(){tone(700,.8,{to:90,v:.16})},flag(){[659,880,1319].forEach((f,i)=>tone(f,.25,{at:i*.07,v:.15}))},win(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.4,{at:i*.1,v:.2}))},boom(){noise(1,.9,900,60);tone(110,.8,{to:30,type:'sine',v:.5})},tap(){tone(620,.07,{v:.12})},no(){tone(200,.15,{type:'square',v:.07});tone(150,.2,{at:.12,type:'square',v:.07})},buy(){[784,988,1175,1568].forEach((f,i)=>tone(f,.3,{at:i*.08,v:.18}))}};
 // voice.mp3 holds every spoken line back to back. CLIPS: name -> [first byte, length]
 const CLIPS={"start":[0,38242],"slow":[38242,22986],"tricky":[61228,20270],"nice":[81498,24867],"smooth":[106365,14627],"run":[120992,14000],"legend":[134992,8776],"perfect":[143768,26121],"gems":[169889,19016],"unstop":[188905,12746],"ball":[201651,14627],"more":[216278,17762],"hard":[234040,27375],"city":[261415,11492],"block":[272907,12119],"reef":[285026,14000],"space":[299026,12119],"circus":[311145,12746],"fire":[323891,10656],"skip":[334547,24867],"ice":[359414,12746],"temple":[372160,14000],"cyber":[386160,13373],"storm":[399533,14627]},packSize=Math.max(0,...Object.values(CLIPS).map(c=>c[0]+c[1]));  // a copy can gain a tag at its front, so count from the end
-let pack=null,voice=null,vturn=0;const getPack=()=>pack??=fetch('voice.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{pack=null;return null});
+let pack=null,voice=null,vturn=0;const getPack=()=>pack??=fetch('voice.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{pack=null;return null});getPack();
 const decode=b=>new Promise((ok,no)=>{const p=ac.decodeAudioData(b,ok,no);if(p?.catch)p.catch(no)});
 const hush=()=>{vturn++;try{voice?.stop()}catch(e){}voice=null};
 async function say(k){const c=CLIPS[k];hush();const my=vturn;if(!ac||!c)return;const all=await getPack();if(!all||my!=vturn||!ac)return;const o=all.byteLength-packSize;
@@ -655,8 +660,8 @@ async function say(k){const c=CLIPS[k];hush();const my=vturn;if(!ac||!c)return;c
 const once=k=>{if(save.told[k])return;save.told[k]=1;store();say(k)};
 // Each track has a click just before its first beat. It goes round on a whole number of bars.
 const song={id:'',src:null,g:null,t0:0,buf:{}};
-async function music(){if(!ac)return;const id=PLACES[G.k].song;if(song.id==id&&song.src)return;stopMusic();song.id=id;const A=ac;let b=song.buf[id];
- if(!b){try{b=await decode(await(await fetch('music/'+id+'.mp3')).arrayBuffer())}catch(e){if(song.id==id)song.id='';return}if(ac!=A)return;song.buf={[id]:b}}
+async function music(){const id=PLACES[G.k].song;if(!ac){soundFiles('music/'+id+'.mp3');return}if(song.id==id&&song.src)return;stopMusic();song.id=id;const A=ac;let b=song.buf[id];
+ if(!b){try{b=await soundFile('music/'+id+'.mp3');delete early['music/'+id+'.mp3']}catch(e){if(song.id==id)song.id='';return}if(ac!=A)return;song.buf={[id]:b}}
  if(song.id!=id||song.src)return;const x=b.getChannelData(0),n=Math.min(x.length,b.sampleRate);let i=0;while(i<n&&Math.abs(x[i])<.3)i++;const zero=(i<n?i/b.sampleRate:.05)+.19993,[,,,bpm,beats]=SONG[id],s=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime+.05;s.buffer=b;s.loop=true;s.loopStart=zero;s.loopEnd=Math.min(b.duration,zero+beats*60/bpm);s.connect(g);g.connect(mus);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.6);s.start(t,zero);song.src=s;song.g=g;song.t0=t;song.bpm=bpm}
 function stopMusic(){const s=song.src;song.src=null;song.id='';if(s&&ac)try{song.g.gain.setTargetAtTime(0,ac.currentTime,.12);s.stop(ac.currentTime+.6)}catch(e){}}
 

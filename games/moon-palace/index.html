@@ -129,8 +129,11 @@ h1{font-size:clamp(60px,9.4vw,128px);text-shadow:0 .035em 0 #6fb0ff,0 .075em 0 #
 self.IN_APP=1;      // the phone-gate offers "draw it sideways" only here, where shell.js can do it
 // The app has its own home button above every game, so the games' own "All games" links are hidden.
 // Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
-{const all=[];for(const k of['AudioContext','webkitAudioContext']){const A=self[k];if(A)self[k]=class extends A{constructor(...a){super(...a);all.push(this)}}}
-addEventListener('pagehide',()=>{for(const a of all)try{a.close()}catch(e){}try{speechSynthesis.cancel()}catch(e){}for(const m of document.querySelectorAll('audio,video'))m.pause()})}
+{const all=[];for(const k of['AudioContext','webkitAudioContext']){const A=self[k];if(A)self[k]=class extends A{constructor(...a){let g=null;try{g=parent!==self&&parent.giveSound?.()}catch(e){}if(g){all.push(g);return g}super(...a);all.push(this)}}}
+addEventListener('pagehide',()=>{for(const a of all)try{a.close().catch(()=>{})}catch(e){}try{speechSynthesis.cancel()}catch(e){}for(const m of document.querySelectorAll('audio,video'))m.pause()})}
+// iPhone and iPad allow sound only after a tap, and the tap that opened the game was outside this frame. So shell.js starts
+// a sound player on that tap and hands it over here, and the game's music plays at once instead of after one more tap.
+addEventListener('DOMContentLoaded',()=>{let n=0;const go=()=>{let r=0;try{r=parent!==self&&parent.soundReady?.()}catch(e){}if(r)dispatchEvent(new Event('app:sound'));else if(n++<60)setTimeout(go,50)};go()});
 // Inside the app, "All games" and links to other games go back through the app instead of opening a web page.
 document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#app-"]');if(!a)return;e.preventDefault();
  if(parent===self)location.href='../../';else parent.postMessage(a.hash.slice(1).replace(/^app-play-/,'app:play:').replace(/^app-home$/,'app:home'),location.origin)},true);
@@ -605,10 +608,13 @@ function cage(x,y){const f=G.fox;if(!f.free){glow(c,x,y-20,46,'#2f7fe0',.6);c.dr
 // ---------- sound: effects are made on the spot, the two tunes come from files ----------
 const LOOPS={palace:[12,60,.4],duel:[0,44.571,.38]}; // loop start, loop end, loudness
 let ac=null,out,mus,sfx,noise,songs={},files={},want_='';
+// Fetches and unpacks a sound file as the page opens, before any tap, so it can play the moment sound is allowed.
+const early={},soundFile=u=>early[u]??=(async()=>{const r=await fetch(u);if(!r.ok)throw 0;const b=await r.arrayBuffer(),o=new(self.OfflineAudioContext||self.webkitOfflineAudioContext)(2,1,48000);return new Promise((ok,no)=>{const p=o.decodeAudioData(b,ok,no);if(p?.catch)p.catch(no)})})().catch(e=>{delete early[u];throw e}),soundFiles=(...a)=>a.forEach(u=>soundFile(u).catch(()=>{}));
+soundFiles('music/palace.mp3','music/duel.mp3');
 function wake(){if(!ac){const A=self.AudioContext||self.webkitAudioContext;if(!A)return;ac=new A;out=ac.createDynamicsCompressor();out.threshold.value=-12;out.ratio.value=5;out.connect(ac.destination);
   mus=ac.createGain();mus.gain.value=1;mus.connect(out);sfx=ac.createGain();sfx.gain.value=.8;const wet=ac.createDelay(.5),fb=ac.createGain(),wl=ac.createGain();wet.delayTime.value=.17;fb.gain.value=.3;wl.gain.value=.22;sfx.connect(out);sfx.connect(wet);wet.connect(fb);fb.connect(wet);wet.connect(wl);wl.connect(out);songs={};
   noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  for(const n in LOOPS)if(!files[n])fetch(`music/${n}.mp3`).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>{files[n]=b}).catch(()=>{})}
+  for(const n in LOOPS)if(!files[n])soundFile(`music/${n}.mp3`).then(b=>{files[n]=b}).catch(()=>{})}
  if(ac.state!='running')ac.resume().catch(()=>{})}
 function silentModeFix(getPlayer,dropPlayer,wakePlayer){
   const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
@@ -632,7 +638,7 @@ function silentModeFix(getPlayer,dropPlayer,wakePlayer){
       if(a===getPlayer()&&!document.hidden&&a.state=='running'&&a.currentTime==t0){try{a.close()}catch(e){}dropPlayer();wakePlayer()}},900);
   }
   playback();
-  for(const k of['touchend','pointerup','click','keydown'])addEventListener(k,unlock,true);
+  for(const k of['touchend','pointerup','click','keydown','app:sound'])addEventListener(k,unlock,true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clip?.pause()});
 }
 

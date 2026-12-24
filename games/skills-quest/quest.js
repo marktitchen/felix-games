@@ -210,7 +210,7 @@ function silentModeFix(getPlayer,dropPlayer,wakePlayer){
       if(a===getPlayer()&&!document.hidden&&a.state=='running'&&a.currentTime==t0){try{a.close()}catch(e){}dropPlayer();wakePlayer()}},900);
   }
   playback();
-  for(const k of['touchend','pointerup','click','keydown'])addEventListener(k,unlock,true);
+  for(const k of['touchend','pointerup','click','keydown','app:sound'])addEventListener(k,unlock,true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clip?.pause()});
 }
 

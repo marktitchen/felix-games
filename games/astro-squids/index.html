@@ -180,8 +180,11 @@ body:not(.t) #btn{gap:16px}body:not(.t) #bl{width:104px;height:104px;font-size:2
 self.IN_APP=1;      // the phone-gate offers "draw it sideways" only here, where shell.js can do it
 // The app has its own home button above every game, so the games' own "All games" links are hidden.
 // Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
-{const all=[];for(const k of['AudioContext','webkitAudioContext']){const A=self[k];if(A)self[k]=class extends A{constructor(...a){super(...a);all.push(this)}}}
-addEventListener('pagehide',()=>{for(const a of all)try{a.close()}catch(e){}try{speechSynthesis.cancel()}catch(e){}for(const m of document.querySelectorAll('audio,video'))m.pause()})}
+{const all=[];for(const k of['AudioContext','webkitAudioContext']){const A=self[k];if(A)self[k]=class extends A{constructor(...a){let g=null;try{g=parent!==self&&parent.giveSound?.()}catch(e){}if(g){all.push(g);return g}super(...a);all.push(this)}}}
+addEventListener('pagehide',()=>{for(const a of all)try{a.close().catch(()=>{})}catch(e){}try{speechSynthesis.cancel()}catch(e){}for(const m of document.querySelectorAll('audio,video'))m.pause()})}
+// iPhone and iPad allow sound only after a tap, and the tap that opened the game was outside this frame. So shell.js starts
+// a sound player on that tap and hands it over here, and the game's music plays at once instead of after one more tap.
+addEventListener('DOMContentLoaded',()=>{let n=0;const go=()=>{let r=0;try{r=parent!==self&&parent.soundReady?.()}catch(e){}if(r)dispatchEvent(new Event('app:sound'));else if(n++<60)setTimeout(go,50)};go()});
 // Inside the app, "All games" and links to other games go back through the app instead of opening a web page.
 document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#app-"]');if(!a)return;e.preventDefault();
  if(parent===self)location.href='../../';else parent.postMessage(a.hash.slice(1).replace(/^app-play-/,'app:play:').replace(/^app-home$/,'app:home'),location.origin)},true);
@@ -356,7 +359,7 @@ function silentClip(){if(!IOS)return;
 function unlock(){playback();silentClip();wake();if(!ac||checking)return;
  const a=ac,t0=a.currentTime;checking=setTimeout(()=>{checking=0; // a stuck player is thrown away; the next tap makes a new one
   if(a===ac&&!document.hidden&&a.state=='running'&&a.currentTime==t0){try{a.close()}catch(e){}ac=null}},900)}
-for(const ev of['touchend','pointerup','click','keydown'])addEventListener(ev,unlock,true);
+for(const ev of['touchend','pointerup','click','keydown','app:sound'])addEventListener(ev,unlock,true);
 const wake=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});nextBeat=0;for(const k in last)delete last[k];out=ac.createGain();out.gain.value=save.mute?0:.5;out.connect(ac.destination);mus=ac.createGain();mus.gain.value=.32;mus.connect(out);nbuf=ac.createBuffer(1,ac.sampleRate*.6,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}if(ac.state!='running')ac.resume().catch(()=>{})}catch(e){}};
 const tone=(f,to,len,v=.2,type='square',at=0,bus)=>{if(!ac||save.mute)return;const t=ac.currentTime+at,o=ac.createOscillator(),n=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,to),t+len);n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(n).connect(bus||out);o.start(t);o.stop(t+len+.02)};
 const hiss=(len,v,f,to=f)=>{if(!ac||save.mute)return;const t=ac.currentTime,s=ac.createBufferSource(),q=ac.createBiquadFilter(),n=ac.createGain();s.buffer=nbuf;q.type='lowpass';q.frequency.setValueAtTime(f,t);q.frequency.exponentialRampToValueAtTime(to,t+len);n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(q).connect(n).connect(out);s.start(t,0,len+.02)};

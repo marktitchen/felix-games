@@ -126,8 +126,11 @@ h1{margin:0 auto 0 4px;font-size:clamp(30px,6vw,58px);line-height:1;font-weight:
 self.IN_APP=1;      // the phone-gate offers "draw it sideways" only here, where shell.js can do it
 // The app has its own home button above every game, so the games' own "All games" links are hidden.
 // Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
-{const all=[];for(const k of['AudioContext','webkitAudioContext']){const A=self[k];if(A)self[k]=class extends A{constructor(...a){super(...a);all.push(this)}}}
-addEventListener('pagehide',()=>{for(const a of all)try{a.close()}catch(e){}try{speechSynthesis.cancel()}catch(e){}for(const m of document.querySelectorAll('audio,video'))m.pause()})}
+{const all=[];for(const k of['AudioContext','webkitAudioContext']){const A=self[k];if(A)self[k]=class extends A{constructor(...a){let g=null;try{g=parent!==self&&parent.giveSound?.()}catch(e){}if(g){all.push(g);return g}super(...a);all.push(this)}}}
+addEventListener('pagehide',()=>{for(const a of all)try{a.close().catch(()=>{})}catch(e){}try{speechSynthesis.cancel()}catch(e){}for(const m of document.querySelectorAll('audio,video'))m.pause()})}
+// iPhone and iPad allow sound only after a tap, and the tap that opened the game was outside this frame. So shell.js starts
+// a sound player on that tap and hands it over here, and the game's music plays at once instead of after one more tap.
+addEventListener('DOMContentLoaded',()=>{let n=0;const go=()=>{let r=0;try{r=parent!==self&&parent.soundReady?.()}catch(e){}if(r)dispatchEvent(new Event('app:sound'));else if(n++<60)setTimeout(go,50)};go()});
 // Inside the app, "All games" and links to other games go back through the app instead of opening a web page.
 document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#app-"]');if(!a)return;e.preventDefault();
  if(parent===self)location.href='../../';else parent.postMessage(a.hash.slice(1).replace(/^app-play-/,'app:play:').replace(/^app-home$/,'app:home'),location.origin)},true);
@@ -265,6 +268,9 @@ const CLUBS=[{n:'Reef Club',song:'letsbounce',a:'#0d3f9e',b:'#0a1448',l:'#38c8ff
 
 // ---------- sound ----------
 let ac,out,mus,hp,lp,ana,vox,bins;
+// Fetches and unpacks a sound file as the page opens, before any tap, so it can play the moment sound is allowed.
+const early={},soundFile=u=>early[u]??=(async()=>{const r=await fetch(u);if(!r.ok)throw 0;const b=await r.arrayBuffer(),o=new(self.OfflineAudioContext||self.webkitOfflineAudioContext)(2,1,48000);return new Promise((ok,no)=>{const p=o.decodeAudioData(b,ok,no);if(p?.catch)p.catch(no)})})().catch(e=>{delete early[u];throw e}),soundFiles=(...a)=>a.forEach(u=>soundFile(u).catch(()=>{}));
+soundFiles('music/letsbounce.mp3');
 function wake(){if(!ac){try{ac=new(window.AudioContext||webkitAudioContext)();out=ac.createGain();out.gain.value=save.mute?0:.75;const lim=ac.createDynamicsCompressor();lim.threshold.value=-10;lim.ratio.value=10;out.connect(lim);lim.connect(ac.destination);
  mus=ac.createGain();mus.gain.value=.62;hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=10;lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=G?20000:520;ana=ac.createAnalyser();ana.fftSize=512;ana.smoothingTimeConstant=.72;bins=new Uint8Array(256);mus.connect(hp);hp.connect(lp);lp.connect(ana);ana.connect(out);
  vox=ac.createGain();vox.gain.value=1.7;vox.connect(out);noiseBuf=null;playSong(song.want||'letsbounce')}catch(e){return}}if(ac.state!='running'&&!paused())ac.resume().catch(()=>{})}
@@ -291,7 +297,7 @@ function silentModeFix(getPlayer,dropPlayer,wakePlayer){
       if(a===getPlayer()&&!document.hidden&&a.state=='running'&&a.currentTime==t0){try{a.close()}catch(e){}dropPlayer();wakePlayer()}},900);
   }
   playback();
-  for(const k of['touchend','pointerup','click','keydown'])addEventListener(k,unlock,true);
+  for(const k of['touchend','pointerup','click','keydown','app:sound'])addEventListener(k,unlock,true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clip?.pause()});
 }
 let noiseBuf=null;
@@ -308,12 +314,11 @@ const sfx={move:()=>tone(330,.04,{v:.09,type:'triangle'}),turn:()=>tone(520,.07,
  zap:()=>{for(let i=0;i<5;i++)tone(rand(900,2600),.05,{at:i*.03,type:'sawtooth',v:.08,to:300})},free:()=>[72,76,79,84].forEach((n,i)=>tone(N(n),.18,{at:i*.06,v:.17,type:'triangle'})),clang:()=>{tone(1250,.3,{v:.13,type:'square',to:1180});tone(1870,.25,{v:.09})},
  rise:()=>{tone(70,.4,{to:130,type:'sawtooth',v:.2});hiss(.35,{f:300,v:.3})},win:()=>[0,7,12,16,19,24].forEach((n,i)=>tone(N(60+n),.5,{at:i*.08,type:'sawtooth',v:.11})),lose:()=>tone(420,1,{to:38,type:'sawtooth',v:.22}),pad:i=>tone(N(57+[0,3,5,7,10,12,15,17][i%8]),.25,{type:'sawtooth',v:.14})};
 // Each track has a click just before its first beat, which gives the exact start whatever the player adds at the front.
-const song={want:'',id:'',buf:null,src:null,zero:0,t0:0,bytes:{}};
-const bytes=id=>song.bytes[id]??=fetch('music/'+id+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{delete song.bytes[id];throw e});
+const song={want:'',id:'',buf:null,src:null,zero:0,t0:0};
 const decode=b=>new Promise((ok,no)=>{const p=ac.decodeAudioData(b,ok,no);if(p?.catch)p.catch(no)});
 async function playSong(id){
  song.want=id;if(!ac||song.id==id&&song.src)return;const my=ac;
- try{const by=await bytes(id);if(song.want!=id||ac!=my)return;const b=await decode(by.slice(0));if(song.want!=id||ac!=my||song.id==id&&song.src)return;
+ try{const b=await soundFile('music/'+id+'.mp3');delete early['music/'+id+'.mp3'];if(song.want!=id||ac!=my||song.id==id&&song.src)return;
   const x=b.getChannelData(0);let i=0;const n=Math.min(x.length,b.sampleRate);while(i<n&&Math.abs(x[i])<.3)i++;
   try{song.src?.stop()}catch(e){}const bpm=SONG[id][2],z=(i<n?i/b.sampleRate:.05007)+.19993,s=ac.createBufferSource(),len=Math.floor((b.duration-z-.5)*bpm/60/16)*16*60/bpm;
   s.buffer=b;s.loop=true;s.loopStart=z;s.loopEnd=z+len;s.connect(mus);song.t0=ac.currentTime+.04;s.start(song.t0,z);song.src=s;song.id=id}catch(e){}}

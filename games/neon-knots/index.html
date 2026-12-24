@@ -132,8 +132,11 @@ h1{margin:0 auto 0 6px;font-size:clamp(34px,5.4vw,58px);line-height:1;font-weigh
 self.IN_APP=1;      // the phone-gate offers "draw it sideways" only here, where shell.js can do it
 // The app has its own home button above every game, so the games' own "All games" links are hidden.
 // Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
-{const all=[];for(const k of['AudioContext','webkitAudioContext']){const A=self[k];if(A)self[k]=class extends A{constructor(...a){super(...a);all.push(this)}}}
-addEventListener('pagehide',()=>{for(const a of all)try{a.close()}catch(e){}try{speechSynthesis.cancel()}catch(e){}for(const m of document.querySelectorAll('audio,video'))m.pause()})}
+{const all=[];for(const k of['AudioContext','webkitAudioContext']){const A=self[k];if(A)self[k]=class extends A{constructor(...a){let g=null;try{g=parent!==self&&parent.giveSound?.()}catch(e){}if(g){all.push(g);return g}super(...a);all.push(this)}}}
+addEventListener('pagehide',()=>{for(const a of all)try{a.close().catch(()=>{})}catch(e){}try{speechSynthesis.cancel()}catch(e){}for(const m of document.querySelectorAll('audio,video'))m.pause()})}
+// iPhone and iPad allow sound only after a tap, and the tap that opened the game was outside this frame. So shell.js starts
+// a sound player on that tap and hands it over here, and the game's music plays at once instead of after one more tap.
+addEventListener('DOMContentLoaded',()=>{let n=0;const go=()=>{let r=0;try{r=parent!==self&&parent.soundReady?.()}catch(e){}if(r)dispatchEvent(new Event('app:sound'));else if(n++<60)setTimeout(go,50)};go()});
 // Inside the app, "All games" and links to other games go back through the app instead of opening a web page.
 document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#app-"]');if(!a)return;e.preventDefault();
  if(parent===self)location.href='../../';else parent.postMessage(a.hash.slice(1).replace(/^app-play-/,'app:play:').replace(/^app-home$/,'app:home'),location.origin)},true);
@@ -348,7 +351,7 @@ function wake(){
  if(!ac){try{ac=new(window.AudioContext||webkitAudioContext)()}catch(e){return}
   out=ac.createGain();out.gain.value=.55;out.connect(ac.destination);
   echo=ac.createDelay(1);echo.delayTime.value=.36;const f=ac.createGain(),l=ac.createBiquadFilter();f.gain.value=.42;l.type='lowpass';l.frequency.value=1900;echo.connect(l);l.connect(f);f.connect(echo);l.connect(out);
-  pad=ac.createBiquadFilter();pad.type='lowpass';pad.frequency.value=850;pad.connect(out);chordAt=0}
+  pad=ac.createBiquadFilter();pad.type='lowpass';pad.frequency.value=850;pad.connect(out);chordAt=0;ac.onstatechange=()=>music()}
  if(ac.state!='running')ac.resume().catch(()=>{})}
 function silentModeFix(getPlayer,dropPlayer,wakePlayer){
   const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
@@ -372,7 +375,7 @@ function silentModeFix(getPlayer,dropPlayer,wakePlayer){
       if(a===getPlayer()&&!document.hidden&&a.state=='running'&&a.currentTime==t0){try{a.close()}catch(e){}dropPlayer();wakePlayer()}},900);
   }
   playback();
-  for(const k of['touchend','pointerup','click','keydown'])addEventListener(k,unlock,true);
+  for(const k of['touchend','pointerup','click','keydown','app:sound'])addEventListener(k,unlock,true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clip?.pause()});
 }
 silentModeFix(()=>ac,()=>{ac=null},wake);
@@ -387,9 +390,10 @@ const CHORDS=[[110,164.800,261.600,392,493.900],[87.300,130.800,220,329.600,392]
 function music(){                                         // slow chords that fade into each other
  if(!ac||ac.state!='running'||save.mute||document.hidden)return;
  const now=ac.currentTime;if(now<chordAt-1.500)return;
- const t=Math.max(now+.05,chordAt),len=8.500;chordAt=t+len;
+ const t=Math.max(now+.05,chordAt),len=8.500,up=chordAt?3:.4;     // the first chord comes in at once
+ chordAt=t+len;
  const c=CHORDS[chordNo++%CHORDS.length];
- c.forEach((f,i)=>{for(const cents of[-6,6]){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;o.detune.value=cents;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.042/(1+i*.25),t+3);g.gain.setValueAtTime(.042/(1+i*.25),t+len-1);g.gain.linearRampToValueAtTime(0,t+len+3);o.connect(g);g.connect(pad);o.start(t);o.stop(t+len+3.100)}});
+ c.forEach((f,i)=>{for(const cents of[-6,6]){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;o.detune.value=cents;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.042/(1+i*.25),t+up);g.gain.setValueAtTime(.042/(1+i*.25),t+len-1);g.gain.linearRampToValueAtTime(0,t+len+3);o.connect(g);g.connect(pad);o.start(t);o.stop(t+len+3.100)}});
  for(let i=0;i<5;i++)if(Math.random()<.6)note(c[2+(Math.random()*3|0)]*2,{at:t-now+1+i*1.450,v:.028,d:2.400})}
 setInterval(music,700);
 const MUTE=on=>`<svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" fill="currentColor"/>${on?'<path d="M16 9.500l5 5M21 9.500l-5 5"/>':'<path d="M15.500 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/>'}</svg>`;

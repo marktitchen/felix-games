@@ -118,8 +118,11 @@ svg{display:block;fill:currentColor}
 self.IN_APP=1;      // the phone-gate offers "draw it sideways" only here, where shell.js can do it
 // The app has its own home button above every game, so the games' own "All games" links are hidden.
 // Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
-{const all=[];for(const k of['AudioContext','webkitAudioContext']){const A=self[k];if(A)self[k]=class extends A{constructor(...a){super(...a);all.push(this)}}}
-addEventListener('pagehide',()=>{for(const a of all)try{a.close()}catch(e){}try{speechSynthesis.cancel()}catch(e){}for(const m of document.querySelectorAll('audio,video'))m.pause()})}
+{const all=[];for(const k of['AudioContext','webkitAudioContext']){const A=self[k];if(A)self[k]=class extends A{constructor(...a){let g=null;try{g=parent!==self&&parent.giveSound?.()}catch(e){}if(g){all.push(g);return g}super(...a);all.push(this)}}}
+addEventListener('pagehide',()=>{for(const a of all)try{a.close().catch(()=>{})}catch(e){}try{speechSynthesis.cancel()}catch(e){}for(const m of document.querySelectorAll('audio,video'))m.pause()})}
+// iPhone and iPad allow sound only after a tap, and the tap that opened the game was outside this frame. So shell.js starts
+// a sound player on that tap and hands it over here, and the game's music plays at once instead of after one more tap.
+addEventListener('DOMContentLoaded',()=>{let n=0;const go=()=>{let r=0;try{r=parent!==self&&parent.soundReady?.()}catch(e){}if(r)dispatchEvent(new Event('app:sound'));else if(n++<60)setTimeout(go,50)};go()});
 // Inside the app, "All games" and links to other games go back through the app instead of opening a web page.
 document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#app-"]');if(!a)return;e.preventDefault();
  if(parent===self)location.href='../../';else parent.postMessage(a.hash.slice(1).replace(/^app-play-/,'app:play:').replace(/^app-home$/,'app:home'),location.origin)},true);
@@ -450,11 +453,13 @@ function moveBits(){ticks++;for(let i=bits.length;i--;){const b=bits[i];b.x+=b.v
 // ---------- sound ----------
 let ac=null,out,mus,sfx,noise,files={},song=null,songId='',talk=null;
 const SONG={kungfu:139.995,temple:127.995,ascend:130.005,utopia:126.995},TUNE=['kungfu','temple','ascend','kungfu','temple','ascend'];
+// Fetches and unpacks a sound file as the page opens, before any tap, so it can play the moment sound is allowed.
+const early={},soundFile=u=>early[u]??=(async()=>{const r=await fetch(u);if(!r.ok)throw 0;const b=await r.arrayBuffer(),o=new(self.OfflineAudioContext||self.webkitOfflineAudioContext)(2,1,48000);return new Promise((ok,no)=>{const p=o.decodeAudioData(b,ok,no);if(p?.catch)p.catch(no)})})().catch(e=>{delete early[u];throw e}),soundFiles=(...a)=>a.forEach(u=>soundFile(u).catch(()=>{}));
 function wake(){if(!ac){const A=self.AudioContext||self.webkitAudioContext;if(!A)return;ac=new A;out=ac.createDynamicsCompressor();out.threshold.value=-10;out.ratio.value=6;out.connect(ac.destination);
   mus=ac.createGain();mus.gain.value=0;mus.connect(out);sfx=ac.createGain();sfx.gain.value=.8;sfx.connect(out);song=null;songId='';
   noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;grab('voice','voice.mp3');tune()}
  if(ac.state!='running')ac.resume().catch(()=>{})}
-const asked={};function grab(n,u){if(files[n]||asked[n])return;asked[n]=1;fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).then(b=>{files[n]=b;delete asked[n];tune()}).catch(()=>{delete asked[n]})}
+const asked={};function grab(n,u){if(files[n]||asked[n])return;asked[n]=1;soundFile(u).then(b=>{files[n]=b;delete asked[n];tune()}).catch(()=>{delete asked[n]})}
 // iPhone and iPad mute Web Audio in silent mode; this gets round it.
 function silentModeFix(getPlayer,dropPlayer,wakePlayer){
   const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
@@ -478,7 +483,7 @@ function silentModeFix(getPlayer,dropPlayer,wakePlayer){
       if(a===getPlayer()&&!document.hidden&&a.state=='running'&&a.currentTime==t0){try{a.close()}catch(e){}dropPlayer();wakePlayer()}},900);
   }
   playback();
-  for(const k of['touchend','pointerup','click','keydown'])addEventListener(k,unlock,true);
+  for(const k of['touchend','pointerup','click','keydown','app:sound'])addEventListener(k,unlock,true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clip?.pause()});
 }
 silentModeFix(()=>ac,()=>{ac=null},wake);
@@ -519,7 +524,7 @@ function list(){$('towers').innerHTML=TOWERS.map((T,w)=>`<div class="tw" style="
  [...$('towers').children].forEach((d,w)=>{const id=TOWERS[w].id,f=BIG[id].idle,c=d.firstChild.getContext('2d'),q=FACE[id];c.imageSmoothingEnabled=false;c.drawImage(IMG[id],f[0]+q[0]-6,q[1],56,50,0,0,56,50)});
  for(const b of $('hard').children)b.setAttribute('aria-pressed',+b.dataset.h==save.hard);$('mute').classList.toggle('off',save.mute)}
 const show=(...on)=>{for(const k of['menu','play','hud','pause','end','credits'])$(k).hidden=!on.includes(k)};
-function menu(){g.mode='menu';g.paused=false;letGo();bits=[];pops=[];g.n=Math.min(N-1,upto());g.S=newStage(g.n,0,3);size();cam=camTo({...g.S,p:{y:-9e3}});show('menu');list();tune()}
+function menu(){g.mode='menu';g.paused=false;letGo();bits=[];pops=[];g.n=Math.min(N-1,upto());g.S=newStage(g.n,0,3);size();cam=camTo({...g.S,p:{y:-9e3}});show('menu');list();tune();for(const n of['utopia',TUNE[g.n/3|0]])grab(n,'music/'+n+'.mp3');grab('voice','voice.mp3')}
 function begin(n,again){wake();if(n!=g.n||!again)g.tries=0;g.n=n;g.S=newStage(n,save.hard,1+(R()*1e6|0));g.mode='play';g.paused=false;g.won=0;bits=[];pops=[];shake=flash=0;letGo();size();const S=g.S,a=camTo({...S,p:{y:-9e3}}),b=camTo(S);g.intro=again||Math.abs(a-b)<8?0:120;g.from=a;g.to=b;cam=g.intro?a:b;show('play','hud');hud(1);document.activeElement?.blur();tune();if(!again)brief(S);g.shown=0}
 /** One short tip for each new thing, the first time it turns up; after that only on a fresh start of the stage. */
 const TIP={0:'run',2:'fuse',3:'fast',4:'lift',6:'ice',7:'crumb',9:'jug',10:'spring',13:'lava',15:'cube',16:'flick'};
