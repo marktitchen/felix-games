@@ -136,7 +136,7 @@ const FILES={
 "games/last-signal/garden.jpg": "887f500396",
 "games/last-signal/hall.jpg": "a7a318e6d6",
 "games/last-signal/hull.jpg": "153f8b1a37",
-"games/last-signal/index.html": "8bc27e7b57",
+"games/last-signal/index.html": "e07fc88924",
 "games/last-signal/signal.jpg": "39f6ea574e",
 "games/last-signal/title.jpg": "00eca766b2",
 "games/lightning-fists/art/bg-castle.png": "3bb240051b",
