@@ -115,6 +115,9 @@ svg{display:block;fill:currentColor}
 // Mum and Dad save under their own names; Felix's saves keep the plain ones. See family.js
 {const p=new URLSearchParams(location.search).get('p');if(p=='mum'||p=='dad')for(const[P,fs]of[[Storage.prototype,['getItem','setItem','removeItem']],[IDBFactory.prototype,['open','deleteDatabase']]])
  for(const f of fs){const o=P[f];P[f]=function(k,...a){return o.call(this,p+':'+k,...a)}}}
+// Praise uses the name of whoever is playing: NAMED swaps in the clips recorded for Mum and Dad (see names() in build.py).
+self.PLAYER={mum:'Mum',dad:'Dad'}[new URLSearchParams(location.search).get('p')]||'Felix';
+self.NAMED=c=>{for(const k of Object.keys(c)){const n=c[k+'~'+PLAYER.toLowerCase()];if(n)c[k]=n}return c};
 self.IN_APP=1;      // the phone-gate offers "draw it sideways" only here, where shell.js can do it
 // The app has its own home button above every game, so the games' own "All games" links are hidden.
 // Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
@@ -145,7 +148,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 <div class="over" id="credits" role="dialog" aria-label="Music credits" hidden><div class="card"><p>8-Bit Kung Fu by John Bartmann. Flying Temple, Ascend and Lost Utopia by Tricks &amp; Traps. All are <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>, cut to about a minute.</p><button class="sq" id="shut" aria-label="Done"><svg viewBox="0 0 24 24"><path d="M9.500 19.500 2 12l2.800-2.800 4.700 4.700L19.200 4 22 6.800z"/></svg></button></div></div>
 <script>
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const CLIPS={"run":[0.1,6.312],"jump":[6.562,3.095],"glove":[9.806,2.602],"fuse":[12.558,3.336],"fast":[16.044,3.127],"lift":[19.321,2.199],"ice":[21.67,3.293],"crumb":[25.113,3.118],"jug":[28.381,3.005],"spring":[31.537,2.152],"lava":[33.838,2.74],"cube":[36.729,3.248],"flick":[40.126,3.626],"go":[43.903,1.35],"won":[45.403,2.876],"won2":[48.428,1.237],"won3":[49.815,2.284],"tower":[52.249,3.534],"lost":[55.934,2.441],"lost2":[58.524,2.17],"champ":[60.844,4.423]};
+const CLIPS=NAMED({"run":[0.1,6.312],"jump":[6.562,3.095],"glove":[9.806,2.602],"fuse":[12.558,3.336],"fast":[16.044,3.127],"lift":[19.321,2.199],"ice":[21.67,3.293],"crumb":[25.113,3.118],"jug":[28.381,3.005],"spring":[31.537,2.152],"lava":[33.838,2.74],"cube":[36.729,3.248],"flick":[40.126,3.626],"go":[43.903,1.35],"won":[45.403,2.876],"won2":[48.428,1.237],"won3":[49.815,2.284],"tower":[52.249,3.534],"lost":[55.934,2.441],"lost2":[58.524,2.17],"champ":[60.844,4.423],"champ~dad":[65.567,4.65],"champ~mum":[70.367,4.624],"go~dad":[75.141,1.646],"go~mum":[76.936,1.593],"won~dad":[78.68,3.239],"won~mum":[82.069,3.187]});
 // ---------- pixel lettering: 5x7, each row one base-32 digit ----------
 const GLYPH={A:'ehhvhhh',B:'uhhuhhu',C:'ehggghe',D:'uhhhhhu',E:'vgguggv',F:'vgguggg',G:'ehgnhhe',H:'hhhvhhh',I:'e44444e',J:'72222ic',K:'hikokih',L:'ggggggv',M:'hrllhhh',N:'hpljhhh',O:'ehhhhhe',P:'uhhuggg',Q:'ehhhlid',R:'uhhukih',S:'fgge11u',T:'v444444',U:'hhhhhhe',V:'hhhhha4',W:'hhhllla',X:'hha4ahh',Y:'hha4444',Z:'v1248gv',
  0:'ehjlphe',1:'4c4444e',2:'eh1248v',3:'v2421he',4:'26aiv22',5:'vgu11he',6:'68guhhe',7:'v124888',8:'ehhehhe',9:'ehhf12c','!':'4444404'};

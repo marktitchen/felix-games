@@ -51,7 +51,7 @@ function nextSticker(s){
 }
 
 // ---------- sound ----------
-const DAILY_CLIPS=/*CLIPS*/{"today":[0,24867],"one":[24867,17762],"two":[42629,19643],"three":[62272,23613],"new_felix":[85885,24867],"new":[110752,20270],"done":[131022,29256],"game":[160278,26748],"shiny":[187026,25494],"locked":[212520,19016],"secret":[231536,22986]}/*END*/;      // written by source/voice.py
+const DAILY_CLIPS=/*CLIPS*/{"today":[0,24867],"one":[24867,17762],"two":[42629,19643],"three":[62272,23613],"new_felix":[85885,24867],"new":[110752,20270],"done":[131022,29256],"game":[160278,26748],"shiny":[187026,25494],"locked":[212520,19016],"secret":[231536,22986],"new_felix~dad":[254522,30481],"new_felix~mum":[285003,30272]}/*END*/;      // written by source/voice.py
 let ac=null,pack=null,voice=null,turn=0;
 const wake=()=>{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac??=new A;if(ac.state!='running')ac.resume?.().catch(()=>{})};
 function silentModeFix(getPlayer,dropPlayer,wakePlayer){
@@ -83,6 +83,7 @@ silentModeFix(()=>ac,()=>{ac=null},wake);
 const bytes=Math.max(...Object.values(DAILY_CLIPS).map(c=>c[0]+c[1]));
 const getPack=()=>pack??=fetch(here+'voice.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>pack=null);
 const hush=()=>{turn++;try{voice?.stop()}catch(e){}voice=null};
+const newLine=()=>{const k='new_felix~'+Family.who();return DAILY_CLIPS[k]?k:Family.who()=='felix'?'new_felix':'new'};      // the clip with this player's name, added by names() in build.py
 async function say(k){
  hush();const my=turn,c=DAILY_CLIPS[k];wake();if(!ac||!c)return;
  const b=await getPack();if(!b)return;
@@ -150,7 +151,7 @@ async function openPack(){
  // counted only now, and from a fresh read, so nothing is lost if the app was closed with the pack unopened
  s=load();s.pend=null;s.last=i;s.got[i]=(s.got[i]||0)+1;save(s);
  d.remove();draw();
- await show(drawn(i,s.got[i]),s.got[i]==2?'shiny':Family.who()=='felix'?'new_felix':'new','New sticker');
+ await show(drawn(i,s.got[i]),s.got[i]==2?'shiny':newLine(),'New sticker');
  opening=false;
 }
 

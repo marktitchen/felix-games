@@ -120,6 +120,9 @@ h1{margin:0 auto 0 0;font-size:clamp(28px,5vw,50px);line-height:1;font-weight:40
 // Mum and Dad save under their own names; Felix's saves keep the plain ones. See family.js
 {const p=new URLSearchParams(location.search).get('p');if(p=='mum'||p=='dad')for(const[P,fs]of[[Storage.prototype,['getItem','setItem','removeItem']],[IDBFactory.prototype,['open','deleteDatabase']]])
  for(const f of fs){const o=P[f];P[f]=function(k,...a){return o.call(this,p+':'+k,...a)}}}
+// Praise uses the name of whoever is playing: NAMED swaps in the clips recorded for Mum and Dad (see names() in build.py).
+self.PLAYER={mum:'Mum',dad:'Dad'}[new URLSearchParams(location.search).get('p')]||'Felix';
+self.NAMED=c=>{for(const k of Object.keys(c)){const n=c[k+'~'+PLAYER.toLowerCase()];if(n)c[k]=n}return c};
 self.IN_APP=1;      // the phone-gate offers "draw it sideways" only here, where shell.js can do it
 // The app has its own home button above every game, so the games' own "All games" links are hidden.
 // Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
@@ -448,7 +451,7 @@ setInterval(music,50);
 
 // ---------- recorded voice ----------
 // voice.mp3 holds every spoken line back to back. CLIPS: slug of the words -> [first byte, length].
-const CLIPS={"slide-every-block-to-the-gate-thats-the-same-colour":[0,27375],"its-getting-tight-in-here-shuffle-the-blocks-around-to-clear-a-path":[27375,33853],"blocks-with-arrows-only-slide-the-way-the-arrows-point":[61228,31136],"frozen-solid-get-other-blocks-out-to-crack-the-ice":[92364,34480],"get-the-block-with-the-key-out-first-then-the-padlock-will-open":[126844,34480],"look-closely-these-blocks-have-another-colour-hiding-inside":[161324,35107],"glitch-gates-they-swap-colour-every-time-a-block-gets-out":[196431,33853],"uh-oh-thats-a-dead-end-tap-the-arrow-to-go-back-a-step":[230284,36361],"nice-one-felix-you-smashed-it":[266645,24867],"board-cleared":[291512,12119],"smooth-moves":[303631,12746],"that-was-a-tricky-one-brilliant":[316377,22359],"boom-every-block-is-out":[338736,22986],"unlocked":[361722,8776],"you-beat-every-single-board-felix-legend":[370498,33226]};
+const CLIPS=NAMED({"slide-every-block-to-the-gate-thats-the-same-colour":[0,27375],"its-getting-tight-in-here-shuffle-the-blocks-around-to-clear-a-path":[27375,33853],"blocks-with-arrows-only-slide-the-way-the-arrows-point":[61228,31136],"frozen-solid-get-other-blocks-out-to-crack-the-ice":[92364,34480],"get-the-block-with-the-key-out-first-then-the-padlock-will-open":[126844,34480],"look-closely-these-blocks-have-another-colour-hiding-inside":[161324,35107],"glitch-gates-they-swap-colour-every-time-a-block-gets-out":[196431,33853],"uh-oh-thats-a-dead-end-tap-the-arrow-to-go-back-a-step":[230284,36361],"nice-one-felix-you-smashed-it":[266645,24867],"board-cleared":[291512,12119],"smooth-moves":[303631,12746],"that-was-a-tricky-one-brilliant":[316377,22359],"boom-every-block-is-out":[338736,22986],"unlocked":[361722,8776],"you-beat-every-single-board-felix-legend":[370498,33226],"nice-one-felix-you-smashed-it~dad":[403724,31108],"nice-one-felix-you-smashed-it~mum":[434832,30899],"you-beat-every-single-board-felix-legend~dad":[465731,38422],"you-beat-every-single-board-felix-legend~mum":[504153,38213]});
 const slug=t=>t.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
 let turn=0,playing=null,pack;
 const fetchPack=()=>pack??=fetch('voice.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{pack=null;return null});

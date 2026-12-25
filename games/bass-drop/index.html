@@ -123,6 +123,9 @@ h1{margin:0 auto 0 4px;font-size:clamp(30px,6vw,58px);line-height:1;font-weight:
 // Mum and Dad save under their own names; Felix's saves keep the plain ones. See family.js
 {const p=new URLSearchParams(location.search).get('p');if(p=='mum'||p=='dad')for(const[P,fs]of[[Storage.prototype,['getItem','setItem','removeItem']],[IDBFactory.prototype,['open','deleteDatabase']]])
  for(const f of fs){const o=P[f];P[f]=function(k,...a){return o.call(this,p+':'+k,...a)}}}
+// Praise uses the name of whoever is playing: NAMED swaps in the clips recorded for Mum and Dad (see names() in build.py).
+self.PLAYER={mum:'Mum',dad:'Dad'}[new URLSearchParams(location.search).get('p')]||'Felix';
+self.NAMED=c=>{for(const k of Object.keys(c)){const n=c[k+'~'+PLAYER.toLowerCase()];if(n)c[k]=n}return c};
 self.IN_APP=1;      // the phone-gate offers "draw it sideways" only here, where shell.js can do it
 // The app has its own home button above every game, so the games' own "All games" links are hidden.
 // Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
@@ -328,7 +331,7 @@ const glide=(p,v,t=.08)=>{if(ac)p.setTargetAtTime(v,ac.currentTime,t)};
 const build=()=>{if(ac&&G)glide(hp.frequency,[10,150,300,520][Math.min(3,G.g.lit())],.2)};
 silentModeFix(()=>ac,()=>{ac=null;song.src=null;song.id=''},wake);
 addEventListener('pointerdown',wake,true);
-const CLIPS={"slide":[0,19643],"turn":[19643,11492],"flick":[31135,19016],"hit":[50151,22986],"save":[73137,32599],"fives":[105736,22359],"free":[128095,33853],"steel":[161948,19016],"bolt":[180964,22986],"glitch":[203950,24867],"rise":[228817,19643],"endless":[248460,24240],"big1":[272700,10656],"big2":[283356,11492],"big3":[294848,14627],"win1":[309475,24867],"win2":[334342,17762],"lose":[352104,20270],"legend":[372374,29256]};
+const CLIPS=NAMED({"slide":[0,19643],"turn":[19643,11492],"flick":[31135,19016],"hit":[50151,22986],"save":[73137,32599],"fives":[105736,22359],"free":[128095,33853],"steel":[161948,19016],"bolt":[180964,22986],"glitch":[203950,24867],"rise":[228817,19643],"endless":[248460,24240],"big1":[272700,10656],"big2":[283356,11492],"big3":[294848,14627],"win1":[309475,24867],"win2":[334342,17762],"lose":[352104,20270],"legend":[372374,29256],"legend~dad":[401630,34870],"legend~mum":[436500,34661],"win1~dad":[471161,31108],"win1~mum":[502269,30899]});
 let turnNo=0,voice=null,pack;const packSize=Math.max(0,...Object.values(CLIPS).map(c=>c[0]+c[1]));   // a copied mp3 can gain a tag at its front, so count from the end
 const getPack=()=>pack??=fetch('voice.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{pack=null;return null});getPack();
 const quiet=()=>{turnNo++;try{voice?.stop()}catch(e){}voice=null;if(ac)glide(mus.gain,.62,.12)};

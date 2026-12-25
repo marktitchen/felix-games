@@ -172,6 +172,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 // Mum and Dad save under their own names; Felix's saves keep the plain ones. See family.js
 {const p=new URLSearchParams(location.search).get('p');if(p=='mum'||p=='dad')for(const[P,fs]of[[Storage.prototype,['getItem','setItem','removeItem']],[IDBFactory.prototype,['open','deleteDatabase']]])
  for(const f of fs){const o=P[f];P[f]=function(k,...a){return o.call(this,p+':'+k,...a)}}}
+// Praise uses the name of whoever is playing: NAMED swaps in the clips recorded for Mum and Dad (see names() in build.py).
+self.PLAYER={mum:'Mum',dad:'Dad'}[new URLSearchParams(location.search).get('p')]||'Felix';
+self.NAMED=c=>{for(const k of Object.keys(c)){const n=c[k+'~'+PLAYER.toLowerCase()];if(n)c[k]=n}return c};
 self.IN_APP=1;      // the phone-gate offers "draw it sideways" only here, where shell.js can do it
 // The app has its own home button above every game, so the games' own "All games" links are hidden.
 // Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
@@ -1080,7 +1083,7 @@ function finish(){
  const won=ended=='won',L=inStyle(),next=L[(L.indexOf(song)+1)%L.length]||song;
  const far=top_>=25&&top_>(save.run|0);if(far){save.run=top_;store()}
  if(!won)cheer(far?'record':stars||top_>=25?'lost':'',1);
- $('ct').textContent=won?'Nice one, Felix!':stars?'So close!':'Go again?';
+ $('ct').textContent=won?'Nice one, '+PLAYER+'!':stars?'So close!':'Go again?';
  $('cs').innerHTML=starRow(stars);
  $('cp').textContent=`You scored ${score}, with ${top_} in a row.`+(best&&old?' That is your best yet!':old>score?` Your best is ${old}.`:'');
  const go=$('go');
@@ -1213,7 +1216,7 @@ const PRAISE=['nice','fire','keep','streak','rhythm','flying','dj'];
 function pop(){const e=$('pop');e.setAttribute('class','');void e.getBoundingClientRect();e.setAttribute('class','go')}
 
 /* Spoken praise: one recording with every line in it. V: [start, length] in seconds. */
-const V={"nice":[0.3,1.682],"fire":[2.482,1.508],"keep":[4.489,1.227],"rhythm":[6.216,1.83],"streak":[8.546,1.472],"flying":[10.518,2.056],"dj":[13.074,2.093],"n50":[15.668,1.446],"n100":[17.613,3.01],"n200":[21.123,3.326],"faster":[24.949,2.244],"won":[27.693,2.112],"lost":[30.305,2.159],"record":[32.964,1.294]};
+const V=NAMED({"nice":[0.3,1.682],"fire":[2.482,1.508],"keep":[4.489,1.227],"rhythm":[6.216,1.83],"streak":[8.546,1.472],"flying":[10.518,2.056],"dj":[13.074,2.093],"n50":[15.668,1.446],"n100":[17.613,3.01],"n200":[21.123,3.326],"faster":[24.949,2.244],"won":[27.693,2.112],"lost":[30.305,2.159],"record":[32.964,1.294],"nice~dad":[34.909,1.933],"nice~mum":[36.992,1.907],"won~dad":[39.049,2.299],"won~mum":[41.498,2.273]});
 let words=null;
 async function loadVoice(){
  if(words||!ac)return;const a=ac;words='wait';

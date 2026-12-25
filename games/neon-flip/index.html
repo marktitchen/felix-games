@@ -151,6 +151,9 @@ h1{margin:0 auto;font:400 clamp(38px,6.6vw,78px)/1 "Rubik Glitch","Chakra Petch"
 // Mum and Dad save under their own names; Felix's saves keep the plain ones. See family.js
 {const p=new URLSearchParams(location.search).get('p');if(p=='mum'||p=='dad')for(const[P,fs]of[[Storage.prototype,['getItem','setItem','removeItem']],[IDBFactory.prototype,['open','deleteDatabase']]])
  for(const f of fs){const o=P[f];P[f]=function(k,...a){return o.call(this,p+':'+k,...a)}}}
+// Praise uses the name of whoever is playing: NAMED swaps in the clips recorded for Mum and Dad (see names() in build.py).
+self.PLAYER={mum:'Mum',dad:'Dad'}[new URLSearchParams(location.search).get('p')]||'Felix';
+self.NAMED=c=>{for(const k of Object.keys(c)){const n=c[k+'~'+PLAYER.toLowerCase()];if(n)c[k]=n}return c};
 self.IN_APP=1;      // the phone-gate offers "draw it sideways" only here, where shell.js can do it
 // The app has its own home button above every game, so the games' own "All games" links are hidden.
 // Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
@@ -241,7 +244,7 @@ const FX={crash(){noise(.5,.9,2400,120);tone(300,.45,{to:40,type:'sawtooth',v:.2
  mode(){noise(.45,.5,300,4200);tone(200,.4,{to:800,type:'sawtooth',v:.08})},boom(){noise(.9,.9,900,60);tone(110,.7,{to:32,type:'sine',v:.5});[523,784,1047,1568].forEach((f,i)=>tone(f,.35,{at:.05+i*.06,v:.13}))},
  win(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.4,{at:i*.11,v:.2}))},tap(){tone(620,.07,{v:.12})}};
 // voice.mp3 holds every spoken line back to back. CLIPS: slug of the words -> [first byte, length].
-const CLIPS={"tap-to-jump-listen-to-the-beat":[0,26906],"hold-to-fly-up-let-go-to-drop-down":[26906,36049],"tap-to-flip-upside-down":[62955,20115],"tap-the-glowing-ring-to-jump-again-in-the-air":[83070,29519],"nice-one-felix-you-smashed-it":[112589,29257],"no-crashes-at-all-that-is-legendary-felix":[141846,38139],"keep-going-felix":[179985,16196],"youre-on-fire":[196181,15413],"unstoppable":[211594,15151],"what-a-run":[226745,14368],"so-close-have-another-go":[241113,23772],"youve-got-a-new-character":[264885,15674],"hold-to-climb-let-go-to-dive":[280559,30302],"hold-to-grab-the-light-let-go-to-fly":[310861,32915],"every-jump-swaps-your-colour-match-the-wall":[343776,31870],"hold-to-spin-one-way-let-go-to-spin-back":[375646,33959],"the-glitch-king-dodge-the-lasers":[409605,27951],"no-crashes-at-all-absolutely-legendary":[437556,38661],"you-beat-the-glitch-king":[476217,18808],"level-smashed-that-was-seriously-good":[495025,34221]};
+const CLIPS=NAMED({"tap-to-jump-listen-to-the-beat":[0,26906],"hold-to-fly-up-let-go-to-drop-down":[26906,36049],"tap-to-flip-upside-down":[62955,20115],"tap-the-glowing-ring-to-jump-again-in-the-air":[83070,29519],"nice-one-felix-you-smashed-it":[112589,29257],"no-crashes-at-all-that-is-legendary-felix":[141846,38139],"keep-going-felix":[179985,16196],"youre-on-fire":[196181,15413],"unstoppable":[211594,15151],"what-a-run":[226745,14368],"so-close-have-another-go":[241113,23772],"youve-got-a-new-character":[264885,15674],"hold-to-climb-let-go-to-dive":[280559,30302],"hold-to-grab-the-light-let-go-to-fly":[310861,32915],"every-jump-swaps-your-colour-match-the-wall":[343776,31870],"hold-to-spin-one-way-let-go-to-spin-back":[375646,33959],"the-glitch-king-dodge-the-lasers":[409605,27951],"no-crashes-at-all-absolutely-legendary":[437556,38661],"you-beat-the-glitch-king":[476217,18808],"level-smashed-that-was-seriously-good":[495025,34221],"keep-going-felix~dad":[529246,19405],"keep-going-felix~mum":[548651,19196],"nice-one-felix-you-smashed-it~dad":[567847,30899],"nice-one-felix-you-smashed-it~mum":[598746,30690],"no-crashes-at-all-that-is-legendary-felix~dad":[629436,37168],"no-crashes-at-all-that-is-legendary-felix~mum":[666604,36959]});
 const slug=t=>t.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80),packSize=Math.max(...Object.values(CLIPS).map(c=>c[0]+c[1])); // a copy can gain a tag at its front, so count from the end
 let pack=null,voice=null,vturn=0;const getPack=()=>pack??=fetch('voice.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{pack=null;return null});
 const decode=b=>new Promise((ok,no)=>{const p=ac.decodeAudioData(b,ok,no);if(p?.catch)p.catch(no)});
@@ -365,7 +368,7 @@ function burst(x,y,n,c,o={}){for(let i=0;i<n&&parts.length<420;i++){const a=o.a=
 const ring=(x,y,c,r=6,d=.6,w=.18)=>rings.push({x,y,c,r,d,w,l:0});
 const PARTY=['#38b6ff','#8250ff','#ff4bd8','#3fe0ff','#ffc928','#ffffff'].map(rgb),BLUE=rgb('#38b6ff'),VIO=rgb('#a23dff'),GOLD=rgb('#ffc928'),CY=rgb('#3fe0ff'),PINK=rgb('#ff4bd8');
 // In the app Mum and Dad play as themselves, and the Overdrive levels praise nobody by name
-const felix=!/[?&]p=(mum|dad)/.test(location.search);
+const felix=true;
 const PRAISE=['Keep going, Felix!',"You're on fire!",'Unstoppable!'];
 // A long run without a crash: a bigger explosion each time, and the trail heats up
 function streak(){run.heat++;const x=run.b*run.L.v,y=run.st.y+.5,h=run.heat;burst(x,y,70+h*30,PARTY,{v:11+h*2,d:1.1,s:.24,g:9});for(let i=0;i<2+h;i++)setTimeout(()=>ring(run.b*run.L.v,run.st.y+.5,PARTY[i],9+i*3,.8,.3),i*110);cam.zoom=1;cam.shake=.5;FX.boom();say(h==1&&(!felix||run.L.od)?'What a run!':PRAISE[h-1]);textPop={k:h,l:0}}

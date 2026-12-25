@@ -126,6 +126,9 @@ h1{font-size:clamp(60px,9.4vw,128px);text-shadow:0 .035em 0 #6fb0ff,0 .075em 0 #
 // Mum and Dad save under their own names; Felix's saves keep the plain ones. See family.js
 {const p=new URLSearchParams(location.search).get('p');if(p=='mum'||p=='dad')for(const[P,fs]of[[Storage.prototype,['getItem','setItem','removeItem']],[IDBFactory.prototype,['open','deleteDatabase']]])
  for(const f of fs){const o=P[f];P[f]=function(k,...a){return o.call(this,p+':'+k,...a)}}}
+// Praise uses the name of whoever is playing: NAMED swaps in the clips recorded for Mum and Dad (see names() in build.py).
+self.PLAYER={mum:'Mum',dad:'Dad'}[new URLSearchParams(location.search).get('p')]||'Felix';
+self.NAMED=c=>{for(const k of Object.keys(c)){const n=c[k+'~'+PLAYER.toLowerCase()];if(n)c[k]=n}return c};
 self.IN_APP=1;      // the phone-gate offers "draw it sideways" only here, where shell.js can do it
 // The app has its own home button above every game, so the games' own "All games" links are hidden.
 // Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
@@ -681,7 +684,7 @@ function start(n,k){state='play';kept=k||null;build(n,save.skill,k?{keep:k}:{});
 function menu(){state='menu';clearKeys();$('card').hidden=$('hud').hidden=$('keys').hidden=true;$('menu').hidden=false;document.body.classList.remove('duel');build(6,1,{safe:1});G.p.x=14.6*T;G.p.y=7*T;G.foes=[];G.lamps=[];paint();parts=[];fade=0;size();list()}
 function list(){const u=upto(),all=save.done.every(d=>d);$('levels').innerHTML=LEVELS.map((L,n)=>{const open=all||n<=u||save.done[n],sh=L.map.join('').split('*').length-1;return`<button data-n="${n}" ${open?'':'disabled'} class="${n==u&&!all?'now':''} ${save.done[n]?'won':''}" aria-label="Room ${n+1}${open?'':', locked'}"><b>${open?n+1:'<svg viewBox="0 0 24 24"><path d="M6 10V7a6 6 0 0 1 12 0v3h2v12H4V10zm3 0h6V7a3 3 0 0 0-6 0z"/></svg>'}</b><i>${Array.from({length:sh},(_,k)=>icon('star',save.sh[n]>>k&1?'':'off')).join('')}</i></button>`}).join('');
  $('skill').innerHTML=[0,1,2].map(i=>`<button data-s="${i}" aria-pressed="${i==save.skill}" aria-label="${['Easy','Normal','Hard'][i]}">${bolt.repeat(i+1)}</button>`).join('')}
-function card(k){state='card';clearKeys();$('keys').hidden=true;$('card').hidden=false;$('card').className=k;$('ct').textContent=k=='pause'?'Paused':G.fox?'You freed the star-fox!':['Nice one, Felix!','Smooth moves!','You smashed it!'][G.n%3];
+function card(k){state='card';clearKeys();$('keys').hidden=true;$('card').hidden=false;$('card').className=k;$('ct').textContent=k=='pause'?'Paused':G.fox?'You freed the star-fox!':['Nice one, '+PLAYER+'!','Smooth moves!','You smashed it!'][G.n%3];
  $('pic').src=(G.fox&&k!='pause'?FOX[0]:sprite(0,k=='pause'?'stand':'win',0)).toDataURL();$('pic').className=G.fox&&k!='pause'?'fox':'';$('got').innerHTML=G.shards.map(s=>icon('star',s.got?'':'off')).join('');$('next').dataset.k=k;$('next').focus?.({preventScroll:true})}
 function pause(){if(state=='play'&&!G.done&&G.p.st!='dead')card('pause')}
 const clearKeys=()=>{for(const k in keys)keys[k]=0;held.ja.clear();held.bb.clear();stick=null;tapA=0;rest();sync()},sync=()=>{for(const k in held)$(k).classList.toggle('on',held[k].size>0)};

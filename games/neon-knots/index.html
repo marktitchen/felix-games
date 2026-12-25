@@ -129,6 +129,9 @@ h1{margin:0 auto 0 6px;font-size:clamp(34px,5.4vw,58px);line-height:1;font-weigh
 // Mum and Dad save under their own names; Felix's saves keep the plain ones. See family.js
 {const p=new URLSearchParams(location.search).get('p');if(p=='mum'||p=='dad')for(const[P,fs]of[[Storage.prototype,['getItem','setItem','removeItem']],[IDBFactory.prototype,['open','deleteDatabase']]])
  for(const f of fs){const o=P[f];P[f]=function(k,...a){return o.call(this,p+':'+k,...a)}}}
+// Praise uses the name of whoever is playing: NAMED swaps in the clips recorded for Mum and Dad (see names() in build.py).
+self.PLAYER={mum:'Mum',dad:'Dad'}[new URLSearchParams(location.search).get('p')]||'Felix';
+self.NAMED=c=>{for(const k of Object.keys(c)){const n=c[k+'~'+PLAYER.toLowerCase()];if(n)c[k]=n}return c};
 self.IN_APP=1;      // the phone-gate offers "draw it sideways" only here, where shell.js can do it
 // The app has its own home button above every game, so the games' own "All games" links are hidden.
 // Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
@@ -403,7 +406,7 @@ showMute();
 
 // ---------- recorded voice ----------
 // voice.mp3 holds every spoken line back to back. CLIPS: slug of the words -> [first byte, length].
-const CLIPS={"tap-a-tile-to-turn-it-can-you-join-up-all-the-lines":[0,31972],"now-the-lines-can-slant-from-corner-to-corner":[31972,24867],"these-lines-split-into-branches-every-end-has-to-join-up":[56839,36988],"now-there-are-different-colours-keep-each-colour-on-its-own-line":[93827,36361],"some-tiles-are-stuck-together-turn-one-and-the-one-next-to-it-turns-too":[130188,42839],"these-tiles-cant-turn-by-themselves-tap-a-wheel-and-it-spins-all-four-tiles-arou":[173027,49736],"nice-one-felix":[222763,12746],"all-joined-up":[235509,12119],"you-lit-it-up":[247628,15254],"smooth-work":[262882,11492],"that-was-a-tricky-one-brilliant-thinking":[274374,25494],"you-lit-up-the-whole-row-you-smashed-it-felix":[299868,33853],"try-this-one":[333721,8776],"two-colours-are-touching-keep-them-apart":[342497,24867],"here-is-a-brand-new-one":[367364,15254]};
+const CLIPS=NAMED({"tap-a-tile-to-turn-it-can-you-join-up-all-the-lines":[0,31972],"now-the-lines-can-slant-from-corner-to-corner":[31972,24867],"these-lines-split-into-branches-every-end-has-to-join-up":[56839,36988],"now-there-are-different-colours-keep-each-colour-on-its-own-line":[93827,36361],"some-tiles-are-stuck-together-turn-one-and-the-one-next-to-it-turns-too":[130188,42839],"these-tiles-cant-turn-by-themselves-tap-a-wheel-and-it-spins-all-four-tiles-arou":[173027,49736],"nice-one-felix":[222763,12746],"all-joined-up":[235509,12119],"you-lit-it-up":[247628,15254],"smooth-work":[262882,11492],"that-was-a-tricky-one-brilliant-thinking":[274374,25494],"you-lit-up-the-whole-row-you-smashed-it-felix":[299868,33853],"try-this-one":[333721,8776],"two-colours-are-touching-keep-them-apart":[342497,24867],"here-is-a-brand-new-one":[367364,15254],"nice-one-felix~dad":[382618,19196],"nice-one-felix~mum":[401814,18987],"you-lit-up-the-whole-row-you-smashed-it-felix~dad":[420801,39885],"you-lit-up-the-whole-row-you-smashed-it-felix~mum":[460686,39676]});
 const slug=t=>t.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
 let turnNo=0,playing=null,pack;
 const fetchPack=()=>pack??=fetch('voice.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{pack=null;return null});

@@ -142,6 +142,9 @@ h1{margin:0 auto;font:400 clamp(38px,7vw,84px)/1 "Rubik Glitch","Chakra Petch",s
 // Mum and Dad save under their own names; Felix's saves keep the plain ones. See family.js
 {const p=new URLSearchParams(location.search).get('p');if(p=='mum'||p=='dad')for(const[P,fs]of[[Storage.prototype,['getItem','setItem','removeItem']],[IDBFactory.prototype,['open','deleteDatabase']]])
  for(const f of fs){const o=P[f];P[f]=function(k,...a){return o.call(this,p+':'+k,...a)}}}
+// Praise uses the name of whoever is playing: NAMED swaps in the clips recorded for Mum and Dad (see names() in build.py).
+self.PLAYER={mum:'Mum',dad:'Dad'}[new URLSearchParams(location.search).get('p')]||'Felix';
+self.NAMED=c=>{for(const k of Object.keys(c)){const n=c[k+'~'+PLAYER.toLowerCase()];if(n)c[k]=n}return c};
 self.IN_APP=1;      // the phone-gate offers "draw it sideways" only here, where shell.js can do it
 // The app has its own home button above every game, so the games' own "All games" links are hidden.
 // Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
@@ -442,7 +445,7 @@ const FX={eat(){const t=performance.now();note=t-lastEat>700?0:(note+1)%14;lastE
  gem(){[988,1319].forEach((f,i)=>tone(f,.25,{at:i*.1,v:.14}))},treasure(){[1047,1319,1568,2093,2637].forEach((f,i)=>tone(f,.24,{at:i*.05,v:.16}))},ready(){[784,1175].forEach((f,i)=>tone(f,.18,{at:i*.08,v:.14}))},gate(s){tone(s?180:360,.14,{to:s?90:720,type:'square',v:.04})},
  win(){noise(1,.7,900,60);[523,659,784,1047,784,1047,1319,1568].forEach((f,i)=>tone(f,.4,{at:i*.1,v:.2}))},tap(){tone(620,.07,{v:.12})},star(i){tone([784,988,1319][i],.4,{v:.2})}};
 // voice.mp3 holds every spoken line back to back. CLIPS: line -> [first byte, length].
-const CLIPS={"start":[0,27375],"shark":[27375,38242],"jelly":[65617,38242],"crab":[103859,33853],"squid":[137712,39496],"angler":[177208,35107],"orb":[212315,22359],"dash":[234674,29256],"river":[263930,31136],"gates":[295066,32599],"dark":[327665,24867],"storm":[352532,27375],"gem":[379907,18389],"chain":[398296,25494],"clear":[423790,12746],"perfect":[436536,22359],"ouch":[458895,19016],"skip":[477911,24240],"ray":[502151,14000],"end":[516151,29256],"nice":[545407,24867],"unstop":[570274,12746]},packSize=Math.max(0,...Object.values(CLIPS).map(c=>c[0]+c[1])); // a copy can gain a tag at its front, so count from the end
+const CLIPS=NAMED({"start":[0,27375],"shark":[27375,38242],"jelly":[65617,38242],"crab":[103859,33853],"squid":[137712,39496],"angler":[177208,35107],"orb":[212315,22359],"dash":[234674,29256],"river":[263930,31136],"gates":[295066,32599],"dark":[327665,24867],"storm":[352532,27375],"gem":[379907,18389],"chain":[398296,25494],"clear":[423790,12746],"perfect":[436536,22359],"ouch":[458895,19016],"skip":[477911,24240],"ray":[502151,14000],"end":[516151,29256],"nice":[545407,24867],"unstop":[570274,12746],"nice~dad":[583020,31735],"nice~mum":[614755,31526]}),packSize=Math.max(0,...Object.values(CLIPS).map(c=>c[0]+c[1])); // a copy can gain a tag at its front, so count from the end
 let pack=null,voice=null,vturn=0,line=[];const getPack=()=>pack??=fetch('voice.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{pack=null;return null});getPack();
 const decode=b=>new Promise((ok,no)=>{const p=ac.decodeAudioData(b,ok,no);if(p?.catch)p.catch(no)});
 const hush=()=>{vturn++;line=[];try{voice?.stop()}catch(e){}voice=null;if(ac)mus.gain.setTargetAtTime(.62,ac.currentTime,.1)};
