@@ -31,13 +31,13 @@ function load(who=Family.who()){
 // a game this person last gave a thumbs down.
 function choose(s,who){
  const old=new Set(s.picks),out=[],plays=Family.get('family-v1','felix')?.games?.[who]||{},lastDay=g=>s.games[g.id]?.[1]||'',days=g=>s.games[g.id]?.[0]||0;
- const ok=GAMES.filter(g=>!(plays[g.id]?.vote<0));
+ const ok=GAMES.filter(g=>!g.only&&!(plays[g.id]?.vote<0));      // a game for one person is always first anyway
  const mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
  const take=(list,order,n)=>{let l=mix(list.filter(g=>!out.includes(g.id)));const fresh=l.filter(g=>!old.has(g.id));if(fresh.length)l=fresh;
   l=l.sort(order).slice(0,n);if(l.length)out.push(l[Math.random()*l.length|0].id)};
  const oldest=(a,b)=>lastDay(a)<lastDay(b)?-1:lastDay(a)>lastDay(b)?1:0,most=(a,b)=>days(b)-days(a);
  const learn=ok.filter(g=>LEARN.includes(g.id)),rest=ok.filter(g=>!LEARN.includes(g.id));
- if(!learn.length)learn.push(...GAMES.filter(g=>LEARN.includes(g.id)));if(rest.length<4)rest.splice(0,99,...GAMES.filter(g=>!LEARN.includes(g.id)));
+ if(!learn.length)learn.push(...GAMES.filter(g=>LEARN.includes(g.id)));if(rest.length<4)rest.splice(0,99,...GAMES.filter(g=>!g.only&&!LEARN.includes(g.id)));
  take(learn,oldest,4);take(rest,oldest,5);
  const loved=rest.filter(days);take(loved.length>4?loved:rest,most,loved.length>4?6:99);
  return mix(out);

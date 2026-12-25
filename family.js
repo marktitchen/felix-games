@@ -19,6 +19,16 @@ const thumb=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path ${d?'transform
 const add=(id,html,label)=>{const e=document.createElement('div');e.id=id;e.hidden=true;e.className='sheet';e.setAttribute('role','dialog');e.setAttribute('aria-label',label);e.innerHTML=html;document.body.append(e);return e};
 const open=e=>{e.hidden=false;e.scrollTop=0;window.clips?.stop()},shut=e=>{e.hidden=true;window.clips?.start()};
 
+// ---------- games for one person only ----------
+// An entry with only:'mum' (ONLY in build.py) is taken out of GAMES while anyone else plays, so no part of the app can show or
+// open it for them. For its own person it comes before everything else.
+const ALL=[...GAMES];
+function roster(){
+ const w=read().who,l=ALL.filter(g=>!g.only||g.only==w);
+ if(l.length==GAMES.length&&l.every((g,i)=>g==GAMES[i]))return;
+ GAMES.splice(0,GAMES.length,...l);document.querySelector('#kinds [aria-pressed="true"]')?.click();      // draws the page again
+}
+
 // ---------- the order of the games ----------
 // Each person's favourites come first, with a gold 1, 2 and 3 on the top three. Everything else takes turns.
 // Favourite means played most lately: every play is a point, so is every five minutes, and points halve every ten days.
@@ -32,6 +42,7 @@ const chance=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0)
 const weight=(days,r,luck)=>Math.min(30,days)*(.4+luck*.6)*(r?.vote<0?.2:1);
 let turn={};
 function sort(fresh,glide){
+ roster();
  const d=read(),g=mine(d),now=Date.now(),today=dayOf(now),pts={},day={};
  for(const{id}of GAMES){
   const r=g[id],before=Object.keys(r?.days||{}).filter(k=>k<today).sort().at(-1);pts[id]=points(r);
@@ -44,10 +55,10 @@ function sort(fresh,glide){
 function put(box,pts,top,rest,glide){
  const id=e=>(e.matches('[data-play]')?e:e.querySelector('[data-play]'))?.dataset.play,had=[...box.children];
  if(had.every(id)){
-  const best=had.filter(e=>pts[id(e)]>0).sort((a,b)=>pts[id(b)]-pts[id(a)]).slice(0,top),want=[...best,...had.filter(e=>!best.includes(e)).sort((a,b)=>rest[id(b)]-rest[id(a)])];
+  const own=had.filter(e=>GAMES.find(g=>g.id==id(e))?.only),best=had.filter(e=>pts[id(e)]>0&&!own.includes(e)).sort((a,b)=>pts[id(b)]-pts[id(a)]).slice(0,top),want=[...own,...best,...had.filter(e=>!best.includes(e)&&!own.includes(e)).sort((a,b)=>rest[id(b)]-rest[id(a)])];
   const at=glide&&new Map(had.map(e=>[e,e.getBoundingClientRect()]));
   if(want.some((e,i)=>e!=had[i]))box.append(...want);
-  want.forEach((e,i)=>{if(i<best.length&&i<MEDALS)e.dataset.rank=i+1;else delete e.dataset.rank});
+  want.forEach(e=>{const i=best.indexOf(e);if(i>=0&&i<MEDALS)e.dataset.rank=i+1;else delete e.dataset.rank});
   if(at&&!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const e of want){
    const a=at.get(e),b=e.getBoundingClientRect(),x=a.left-b.left,y=a.top-b.top;
    if(x||y)e.animate([{transform:`translate(${x}px,${y}px)`},{transform:'none'}],{duration:700,easing:'cubic-bezier(.3,.7,.2,1)'})}
@@ -118,7 +129,7 @@ const ago=t=>{const a=new Date(t),b=new Date;a.setHours(0,0,0,0);b.setHours(0,0,
 const long=s=>s<60?'under a minute':s<3570?Math.round(s/60)+' min':(s/3600).toFixed(1)+' hours',times=n=>n==1?'1 play':n+' plays';
 function facts(w){
  const g=mine(read(),w),r=GAMES.filter(x=>g[x.id]).map(x=>({...x,...g[x.id]})).sort((a,b)=>b.n-a.n||b.s-a.s);
- return{all:r,groups:[['Likes',r.filter(x=>x.vote>0)],['Doesn’t like',r.filter(x=>x.vote<0)],['Played, no thumb yet',r.filter(x=>!x.vote)]],not:GAMES.filter(x=>!g[x.id])};
+ return{all:r,groups:[['Likes',r.filter(x=>x.vote>0)],['Doesn’t like',r.filter(x=>x.vote<0)],['Played, no thumb yet',r.filter(x=>!x.vote)]],not:GAMES.filter(x=>!g[x.id]&&(!x.only||x.only==w))};
 }
 // ---------- the last seven days ----------
 const TOPICS=[['letters','Letter sounds'],['words','Phonics check words'],['build','Word building'],['count','Counting'],['adding','Adding'],['music','Reading music'],['taking','Taking away'],['times','Times and sharing'],['clock','Telling the time']],AREAS=[['sounds','Sounds and first reading'],['numbers','Numbers']];
