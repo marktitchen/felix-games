@@ -1,0 +1,12 @@
+/* How to play: a film over the game's place in #stage, and the "?" beside the house */
+#howto{position:absolute;inset:calc(var(--top) + 44px) 0 0;background:#0b0a1f;overflow:hidden;opacity:0;transition:opacity .25s;container-type:size}
+#howto.on{opacity:1}#howto.off{opacity:0;pointer-events:none}
+#howto video{display:block;width:100%;height:100%;object-fit:contain}
+#stage>button.how{left:100px;width:88px;padding-left:0}
+#stage>button.how span{color:#eaf0ff}#stage>button.how svg{fill:currentColor}
+#stage>button.how.skip span{background:#8250ff;border-color:#b79cff}
+#stage.quarter #howto video{position:absolute;left:50%;top:50%;width:100cqh;height:100cqw;transform:translate(-50%,-50%) rotate(90deg)}
+@media(max-height:600px) and (orientation:landscape) and (pointer:coarse){
+ #howto{inset:0 env(safe-area-inset-right) 0 max(56px,env(safe-area-inset-left))}
+ #stage>button.how{left:0;top:72px;width:max(56px,env(safe-area-inset-left));padding:4px 0 0}
+}

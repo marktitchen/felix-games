@@ -115,6 +115,15 @@ h1{margin:0 auto 0 4px;font-size:clamp(30px,6vw,58px);line-height:1;font-weight:
 .go{width:clamp(130px,24vmin,180px);aspect-ratio:1;border-radius:24%;background:linear-gradient(135deg,#2f7bff,#8f3dff);box-shadow:0 0 0 4px #fff,0 10px 50px #8250ffb0;display:grid;place-items:center;transition:transform .12s}
 .go svg{width:58%}
 #credits{background:#0b0a1ff2;font:16px/1.5 system-ui,sans-serif;text-align:left;padding:24px}#credits a{color:#8fd3ff}#credits p{margin:4px 0}
+.how{width:auto!important;padding:0 22px;display:flex!important;gap:12px;align-items:center;font-size:22px}
+#shelf{background:#0b0a1ff2;align-content:safe center;overflow:auto;padding:calc(16px + var(--st)) 16px calc(16px + var(--sb))}
+#shots{display:grid;grid-template-columns:repeat(4,minmax(0,190px));gap:14px}#shots button{position:relative;border-radius:20px;overflow:hidden;background:var(--panel);box-shadow:inset 0 0 0 2px var(--edge);font-size:17px;transition:transform .12s}#shots button:active{transform:scale(.95)}
+#shots img{display:block;width:100%;aspect-ratio:1;object-fit:cover}#shots b{display:grid;place-items:center;min-height:48px;padding:4px 8px;font-weight:400;line-height:1.1}
+#shots svg{position:absolute;width:34%;left:33%;top:calc((100% - 48px)/2);transform:translateY(-50%);filter:drop-shadow(0 3px 10px #0b0a1f)}
+@media(max-width:620px){#shots{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#shots button{font-size:13px;border-radius:15px}#shots b{min-height:40px;padding:3px 5px}}
+#film{background:#0b0a1f;z-index:5;animation:none}#film video{display:block;width:min(100vw,calc((100dvh - var(--st) - var(--sb))*.75));aspect-ratio:3/4;background:#0b0a1f}
+#skip{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + var(--sb));background:#1a1850e0}#replay{position:fixed}
+@media(orientation:portrait){#film{padding-bottom:calc(88px + var(--sb))}#film video{width:min(100vw,calc((100dvh - var(--st) - var(--sb) - 88px)*.75))}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <meta name="robots" content="noindex">
@@ -130,7 +139,9 @@ self.IN_APP=1;      // the phone-gate offers "draw it sideways" only here, where
 // The app has its own home button above every game, so the games' own "All games" links are hidden.
 // Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
 {const all=[];for(const k of['AudioContext','webkitAudioContext']){const A=self[k];if(A)self[k]=class extends A{constructor(...a){let g=null;try{g=parent!==self&&parent.giveSound?.()}catch(e){}if(g){all.push(g);return g}super(...a);all.push(this)}}}
-addEventListener('pagehide',()=>{for(const a of all)try{a.close().catch(()=>{})}catch(e){}try{speechSynthesis.cancel()}catch(e){}for(const m of document.querySelectorAll('audio,video'))m.pause()})}
+addEventListener('pagehide',()=>{for(const a of all)try{a.close().catch(()=>{})}catch(e){}try{speechSynthesis.cancel()}catch(e){}for(const m of document.querySelectorAll('audio,video'))m.pause()});
+// While the how-to-play film runs over a game (howto/howto.js), the game's sound stops, and then carries on.
+let hushed=[];addEventListener('app:hush',()=>{hushed=all.filter(a=>a.state=='running');for(const a of hushed)a.suspend().catch(()=>{})});addEventListener('app:unhush',()=>{for(const a of hushed)a.resume().catch(()=>{});hushed=[]})}
 // iPhone and iPad allow sound only after a tap, and the tap that opened the game was outside this frame. So shell.js starts
 // a sound player on that tap and hands it over here, and the game's music plays at once instead of after one more tap.
 addEventListener('DOMContentLoaded',()=>{let n=0;const go=()=>{let r=0;try{r=parent!==self&&parent.soundReady?.()}catch(e){}if(r)dispatchEvent(new Event('app:sound'));else if(n++<60)setTimeout(go,50)};go()});
@@ -145,6 +156,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
  <div class="top">
   <a class="btn allg" href="#app-home" aria-label="All games"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg></a>
   <h1>Bass Drop</h1>
+  <button class="btn" id="films" aria-label="How to play: films"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3.500"/><path d="M10 8.500v7l6-3.500z" fill="currentColor"/></svg></button>
   <button class="btn" id="info" aria-label="Music credits"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3l12-2v15a3.500 3.500 0 1 1-2.500-3.400V6.500L11.500 7.700V19A3.500 3.500 0 1 1 9 15.600z"/></svg></button>
   <button class="btn" id="mute" aria-label="Sound on or off"></button>
  </div>
@@ -162,7 +174,10 @@ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
  <div class="row"><button class="btn" id="cmenu" aria-label="All stages"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></button>
  <button class="go" id="go"></button>
  <button class="btn" id="again" aria-label="Start again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19.500 12a7.500 7.500 0 11-2.300-5.400M18 2.500v4.700h-4.700"/></svg></button></div>
+ <button class="btn how" id="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3.500"/><path d="M10 8.500v7l6-3.500z" fill="currentColor"/></svg>How to play</button>
 </div>
+<div class="over" id="shelf" role="dialog" aria-label="How to play" hidden><div id="shots"></div><button class="btn" id="shelfx" aria-label="Done"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.500 19.500 2 12l2.800-2.800 4.700 4.700L19.200 4 22 6.800z"/></svg></button></div>
+<div class="over" id="film" role="dialog" aria-label="How to play film" hidden><video playsinline webkit-playsinline preload="auto" disablepictureinpicture></video><button class="go" id="replay" aria-label="Play the film" hidden><svg viewBox="0 0 24 24" fill="#fff"><path d="M6 3.500v17l15-8.500z"/></svg></button><button class="btn" id="skip" aria-label="Skip the film"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4.500v15l9-7.500zM12 4.500v15l9-7.500zM20 4.500h2.500v15H20z"/></svg></button></div>
 <div class="over" id="credits" role="dialog" aria-label="Music credits" hidden><div id="cred"></div><button class="btn" id="shut" aria-label="Done"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.500 19.500 2 12l2.800-2.800 4.700 4.700L19.200 4 22 6.800z"/></svg></button></div>
 <script>
 {
@@ -260,8 +275,8 @@ function endlessStep(g){const n=g.blasted/8|0;g.level=n;g.S.step=Math.max(2,[7,6
 const $=i=>document.getElementById(i),TAU=Math.PI*2,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a),some=a=>a[Math.random()*a.length|0];
 const KEY='bassdrop-v1';
-let save={done:{},heard:{},fails:{},best:0,mute:false};       // done: stage number -> stars
-try{save={...save,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+let save={done:{},heard:{},fails:{},best:0,mute:false,films:{}};       // done: stage number -> stars
+try{save={...save,...JSON.parse(localStorage.getItem(KEY)||'{}')};save.films||={}}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 
 // ---------- clubs ----------
@@ -456,13 +471,31 @@ const STAR=on=>`<svg viewBox="0 0 30 30"${on?' class="on"':''}><path d="M15 1.50
 const CROWN='<svg viewBox="0 0 24 20"><path d="M1 4l6 5 5-8 5 8 6-5-3 14H4z" fill="#ffc928"/></svg>';
 const PLAY='<svg viewBox="0 0 24 24" fill="#fff"><path d="M6 3.500v17l15-8.500z"/></svg>',NEXT='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5l7 7-7 7"/></svg>',REDO='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"><path d="M19.500 12a7.500 7.500 0 11-2.300-5.400M18 2.500v4.700h-4.700"/></svg>';
 function card(kind){G.card=kind;$('stars').innerHTML=kind=='won'?[1,2,3].map(k=>STAR(k<=G.stars)).join(''):'';$('count').innerHTML=G.i<0&&kind=='over'?(G.record?CROWN:'')+G.g.blasted:'';$('stars').hidden=!$('stars').innerHTML;$('count').hidden=!$('count').innerHTML;
- document.querySelectorAll('#stars svg').forEach((s,k)=>s.style.animationDelay=k*.16+'s');$('go').innerHTML=kind=='won'?NEXT:kind=='over'?REDO:PLAY;$('go').setAttribute('aria-label',kind=='won'?'Next stage':kind=='over'?'Try again':'Carry on');$('again').hidden=kind=='over';$('card').hidden=false}
-$('go').onclick=()=>{const k=G.card;$('card').hidden=true;if(k=='won')G.i+1<STAGES.length?open(G.i+1):menu();else if(k=='over')open(G.i);else resume()};
+ document.querySelectorAll('#stars svg').forEach((s,k)=>s.style.animationDelay=k*.16+'s');$('go').innerHTML=kind=='won'?NEXT:kind=='over'?REDO:PLAY;$('go').setAttribute('aria-label',kind=='won'?'Next stage':kind=='over'?'Try again':'Carry on');$('again').hidden=kind=='over';$('help').hidden=kind=='won';$('card').hidden=false}
+$('go').onclick=()=>{const k=G.card;$('card').hidden=true;if(k=='won')G.i+1<STAGES.length?start(G.i+1):menu();else if(k=='over')open(G.i);else resume()};
 $('again').onclick=()=>open(G.i);$('cmenu').onclick=()=>menu();
 function pause(){if(!G||G.paused||['won','over'].includes(G.st))return;G.paused=true;finger=null;quiet();if(ac)glide(lp.frequency,420,.1);card('pause')}
 function resume(){G.paused=false;last=0;$('card').hidden=true;if(ac)glide(lp.frequency,20000,.1)}
 $('pause').addEventListener('pointerdown',e=>{e.preventDefault();pause()});$('pause').onclick=pause;
 $('fish').addEventListener('pointerdown',e=>{e.preventDefault();wake();hitFish()});$('fish').onclick=e=>{if(!e.detail)hitFish()};
+
+// ---------- how-to-play films ----------
+// Made from the real game by films/film.mjs. Each plays once, before the first stage that needs it, and again from the shelf.
+const FILMS={how:'How to play',mega:'Save up 3 rows',free:'Free the fish',bolt:'Lightning',steel:'Metal',glitch:'Glitch blocks',rise:'Rising floor'};
+const needs=i=>{const S=STAGES[i];if(!save.films.how&&!self.IN_APP)return'how';      // in Felix's Games the app plays the first film itself
+ if(!S||save.done[i])return;return[i==1||S.goal[0]=='mega'?'mega':'',S.goal[0]=='free'?'free':'',S.bolt?'bolt':'',S.metal?'steel':'',S.bag.glitch?'glitch':'',S.rise?'rise':''].find(k=>k&&!save.films[k])};
+let reel=null;const vid=$('film').querySelector('video');
+// Whatever goes wrong with a film, the game carries on: a film that has not started after six seconds is dropped and tried again next time.
+function showFilm(k,done){
+ if(reel)return;quiet();if(ac)glide(mus.gain,0,.05);let wait,ended=false;$('film').hidden=false;$('replay').hidden=true;vid.muted=!!save.mute;vid.src='films/'+k+'.mp4';
+ const giveUp=()=>end(false),end=seen=>{if(ended)return;ended=true;clearTimeout(wait);reel=null;vid.onplaying=vid.onended=vid.onerror=null;vid.pause();vid.removeAttribute('src');vid.load();$('film').hidden=true;if(seen){save.films[k]=1;store()}if(ac)glide(mus.gain,.62,.2);done()};
+ const go=()=>{$('replay').hidden=true;clearTimeout(wait);wait=setTimeout(giveUp,6000);vid.play()?.catch(e=>{if(!ended&&e.name=='NotAllowedError'){clearTimeout(wait);$('replay').hidden=false}})};
+ vid.onplaying=()=>{clearTimeout(wait);$('replay').hidden=true};vid.onended=()=>end(true);vid.onerror=giveUp;reel={end,go};go()}
+$('skip').onclick=()=>reel?.end(true);$('replay').onclick=()=>reel?.go();
+function start(i){const k=needs(i);if(!k)return open(i);showFilm(k,()=>{open(i);if(k!='how')quiet()})}
+function shelf(){$('shots').innerHTML=Object.entries(FILMS).map(([k,n])=>`<button data-k="${k}"><img src="films/${k}.jpg" alt=""><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#8250ff" stroke="#fff" stroke-width="1.500"/><path d="M9.500 7.500v9l7.500-4.500z" fill="#fff"/></svg><b>${n}</b></button>`).join('');$('shelf').hidden=false}
+$('shots').onclick=e=>{const b=e.target.closest('button');if(b)showFilm(b.dataset.k,()=>{})};
+$('films').onclick=$('help').onclick=shelf;$('shelfx').onclick=()=>$('shelf').hidden=true;
 
 // ---------- fingers and keys ----------
 let finger=null;const cv=$('cv');
@@ -474,7 +507,7 @@ cv.addEventListener('pointermove',e=>{const f=finger;if(!f||e.pointerId!=f.id||!
 const lift=e=>{const f=finger;if(!f||e.pointerId!=f.id)return;finger=null;if(!G||e.type=='pointercancel')return;const now=performance.now(),a=f.h.filter(h=>now-h[0]>=50).pop()||f.h[0],dt=Math.max(16,now-a[0]),quick=now-f.t<450&&e.clientY-f.y>view.u*1.5;let vx=(e.clientX-a[1])/dt,vy=(e.clientY-a[2])/dt;if(quick){vx=(e.clientX-f.x)/(now-f.t);vy=Math.max(vy,(e.clientY-f.y)/(now-f.t),.56)}
  if(!f.moved){if(now-f.t<400)spin()}else if(!f.stale&&vy>.55&&e.clientY-f.y>28&&vy>Math.abs(vx)*1.3)slam()};
 cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);
-addEventListener('keydown',e=>{if(!G||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;if(k=='Escape'||k=='p'){e.preventDefault();return G.paused?resume():pause()}if(G.paused||!$('card').hidden)return;const f={ArrowLeft:()=>slide(-1),ArrowRight:()=>slide(1),ArrowDown:soft,ArrowUp:()=>e.repeat||spin(),x:()=>e.repeat||spin(),' ':()=>e.repeat||slam(),b:()=>e.repeat||hitFish(),Enter:()=>e.repeat||hitFish()}[k];if(f){e.preventDefault();f()}});
+addEventListener('keydown',e=>{if(reel||!$('shelf').hidden){if(e.key=='Escape')reel?reel.end(true):$('shelf').hidden=true;return}if(!G||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;if(k=='Escape'||k=='p'){e.preventDefault();return G.paused?resume():pause()}if(G.paused||!$('card').hidden)return;const f={ArrowLeft:()=>slide(-1),ArrowRight:()=>slide(1),ArrowDown:soft,ArrowUp:()=>e.repeat||spin(),x:()=>e.repeat||spin(),' ':()=>e.repeat||slam(),b:()=>e.repeat||hitFish(),Enter:()=>e.repeat||hitFish()}[k];if(f){e.preventDefault();f()}});
 
 // ---------- particles ----------
 const CHUNK=()=>bits.length<(calm?60:340);
@@ -610,17 +643,17 @@ function menu(){
  $('best').innerHTML=save.best?CROWN+save.best:'';const now=STAGES.findIndex((_,i)=>!save.done[i]);
  $('clubs').innerHTML=CLUBS.map((C,z)=>{const d=STAGES.slice(z*8,z*8+8).filter((_,i)=>save.done[z*8+i]).length;return`<section class="club" aria-label="${C.n}" style="--c:${PADC[z][0]};--d:${PADC[z][1]}"><span><canvas></canvas><i>${BOLT.repeat(z+1)}</i></span>${STAGES.slice(z*8,z*8+8).map((_,i)=>{const k=z*8+i,s=save.done[k];return`<button class="pad${s?' won':''}${k==now?' now':''}" data-k="${k}" ${i>d+1&&!s?'disabled':''} aria-label="${C.n}, stage ${i+1}${s?`, ${s} stars`:''}">${i+1}${s?`<span class="stars">${[1,2,3].map(q=>STAR(q<=s)).join('')}</span>`:''}</button>`}).join('')}</section>`}).join('');
  document.querySelectorAll('.club canvas').forEach(badge);if(!mraf)mraf=requestAnimationFrame(menuFrame)}
-$('clubs').onclick=e=>{const t=e.target.closest('.pad');if(t&&!t.disabled){sfx.pad(+t.dataset.k);open(+t.dataset.k)}};
-$('endless').onclick=()=>{sfx.pad(5);open(-1)};
+$('clubs').onclick=e=>{const t=e.target.closest('.pad');if(t&&!t.disabled){sfx.pad(+t.dataset.k);start(+t.dataset.k)}};
+$('endless').onclick=()=>{sfx.pad(5);start(-1)};
 $('mute').onclick=()=>{save.mute=!save.mute;store();if(out)out.gain.value=save.mute?0:.75;menu()};
 $('info').onclick=()=>$('credits').hidden=false;$('shut').onclick=()=>$('credits').hidden=true;
 $('cred').innerHTML='<h2>Music</h2>'+Object.values(SONG).map(([n,a,,u,l])=>`<p><a href="${u}" target="_blank" rel="noopener">${n}</a> by ${a}, <a href="https://creativecommons.org/licenses/${l}/" target="_blank" rel="noopener">CC ${l.replace('/',' ').toUpperCase()}</a></p>`).join('')+'<p>Changes: each track is cut to about a minute, looped, filtered as you play, and its volume is evened out.</p>';
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(G)size()},80)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();ac?.suspend?.().catch(()=>{})}else if(ac)ac.resume().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(reel)document.hidden?vid.pause():reel.go();if(document.hidden){pause();ac?.suspend?.().catch(()=>{})}else if(ac)ac.resume().catch(()=>{})});
 for(const n of['gesturestart','contextmenu','dblclick'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(G)e.preventDefault()},{passive:false});
 menu();document.fonts?.ready.then(()=>{if(!G)menu()});
-if(location.hash=='#test')self.BD={get G(){return G},open,menu,tick,draw,slide,spin,slam,hitFish,djBass,padArt,friend,drawShape,save,get view(){return view},set raf(v){cancelAnimationFrame(raf);raf=1},FORMS,next,sound:()=>[ac?.state,song.id,beat,heardBeat()]};
+if(location.hash=='#test')self.BD={get G(){return G},open,start,needs,menu,tick,draw,slide,spin,slam,hitFish,djBass,padArt,friend,drawShape,save,get view(){return view},set raf(v){cancelAnimationFrame(raf);raf=1},FORMS,next,sound:()=>[ac?.state,song.id,beat,heardBeat()]};
 }
 </script>
 </body>

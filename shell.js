@@ -25,20 +25,21 @@ function play(id,el){
  const img=new Image;img.src=g.pic;img.alt='';if(g.pixel)img.className='pixel';
  frame=document.createElement('iframe');frame.title=g.name;frame.allow='autoplay; fullscreen';
  const f=frame,show=()=>{if(f!==frame||stage.classList.contains('on'))return;stage.classList.add('on');try{f.contentWindow.focus()}catch(e){}};
- // a game that has changed shows its film first (news/news.js); the game opens after it, or at once if there is none
+ // a game that has changed shows its film first (news/news.js), then a new player sees how to play it (howto/howto.js); the game opens after them, or at once if there are none
  const load=()=>{if(f!==frame)return;f.onload=()=>setTimeout(show,calm?0:260);f.src='games/'+g.id+'/index.html?p='+Family.who()};
  Family.start(id);window.clips?.stop();
  const out=document.createElement('button');out.setAttribute('aria-label','Home');
  out.innerHTML='<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg></span>';out.onclick=()=>home();
- const pitch=document.createElement('div');pitch.id='pitch';pitch.append(frame);stage.append(pitch,img,out);stage.hidden=false;stage.offsetWidth;
+ const pitch=document.createElement('div');pitch.id='pitch';pitch.append(frame);stage.append(pitch,img,out);try{typeof Howto=='object'&&Howto.button(id,stage,f)}catch(e){}stage.hidden=false;stage.offsetWidth;
  stage.style.clipPath='inset(0)';
  setTimeout(()=>{busy=false},500);
- try{typeof News=='object'&&News.next(id)?News.before(id,stage,()=>soundReady()?sound:null).then(load,load):load()}catch(e){load()}
+ const player=()=>f===frame&&soundReady()?sound:null,first=(on,go)=>{try{on()?on().before(id,stage,player).then(go,go):go()}catch(e){go()}};
+ first(()=>typeof News=='object'&&News.next(id)?News:null,()=>f===frame&&first(()=>typeof Howto=='object'&&Howto.next(id)?Howto:null,load));
 }
 window.play=play;      // play(game id, the element pressed), for the add-ons
 function home(next){
  if(!frame||busy)return;
- busy=true;const f=frame;try{screen.orientation.unlock()}catch(e){}
+ busy=true;const f=frame;try{Howto.stop()}catch(e){}try{screen.orientation.unlock()}catch(e){}
  try{f.contentWindow.dispatchEvent(new Event('pagehide'))}catch(e){}      // saves the drawing and stops all sound, see BRIDGE in build.py
  stage.style.opacity=0;
  setTimeout(()=>{f.remove();frame=null;stage.hidden=true;stage.innerHTML='';stage.style.cssText='';busy=false;endSound();window.clips?.start();Family.stop(next);if(next)play(next)},700);
