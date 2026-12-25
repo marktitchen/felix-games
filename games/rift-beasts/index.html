@@ -272,7 +272,7 @@ const FAM=[
  {id:'keys',el:2,names:['Keywee','Pianaconda','Grandaconda']},
  {id:'owl',el:1,names:['Hootle','Discowl','Turntalon']},
  // Dino Core: a T. rex in armour, and dinosaurs made of steel
- {id:'dirx',el:4,boss:1,names:['Gigawrex']},
+ {id:'dirx',el:4,boss:1,names:['Cinderjaw']},
  {id:'tri',el:2,names:['Cogceros','Steelhorn','Titanotops']},
  {id:'rapt',el:3,names:['Zipclaw','Boltraptor','Razorwatt']},
  {id:'jet',el:1,names:['Flaptor','Jetanodon','Skyrannos']}];
@@ -1332,7 +1332,7 @@ const MAKE={
    L.push({k:'leg',s,at:[s*.15,.72,-.05],m:mesh(q=>{q.cyl([0,.1,0],[0,-1,0],.065,.05,.5,8,[l]);for(let i=0;i<3;i++)q.cyl([0,-.4,.02],[(i-1)*.6,-.35,1],.045,.008,.26,6,[y]);q.cyl([0,-.4,0],[0,-.3,-1],.04,.008,.16,6,[y])})})}
   L.push({k:'tent',s:Math.PI,at:[0,.9,-.5],m:mesh(q=>{q.cyl([0,0,.05],[0,.05,-1],.09,.05,.5,8,[c,l]);for(const s of[-1,1])q.tri(s>0?[0,.05,-.3]:[0,.05,-.72],s>0?[0,.05,-.72]:[0,.05,-.3],[s*.36,.18,-.86],d,.2);q.tri([0,.03,-.3],[0,.03,-.75],[0,.5+t*.06,-.82],g,.7);q.tri([0,.03,-.75],[0,.03,-.3],[0,.5+t*.06,-.82],g,.7)})});
   if(t==2){for(const s of[-1,1])horn(m,[s*.16,1.7,.4],[s*.6,1,-.3],[s*.2,.8,-.8],.46,.08,[y,W3]);for(let i=0;i<3;i++)flame(m,[0,1.62+i*.17,.16-i*.2],.26,H('#ff5a1a'),y)}},
- dirx(m,t,L){rexbot(m,L,0)}};
+ dirx(m,t,L){rexbot(m,L,2)}};
 const beastM=[];
 /** The pieces of one beast, made the first time it is needed */
 function beast(sp){return beastM[sp]??=(()=>{const s=SPEC[sp],L=[],m=new Mesh;MAKE[Core.FAM[s.fam].id](m,s.stage,L);return{body:m.done(),L,fam:Core.FAM[s.fam].id}})()}
@@ -1569,7 +1569,7 @@ function put(m,M,tint=[1,1,1,0]){gl.uniformMatrix4fv(PB.u.M,false,M);gl.uniform4
 const flat=(a,p,s=1,sy=s)=>mat([Math.cos(a),0,-Math.sin(a)],up,[Math.sin(a),0,Math.cos(a)],p,s,sy,s);
 function shiny(vp,e,P){gl.useProgram(PB.p);U(PB,'VP',vp);U(PB,'eye',e);U(PB,'sun',V.norm(P.sun));U(PB,'rim',hex(P.fog));U(PB,'sky',hex(P.sky[2]));setPic(faces)}
 /** Draws one beast on its own into a small picture */
-const TALL={dirx:3.45,tri:1.75,rapt:2.15,jet:2.05,dj:3.5,spkr:2.05,keys:2.1,owl:2.15,galle:3.3,spook:2.1,chest:1.95,bone:1.9,hole:3,sat:2.05,comet:2.05,goob:2.05,glit:2.85,seal:2.5,cann:1.9,chimp:2.1,cycl:2.4,boo:2.6,octo:2,drake:2.1,snap:2.15,bat:2.15,rex:2.2,yeti:2.2,mech:2.25,jester:2.4,wyrm:2.8,levi:2.5,cerb:2,gnarl:2.6,omeg:2.6,mind:3.1,wisp:1.95,manta:1.5,scorp:2,beetle:1.55,axo:1.75,golem:2.3,angler:1.9,roc:2.5,shark:2.1,wolf:2.05,ram:1.7,shell:1.75,crab:1.7};
+const TALL={dirx:3.6,tri:1.75,rapt:2.15,jet:2.05,dj:3.5,spkr:2.05,keys:2.1,owl:2.15,galle:3.3,spook:2.1,chest:1.95,bone:1.9,hole:3,sat:2.05,comet:2.05,goob:2.05,glit:2.85,seal:2.5,cann:1.9,chimp:2.1,cycl:2.4,boo:2.6,octo:2,drake:2.1,snap:2.15,bat:2.15,rex:2.2,yeti:2.2,mech:2.25,jester:2.4,wyrm:2.8,levi:2.5,cerb:2,gnarl:2.6,omeg:2.6,mind:3.1,wisp:1.95,manta:1.5,scorp:2,beetle:1.55,axo:1.75,golem:2.3,angler:1.9,roc:2.5,shark:2.1,wolf:2.05,ram:1.7,shell:1.75,crab:1.7};
 // pictures of pets have numbers from here on, so that beasts can never run into them (in save.sea a pet is still 100 + its number)
 const PETPIC=1000;
 function portrait(c,sp,o={}){if(!gl||gl.isContextLost())return;const n=c.width,q=Math.min(n,cv.width),r=Math.min(c.height,cv.height),x=c.getContext('2d'),pt=sp>=PETPIC,f=SPEC[pt?0:sp],h=pt?1.22:(TALL[C.FAM[f.fam].id]+(f.fam==4&&f.stage==2?.55:0)),wide=pt?1.06:(f.fam==2||f.fam==7)&&f.stage?1.12+f.stage*.12:({wyrm:1.15,crab:1.5,octo:1.12,jester:1.12,ram:1.1,shell:1.08,manta:1.75+f.stage*.3,scorp:1.3+f.stage*.1,beetle:1.2+f.stage*.08,axo:1.2+f.stage*.12,golem:1.25,angler:1.5,roc:1.6,levi:1.3,cerb:1.35,gnarl:1.2,omeg:1.2,mind:1.15,wisp:1.05,glit:1.45,dirx:1.5,tri:1.2,rapt:1.15,jet:1.3,dj:1.35,spkr:1.15,keys:1.15,owl:1.2,galle:1.3,spook:1.15,chest:1.38,bone:1.2,hole:1.35,sat:1.4,comet:1.25,goob:1.1,seal:1.15,cann:1.35,chimp:1.15,cycl:1.02,boo:1.05})[C.FAM[f.fam].id]||1;
