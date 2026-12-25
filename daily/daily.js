@@ -9,7 +9,7 @@
 //   log    date -> which of that day's three were played, for the last 60 days
 {
 const KEY='daily-v1',NEED=60,SHINY=3,COUNT=24;      // NEED: seconds in a game before it counts
-const LEARN=['midnight-train','nori-silent-sea','numbeasts','word-doors','felix-game','phonics-keyboard','skills-quest','submarine-rescue','block-builder','marble-run','glitch-cube','neon-knots','glitch-gates','reef-band'];
+const LEARN=['glitch-lab','midnight-train','nori-silent-sea','numbeasts','word-doors','felix-game','phonics-keyboard','skills-quest','submarine-rescue','block-builder','marble-run','glitch-cube','neon-knots','glitch-gates','reef-band'];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,here='daily/';
 const el=(tag,cls,html='')=>{const e=document.createElement(tag);if(cls)e.className=cls;e.innerHTML=html;if(tag=='button')e.type='button';return e};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
