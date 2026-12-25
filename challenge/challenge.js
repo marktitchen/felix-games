@@ -9,7 +9,7 @@ const list=(o,ids)=>(ids||Object.keys(o||{})).map(k=>+(o||{})[k]||0),one=v=>[+v|
 const SCORES={
  'submerge':{key:'submerge-v1',get:s=>list(s.best),levels:1,open:(s,i)=>(s.stars||[])[i-1]>0},
  'numbeasts':{key:'numbeasts',get:s=>one(Object.keys(s.book||{}).length),top:26},      // beasts in the book
- 'rift-beasts':{key:'rift-beasts',get:s=>one(Object.keys(s.book||{}).length),top:53},      // beasts in the book
+ 'rift-beasts':{key:'rift-beasts',get:s=>one(Object.keys(s.book||{}).length),top:68},      // beasts in the book
  'tower-smash':{key:'tower-smash',get:s=>one(s.best)},
  'bass-drop':{key:'bassdrop-v1',get:s=>one(s.best)},
  'octo-piano':{key:'octo-piano-v1',get:s=>one(s.run)},
