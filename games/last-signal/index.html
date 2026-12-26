@@ -151,7 +151,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3
 .pad{display:none}.t.playing:not(.busy) .pad{display:block}
 #left{position:absolute;left:0;top:18%;bottom:0;width:46%;touch-action:none}
 #ring{position:absolute;left:calc(100px + var(--l));top:calc(82vh - 100px);width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(8,12,22,.3);opacity:.7;pointer-events:none}
-#ring.on{opacity:1}#knob{position:absolute;inset:42px;border-radius:50%;background:rgba(255,255,255,.62)}
+.scare .pad,.scare #pauseb,.scare #verdict{visibility:hidden}#ring.on{opacity:1}#knob{position:absolute;inset:42px;border-radius:50%;background:rgba(255,255,255,.62)}
 #jump,#use{position:absolute;border-radius:50%;touch-action:none;color:#fff;background:rgba(8,12,22,.45);border:2px solid rgba(255,255,255,.4)}
 #jump{right:calc(26px + var(--r));bottom:calc(28px + var(--b));width:108px;height:108px}
 #use{padding:0 6px;right:calc(146px + var(--r));bottom:calc(22px + var(--b));width:88px;height:88px;font-size:15px;opacity:.45}
@@ -445,7 +445,7 @@ function pose(h,dt,cranking){const v=Math.abs(h.vx),torch=ROOMS[GM.f.room].dark&
 const GOT=['thing','heard','hid','seen','glass','chase','wrong','late','dark4','air4','crate','beat'];const LINES={dark4:['Don’t stand still in the dark. Keep moving, and don’t let go of the breaker.'],air4:['No air left. Look at everything before the lights go.'],crate:['It got out. Three on each side to start with, then think.'],beat:['It heard me working it out. Hold my breath, and watch which one follows.'],hid:['Start holding your breath when it comes close. Don’t let go until it walks off.'],seen:['It saw me. Stay behind it, or get in a locker before it’s close.'],glass:['When their eyes open, stand dead still. No running, no jumping.'],chase:['Don’t stop. Don’t look back.'],wrong:['That one was real. It’s moved. It could be any of them now.'],late:['The hatch gave way. Fewer mistakes this time.'],sun:['The sun comes round every few seconds. Get into a shadow before it does.'],air:['Too slow. Fill up at the red valves.'],heard:['It can’t see me. It can hear me. Walk, don’t run.'],zap:['The floor is live. Watch the sparks, then run.'],fall:['Take a run at it. Jump late.'],thing:['It hates the light. Turn round and face it.']};
 function die(why){const h=GM.h;if(h.st=='dead'||GM.mode!='play')return;h.st='dead';h.why=why;h.t=0;GM.f.falls++;GM.lock=1;GM.shake=14;why=='zap'?A.zap(1):GOT.includes(why)?A.caught():why=='sun'?A.burn():A.fall();if(GOT.includes(why))GM.fade=1;
  after(GOT.includes(why)?.2:.9,()=>GM.fadeTo=1);after(1.9,()=>{const e=cutTape(why),help=hurt(GM.f);enter(GM.f.room,GM.cp);GM.ech=e;if(help)say(getHint(),7);else say(LINES[why][0]);mock(GM.f,why)})}
-let spawnAt=0;function enter(n,x){const r=ROOMS[n];GM.f.room=n;GM.tape=[];GM.tt=0;GM.ech=null;GM.zoom=1;reached(n);GM.q=[];GM.h=hero0(x??r.in);GM.cp=x??r.in;GM.lock=0;GM.auto=0;GM.door=0;GM.fade=1;GM.fadeTo=0;GM.snap=1;GM.parts=[];GM.thing=null;GM.f.crank=0;GM.o2=1;GM.noise=0;GM.bump=0;GM.ear={st:GM.f.beam?'gone':'idle',x:1900,ph:0,w:0};GM.show=null;if(n=='cabins'&&GM.f.crew||n=='garden'&&GM.f.beam)GM.door=1;if(n=='deck'&&GM.f.stalk)thing(GM.h.x<3000?-900:-1000);if(n=='cryo'&&GM.f.power||n=='hall'&&GM.f.code)GM.door=1;GM.wall=GM.left=0;GM.m=null;if(GM.f.level==3)enter3(n);if(GM.f.level==4)enter4(n);save();A.room(n)}
+let spawnAt=0;function enter(n,x){GM.scare=0;document.body.classList.remove('scare');const r=ROOMS[n];GM.f.room=n;GM.tape=[];GM.tt=0;GM.ech=null;GM.zoom=1;reached(n);GM.q=[];GM.h=hero0(x??r.in);GM.cp=x??r.in;GM.lock=0;GM.auto=0;GM.door=0;GM.fade=1;GM.fadeTo=0;GM.snap=1;GM.parts=[];GM.thing=null;GM.f.crank=0;GM.o2=1;GM.noise=0;GM.bump=0;GM.ear={st:GM.f.beam?'gone':'idle',x:1900,ph:0,w:0};GM.show=null;if(n=='cabins'&&GM.f.crew||n=='garden'&&GM.f.beam)GM.door=1;if(n=='deck'&&GM.f.stalk)thing(GM.h.x<3000?-900:-1000);if(n=='cryo'&&GM.f.power||n=='hall'&&GM.f.code)GM.door=1;GM.wall=GM.left=0;GM.m=null;if(GM.f.level==3)enter3(n);if(GM.f.level==4)enter4(n);save();A.room(n)}
 function leave(){const n={cryo:'hall',hall:'deck',deck:'signal',cabins:'garden',garden:'hull',medbay:'glass',glass:'mess',mess:'spine',spine:'pod',boat:'under',under:'hold',hold:'heart'}[GM.f.room];if(!n)return;GM.lock=1;GM.auto=.5;GM.fadeTo=1;after(.8,()=>{enter(n);GM.h.x=150;GM.auto=.5;GM.lock=1;after(.6,()=>{GM.auto=0;GM.lock=0;arrive(n)})})}
 function arrive(n){arrive2(n);arrive3(n);arrive4(n);if(n=='hall')script(.3,'The long corridor. There used to be more of us out there.',4.5,"Half the station is just... gone.");
  if(n=='deck')script(.3,"No lights at all. Stay close to the beam.");if(n=='signal'){A.sting(0);script(.4,'The signal room. Something is coming in.')}}
@@ -471,7 +471,7 @@ function room(dt,h,r,cranking){const f=GM.f;if(f.level==2)return room2(dt,h,r,f)
   let loud=0;for(const z of r.zaps){const s=zapState(z),d=Math.abs(h.x-(z[0]+z[1])/2);if(d<900&&s==2)loud=Math.max(loud,1-d/900);if(z.s!=s){z.s=s;if(s==2&&d<900)A.zap(0,1-d/900)}}A.buzz(loud)}
  if(f.room=='deck'){let st=0;VENTS.forEach((v,i)=>{if(f.vents[i])st=Math.max(st,1-Math.abs(h.x-v)/1300)});A.steam(st);
   if(h.x>2280&&!f.vents.some(q=>q)&&GM.cp<2280&&!f.stalk)GM.cp=2300,save();
-  if(!f.stalk&&h.x>2960){f.stalk=1;GM.cp=2985;save();GM.lock=1;h.vx=0;A.sting(1);GM.flick=GM.t+1.5;script(.9,"...Hello?",1.9,()=>{thing(-820);GM.h.dir=-1;A.sting(1)},1.5,"It stopped. It doesn't like the light.",1.8,()=>{GM.lock=0},1.2,'Get to that lift.')}
+  if(!f.stalk&&h.x>2960){f.stalk=1;GM.cp=2985;save();GM.lock=1;h.vx=0;A.sting(1);GM.flick=GM.t+1.5;script(.9,"...Hello?",2,()=>{GM.h.dir=-1},1.5,'Nothing. There’s nothing there.',1,()=>A.riser(1.5),1.5,()=>A.hush(.9),.55,()=>{GM.h.dir=1},.16,scare,FACE,()=>{GM.dark=0;GM.flick=GM.t+.9;thing(-820)},1.3,()=>{GM.h.dir=-1;A.sting(1)},1.3,"It stopped. It doesn't like the light.",1.8,()=>{GM.lock=0},1.2,'Get to that lift.')}
   const m=GM.thing;if(m&&h.st!='dead'){const d=h.x-m.x,facing=Math.sign(m.x-h.x)==h.dir,lit=facing&&Math.abs(d)<1150&&!(GM.flick>GM.t);m.lit=lerp(m.lit,lit?1:0,1-Math.exp(-dt*9));
    if(!GM.lock){const v=lit?-70:(150+(cranking?35:0))*ease();m.x+=v*dt*Math.sign(d);if(!lit)m.ph+=dt*1.1;m.x=Math.max(m.x,h.x-1150);if(Math.abs(d)<95)die('thing')}
    const near=1-clamp((Math.abs(d)-150)/900,0,1);A.dread(near,dt);if(near>.6)GM.shake=Math.max(GM.shake,(near-.6)*8)}
@@ -525,7 +525,7 @@ function draw(){const f=GM.f,h=GM.h,r=ROOMS[f.room],vw=GM.vw,sc=cv.height/VH;c.s
  if(GM.near)pill(GM.near.x,h.y-470+Math.sin(t*3)*4,(document.body.classList.contains('t')?'':'E   ')+GM.near.t);
  // dark shapes close to the camera slide past faster
  c.setTransform(sc,0,0,sc,0,0);for(let i=0;i<5;i++){const x=i*1150+260-cam*1.35;if(x>-220&&x<vw+220){P([x,VH,x+14,980-i%2*40,x+60,960,x+90,1010,x+170,1024,x+190,VH],'rgba(1,3,6,.96)');}}
- if(f.level==2)hud2(vw,r);if(f.level==3)hud3(vw);if(f.level==4)hud4(vw);if(GM.fade>0){c.fillStyle=`rgba(0,0,0,${GM.fade})`;c.fillRect(0,0,vw,VH);if(h.st=='dead'&&h.t>.9)T('03:17',vw/2,VH/2,70,`rgba(255,90,69,${clamp((h.t-.9)*3,0,1)*clamp((1.88-h.t)*8,0,1)})`,{a:'center'})}}
+ if(f.level==2)hud2(vw,r);if(f.level==3)hud3(vw);if(f.level==4)hud4(vw);if(GM.fade>0){c.fillStyle=`rgba(0,0,0,${GM.fade})`;c.fillRect(0,0,vw,VH);if(h.st=='dead'&&h.t>.9)T('03:17',vw/2,VH/2,70,`rgba(255,90,69,${clamp((h.t-.9)*3,0,1)*clamp((1.88-h.t)*8,0,1)})`,{a:'center'})}drawScare(vw)}
 function waveY(x,p,a){const u=(x-960)/530,e=Math.exp(-u*u*3.2);return a*e*(Math.sin(u*p.f+p.p)+.45*Math.sin(u*p.f*2.7+p.p*2)+.2*Math.sin(u*p.f*6.1))}
 const AIM={f:17,p:1.1,a:112};const mine={f:11,p:3.4,a:60};
 const match=()=>{let s=0,n=0;for(let x=500;x<1420;x+=12){const a=waveY(x,AIM,AIM.a),b=waveY(x,mine,mine.a);s+=(a-b)**2;n+=a*a}return clamp(Math.round(100*(1-Math.sqrt(s/n)*.72)),0,100)};
@@ -548,6 +548,8 @@ const A=(()=>{let a=null,dst=null,out,verb,noise,on=1,rm={},lv={buzz:0,steam:0,d
   for(const[k,ty,f,q]of[['buzz','bandpass',1900,1.2],['steam','highpass',2600,.4],['air','lowpass',260,.6]]){const s=a.createBufferSource();s.buffer=noise;s.loop=true;const b=a.createBiquadFilter();b.type=ty;b.frequency.value=f;b.Q.value=q;const g=a.createGain();g.gain.value=0;s.connect(b).connect(g).connect(out);s.start();rm[k]=g}
   const hum=a.createGain();hum.gain.value=0;for(const[f,ty]of[[100,'sawtooth'],[200.7,'square']]){const o=a.createOscillator();o.type=ty;o.frequency.value=f;const g=a.createGain();g.gain.value=.35;o.connect(g).connect(hum);o.start()}hum.connect(out);rm.hum=hum;
   rm.dr=[];for(let i=0;i<3;i++){const o=a.createOscillator();o.type=i?'sine':'triangle';const g=a.createGain();g.gain.value=0;const l=a.createOscillator(),lg=a.createGain();l.frequency.value=.05+i*.037;lg.gain.value=.02;l.connect(lg).connect(g.gain);l.start();o.connect(g);g.connect(out);g.connect(verb);o.start();rm.dr.push([o,g])}
+  // tension: a thin, sour chord that creeps up as a room goes on
+  {const g=a.createGain(),l=a.createBiquadFilter();g.gain.value=0;l.type='lowpass';l.frequency.value=300;l.connect(g);g.connect(out);g.connect(verb);for(const[f,ty,v]of[[61.7,'sawtooth',.3],[65.4,'sawtooth',.3],[739.9,'sine',.07],[784,'sine',.07],[1108.7,'sine',.035]]){const o=a.createOscillator(),q=a.createGain(),w=a.createOscillator(),d=a.createGain();o.type=ty;o.frequency.value=f;q.gain.value=v;w.frequency.value=.07+f/9000;d.gain.value=f*.012;w.connect(d).connect(o.frequency);w.start();o.connect(q).connect(l);o.start()}rm.ten=g;rm.tenf=l;lv.ten=-1}
   if(cur)room(cur)};
  const set=(g,v,t=.08)=>{if(a&&g)g.gain.setTargetAtTime(v,a.currentTime,t)};
  const tone=(f,t,d,v,ty='sine',f2=0,wet=0,at=0)=>{if(!a)return;const o=a.createOscillator(),g=a.createGain(),s=a.currentTime+t;o.type=ty;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+(at||.006));g.gain.exponentialRampToValueAtTime(.0004,s+d);o.connect(g);g.connect(dst||out);if(wet)g.connect(verb);o.start(s);o.stop(s+d+.05)};
@@ -558,7 +560,7 @@ const A=(()=>{let a=null,dst=null,out,verb,noise,on=1,rm={},lv={buzz:0,steam:0,d
  const from=(p,f)=>{if(!a)return;if(a.createStereoPanner){dst=a.createStereoPanner();dst.pan.value=p;dst.connect(out)}try{f()}finally{dst=null}};
  const room=n=>{cur=n;if(!a)return;const r=RM[n];r[0].forEach((f,i)=>{rm.dr[i][0].frequency.setTargetAtTime(f,a.currentTime,.6);set(rm.dr[i][1],r[2]*[1.5,1,.45][i],1.2)});set(rm.air,n=='deck'?.12:.07,1);set(rm.buzz,0);set(rm.hum,0);set(rm.steam,0);heart=0;nextPad=a.currentTime+2};
  return{wake,room,get ctx(){return a},drop(){a=null;rm={}},get on(){return on},
-  toggle(){on=!on;try{localStorage.setItem('last-signal-sound',on?'1':'0')}catch(e){}if(a)out.gain.setTargetAtTime(on?.9:0,a.currentTime,.03);return on},
+  toggle(){on=!on;if(a)out.gain.cancelScheduledValues(a.currentTime);try{localStorage.setItem('last-signal-sound',on?'1':'0')}catch(e){}if(a)out.gain.setTargetAtTime(on?.9:0,a.currentTime,.03);return on},
   rest(){a&&a.state=='running'&&a.suspend()},
   tick(){if(!a||!cur||a.currentTime<nextPad)return;const n=RM[cur][1],f=n[Math.random()*n.length|0];tone(f,0,5.5,.035,'sine',0,1,1.2);tone(f*2.003,.02,4,.009,'triangle',0,1,1);if(cur=='deck'&&Math.random()<.5)hiss(1.5,2.2,.05,'bandpass',300,120,3,1,.9);if(Math.random()<.3)tone(70,.6,2.5,.09,'triangle',52,1,.4);nextPad=a.currentTime+rnd(3,6.5)},
   step(run){hiss(0,.09,run?.2:.11,'lowpass',run?900:600,180,.7,1);tone(run?95:80,0,.08,run?.16:.08,'sine',50)},
@@ -574,6 +576,21 @@ const A=(()=>{let a=null,dst=null,out,verb,noise,on=1,rm={},lv={buzz:0,steam:0,d
   thud(v){if(v<.03)return;tone(58,0,.3,.38*v,'sine',30,1);hiss(0,.1,.2*v,'lowpass',420,110,.8,1)},eyes(o){if(o){tone(1865,0,1.6,.035,'sine',1760,1,.02);tone(1975,0,1.6,.03,'sine',1865,1,.02);tone(52,0,.5,.35,'sine',34,1)}else hiss(0,.7,.13,'bandpass',900,2600,6,1,.4)},pound(){tone(66,0,.35,.42,'sine',32,1);hiss(0,.2,.25,'lowpass',700,120,1,1);tone(310,.01,.7,.05,'square',290,1)},gasp(){hiss(0,.5,.35,'bandpass',900,2100,2,1,.08)},note(i){const f=[196,261.6,329.6,440][i];tone(f,0,.42,.2,'triangle',0,1);tone(f*2,0,.3,.05,'square',0,1)},
   buzz(v){if(v==lv.buzz)return;lv.buzz=v;set(rm.buzz,v*.1,.03);set(rm.hum,v*.12,.03)},steam(v){if(Math.abs(v-lv.steam)<.01)return;lv.steam=v;set(rm.steam,v*v*.13)},
   dread(v,dt){if(!a)return;heart-=dt;if(v>.05&&heart<=0){const g=.18+.4*v;tone(56,0,.2,g,'sine',36);tone(50,.2,.24,g*.8,'sine',34);heart=lerp(1.25,.55,v);if(v>.5&&Math.random()<.6)hiss(.1,.9,.1*v,'bandpass',420,240,3,1,.35)}},
+  // the long rise before something happens. It stops dead
+  riser(d){if(!a)return;const s=a.currentTime,g=a.createGain();g.gain.setValueAtTime(.0004,s);g.gain.exponentialRampToValueAtTime(.3,s+d);g.gain.linearRampToValueAtTime(0,s+d+.03);g.connect(out);for(const[f,ty,v]of[[98,'sawtooth',.4],[103.8,'sawtooth',.4],[392,'triangle',.25],[415.3,'triangle',.25]]){const o=a.createOscillator(),q=a.createGain();o.type=ty;q.gain.value=v;o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(f*1.9,s+d);o.connect(q).connect(g);o.start(s);o.stop(s+d+.05)}const b=a.createBufferSource(),l=a.createBiquadFilter();b.buffer=noise;b.loop=true;l.type='bandpass';l.Q.value=2;l.frequency.setValueAtTime(300,s);l.frequency.exponentialRampToValueAtTime(3200,s+d);b.connect(l).connect(g);b.start(s);b.stop(s+d+.05)},
+  tense(v){if(!a||Math.abs(v-lv.ten)<.015)return;lv.ten=v;set(rm.ten,v*v*.11,1.4);rm.tenf&&rm.tenf.frequency.setTargetAtTime(240+v*1500,a.currentTime,1.4)},
+  // small things you can't quite place, somewhere to one side
+  odd(k,p,v=1){from(p,()=>{
+   if(k=='groan'){tone(rnd(70,96),0,2.6,.15*v,'sawtooth',rnd(48,60),1,.9);tone(rnd(190,240),.3,1.9,.03*v,'triangle',150,1,.7)}
+   if(k=='creak'){const n=9+Math.random()*8|0;let s=0;for(let i=0;i<n;i++){s+=rnd(.03,.05)+.09*Math.pow(i/n,2);tone(rnd(300,340)+i*9,s,.03,.06*v,'sawtooth',210,1)}}
+   if(k=='whisper'){let s=0;for(let i=0;i<7+Math.random()*5;i++){const d=rnd(.07,.2);hiss(s,d,.16*v,'bandpass',rnd(1500,3600),rnd(1300,3000),3.5,1,d*.4);s+=d+rnd(.01,.09)}}
+   if(k=='scratch')for(let i=0;i<4;i++)hiss(i*rnd(.19,.24),.15,.13*v,'bandpass',rnd(2300,2900),1500,5,1,.05);
+   if(k=='breath'){hiss(0,1.2,.17*v,'bandpass',420,280,3,1,.5);hiss(1.6,1.5,.14*v,'bandpass',300,190,3,1,.6)}
+   if(k=='tune')[659.3,622.3,659.3,493.9,554.4].forEach((f,i)=>tone(f*(1-i*.006),i*.62,1.5,.04*v,'sine',f*.985,1,.01));
+   if(k=='step'){tone(84,0,.09,.17*v,'sine',48);hiss(0,.1,.13*v,'lowpass',620,180,.7,1)}})},
+  // quiet for a moment, then as loud as it safely gets: the compressor and the level below keep it under full volume
+  hush(s){if(!a||!on)return;const g=out.gain,n=a.currentTime;g.cancelScheduledValues(n);g.setTargetAtTime(.32,n,.03);g.setTargetAtTime(.9,n+s,.02)},
+  scream(){if(!a)return;if(on){const g=out.gain,n=a.currentTime;g.cancelScheduledValues(n);g.setTargetAtTime(.9,n,.004)}hiss(0,.75,.5,'bandpass',1500,700,1.2,1,.006);hiss(0,.5,.2,'highpass',2600,1500,.7,0,.006);for(const f of[311,329.6,466.2,622.3,659.3,987.8])tone(f*1.25,0,.95,.085,'sawtooth',f*.8,1,.01);tone(73,0,1.1,.4,'sine',32,1,.004);tone(660,.02,.6,.09,'square',1180,1)},breathe(p){from(p,()=>{hiss(0,1,.95,'bandpass',420,240,3,0,.4)})},
   patter(p,v){from(p,()=>{for(let i=0;i<4;i++){hiss(i*.055,.05,.3*v,'bandpass',rnd(700,1300),300,2);tone(rnd(90,130),i*.055,.05,.16*v,'sine',60)}})},beat(p,v){from(p,()=>{tone(62,0,.16,.42*v,'sine',40);tone(54,.15,.18,.3*v,'sine',36)})},lamp(on){if(on){hiss(0,.04,.25,'highpass',3000);tone(120,0,.5,.1,'square',100);tone(240,.06,.3,.05,'square',238)}else{tone(180,0,.35,.22,'sawtooth',40,1);hiss(0,.06,.3,'highpass',1800)}},scale(){for(let i=0;i<3;i++)tone(rnd(420,520),i*.24,.3,.05,'triangle',360,1);hiss(0,.9,.08,'bandpass',1500,900,6)},
   crank(dt){crk-=dt;if(crk<=0){crk=.16;hiss(0,.05,.2,'bandpass',1300,600,2,1);tone(140,0,.07,.13,'square',90)}},
   // the two waves as two sounds: they stop beating against each other when they match
@@ -636,7 +653,7 @@ function drawMir(){const q=mq,S=120,{hit,p}=trace(),mid=v=>v*S+60;q.fillStyle='#
  for(const k of MIR.tar){const x=mid(k%8),y=mid(k/8|0),on=hit.has(k);q.beginPath();q.arc(x,y,38,0,7);q.fillStyle=on?'#ffe9a8':'#1a2b30';q.fill();q.lineWidth=6;q.strokeStyle=on?'#fff':'#5d8f86';q.stroke()}
  q.lineJoin='round';q.beginPath();p.forEach(([x,y],i)=>i?q.lineTo(mid(x),mid(y)):q.moveTo(mid(x),mid(y)));q.strokeStyle='rgba(255,120,210,.3)';q.lineWidth=22;q.stroke();q.strokeStyle='#ffb3ea';q.lineWidth=6;q.stroke();
  MIR.mir.forEach((k,i)=>{const x=mid(k%8),y=mid(k/8|0),d=bits>>i&1?1:-1;q.fillStyle='rgba(141,255,206,.1)';q.fillRect(x-52,y-52,104,104);q.beginPath();q.moveTo(x-36,y+36*d);q.lineTo(x+36,y-36*d);q.strokeStyle='#d7fff0';q.lineWidth=11;q.lineCap='round';q.stroke();q.lineCap='butt'})}
-$('mir').onclick=e=>{if(GM.f.beam)return;const b=$('mir').getBoundingClientRect(),k=Math.floor((e.clientY-b.top)/b.height*5)*8+Math.floor((e.clientX-b.left)/b.width*8),i=MIR.mir.indexOf(k);if(i<0)return;bits^=1<<i;A.click();lamps();if(trace().hit.size==3){GM.f.beam=1;save();verdict(1,'All three lamps lit');after(1,()=>{shut();GM.flash=GM.t;A.sting(1);A.door();const m=GM.ear;m.st='flee';m.x=Math.max(m.x,GM.h.x-520);GM.h.dir=-1;say('It was right behind me. The whole time.')})}};
+$('mir').onclick=e=>{if(GM.f.beam)return;const b=$('mir').getBoundingClientRect(),k=Math.floor((e.clientY-b.top)/b.height*5)*8+Math.floor((e.clientX-b.left)/b.width*8),i=MIR.mir.indexOf(k);if(i<0)return;bits^=1<<i;A.click();lamps();if(trace().hit.size==3){GM.f.beam=1;save();verdict(1,'All three lamps lit');after(1,()=>{shut();GM.lock=1;GM.flash=GM.t;GM.h.dir=1;A.door();const m=GM.ear;m.st='stare';m.x=GM.h.x-215;m.ph=0;say('That’s done it. The door’s open.');script(.7,()=>A.riser(1.7),1.7,()=>A.hush(1.9),.25,()=>A.breathe(-.8),1.2,()=>{GM.h.dir=-1},.18,scare,FACE,()=>{m.st='flee';GM.lock=0;say('It was right behind me. The whole time.')})})}};
 /* 3. aiming the dish: find the shape Vale drew among a lot of other stars */
 const sq=$('skyc').getContext('2d'),SKY={w:2900,h:1300},SH=[[.1,.55],[.42,.4],[.9,.2],[.3,.05],[.62,.95]],SL=[[0,1],[1,2],[3,1],[1,4]];let sky=null,look={x:700,y:900},dragS=null;
 const place=(pts,x,y,s,a)=>pts.map(([u,v])=>{u=(u-.5)*s;v=(v-.5)*s*.8;return[x+u*Math.cos(a)-v*Math.sin(a),y+u*Math.sin(a)+v*Math.cos(a)]});
@@ -862,7 +879,7 @@ function tickSpot(dt){const s=S4;if(!s||GM.h.st=='dead')return;s.t+=dt;
  airBar('sbar',s.air);drawSpot();if(s.air<=0){s.air=0;shut();GM.q=[];die('air4')}}
 const airBar=(id,v)=>{const u=$(id);u.style.width=clamp(v,0,1)*100+'%';u.classList.toggle('low',v<.35)};
 function tapSpot(x,y){const s=S4;if(!s||s.ph!='ask')return;const q=SP4[s.id],m=14;if(x>q[1]-m&&x<q[1]+q[3]+m&&y>q[2]-m&&y<q[2]+q[4]+m){s.ph='done';s.mark=1;spotText();verdict(1,'Correct. '+q[5]);s.r++;s.air=Math.min(1,s.air+.12);
-  if(s.r<4)after(1.7,()=>{s.mark=0;s.ph='look';s.t=1;pickSpot();spotText()});else{GM.f.spot=1;after(1.1,()=>{A.sting(1);GM.shake=8});after(2.2,()=>{shut();save();GM.dark=GM.t+1.1;A.lamp(0);GM.lock=1;GM.h.dir=-1;script(1.2,()=>{A.lamp(1);own('Nobody. There’s nobody there.')},3,()=>{A.patter(.6,1);own('It’s gone under the floor. So have the lights.')},3,()=>{A.door();GM.lock=0;own('Somebody has to go down there. It’s going to be me, isn’t it?')})})}}
+  if(s.r<4)after(1.7,()=>{s.mark=0;s.ph='look';s.t=1;pickSpot();spotText()});else{GM.f.spot=1;after(1.1,()=>{A.sting(1);GM.shake=8});after(2.2,()=>{shut();save();GM.dark=GM.t+1.2;A.lamp(0);GM.lock=1;GM.h.dir=-1;A.riser(.8);script(.8,()=>A.hush(.8),.4,()=>{A.lamp(1)},.08,scare,FACE+.7,()=>own('Nobody. There’s nobody there.'),3,()=>{A.patter(.6,1);own('It’s gone under the floor. So have the lights.')},3,()=>{A.door();GM.lock=0;own('Somebody has to go down there. It’s going to be me, isn’t it?')})})}}
  else{s.air-=.2;s.ph='no';spotText();verdict(0,'Wrong. That was the same');GM.shake=6;after(1.5,()=>{if(S4!=s||GM.panel!='spot')return;s.on[s.id]=0;s.ph='look';s.t=1.6;spotText()})}}
 spc.addEventListener('pointerdown',e=>{const b=spc.getBoundingClientRect();tapSpot((e.clientX-b.left)/b.width*960,(e.clientY-b.top)/b.height*540)});
 // people sitting down, side on
@@ -970,6 +987,36 @@ function hint4(f){if(f.room=='boat')return f.spot?['l4b',['The hatch on the righ
  if(f.room=='hold')return f.crate?['l4f',['The door on the right is open.']]:['l4e',['Put three crates on the left and three on the right.','If one side is heavier, it’s one of those three. If they’re level, it’s one of the three you left off.','Now weigh one of those three against another. If they’re level, it’s the third.']];
  return['l4g',['Watch all four lines, then hold your breath. Two of them leave a long gap.','The gap comes first on your line, and just after on the one copying you.','The pale lines behind help. Pick the one whose gap is further to the right.']]}
 
+/* ---------- the face: a jump scare that fills the screen for half a second ----------
+ One flash each, never a strobe. The sound goes quiet first, so it feels louder than it is */
+const FACE=.62,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function scare(){GM.scare=GM.t;GM.dark=0;GM.dng=1;GM.shake=calm?0:22;$('sub').classList.remove('on');document.body.classList.add('scare');A.scream()}
+function drawScare(vw){if(!GM.scare)return;const u=GM.t-GM.scare;if(u>FACE||u<0){GM.scare=0;document.body.classList.remove('scare');return}
+ const k=cv.height/VH,t=GM.t;c.save();c.setTransform(k,0,0,k,0,0);B(0,0,vw,VH,'#020304');
+ const z=calm?1.1:lerp(.55,1.22,1-Math.pow(1-clamp(u/.14,0,1),3))+u*.12,j=calm?0:9*(1-u/FACE),m=clamp(u/.16,0,1);
+ c.fillStyle=RG(vw/2,470,900,'rgba(120,140,130,.5)','rgba(10,16,18,0)');c.fillRect(0,0,vw,VH);
+ c.translate(vw/2+rnd(-j,j),500+rnd(-j,j));c.scale(z,z);c.rotate(-.05);
+ // shoulders, neck, skull
+ P([-620,700,-430,420,-120,330,-90,200,90,200,120,330,430,420,620,700],'#0b0e0d');P([-90,190,90,190,120,420,-120,420],'#4c534c');for(let i=-3;i<4;i++)L([i*26,200,i*34,420],'rgba(5,8,8,.6)',9);
+ P([-150,-430,0,-470,150,-430,236,-300,250,-110,206,70,150,220+m*70,70,300+m*90,-70,300+m*90,-150,220+m*70,-206,70,-250,-110,-236,-300],G(-250,0,250,0,'#5d655c','#c3cabb','#8a9285','#3f463f'));
+ P([-150,-430,0,-470,150,-430,190,-370,90,-330,-90,-330,-190,-370],'rgba(230,238,222,.35)');for(const[a,b,d,e]of[[-120,-330,-70,-250],[40,-360,110,-270],[-20,-420,10,-330],[170,-230,200,-120],[-205,-210,-180,-90]])L([a,b,(a+d)/2+14,(b+e)/2,d,e],'rgba(30,38,34,.55)',4);
+ for(const s of[-1,1]){P([s*40,-120,s*66,-206,s*150,-226,s*204,-160,s*190,-64,s*120,-22,s*62,-46],'#070908');P([s*40,-120,s*66,-206,s*150,-226,s*204,-160,s*170,-176,s*96,-178],'#2c332d');glow(s*118,-112,86,'200,240,255',.75);C(s*118,-112,15,'#f2ffff');C(s*118,-112,5,'#05080a');P([s*196,-20,s*150,20,s*120,130,s*170,110],'rgba(25,32,28,.6)')}
+ P([-30,-16,-10,-60,10,-60,30,-16,18,20,-18,20],'#141a17');
+ // the mouth opens much too far
+ const h=70+m*250;P([-104,70,-46,46,46,46,104,70,118,70+h*.5,66,70+h,-66,70+h,-118,70+h*.5],'#030303');for(let i=-4;i<5;i++)L([i*23,54+Math.abs(i)*4,i*21+Math.sin(i*9)*8,62+h-Math.abs(i)*h*.09],'rgba(170,180,164,.38)',5);for(let i=-4;i<4;i++)P([i*24+3,54+Math.abs(i)*3,i*24+21,54+Math.abs(i)*3,i*24+12,86+(i&1)*14],'#c9cdb9');
+ c.restore();if(u>FACE-.1){c.save();c.setTransform(k,0,0,k,0,0);B(0,0,vw,VH,`rgba(0,0,0,${clamp((u-FACE+.1)*10,0,1)})`);c.restore()}}
+
+/* ---------- tension: how uneasy each room is, and which small noises belong there ----------
+ Rooms where you have to listen for the creature leave out anything that sounds like it */
+const UNEASY={cryo:[.12,'creak groan'],hall:[.28,'groan creak step whisper'],deck:[.42,'groan creak scratch'],signal:[.5,'whisper groan'],cabins:[.3,'creak scratch whisper tune'],garden:[.42,'whisper creak'],hull:[.35,'breath groan'],radio:[.6,'whisper groan'],medbay:[.4,'creak tune whisper'],glass:[.5,'whisper tune'],mess:[.55,'creak whisper breath'],spine:[.3,'groan'],pod:[.5,'groan scratch'],boat:[.36,'creak whisper breath'],under:[.48,'groan'],hold:[.45,'scratch creak tune whisper'],heart:[.72,'whisper breath']};
+const FOLLOW=['hall','cabins','mess','boat','hold','heart'];let oddAt=0,oddLast='',strode=0,extraAt=0;
+function tension(dt){const f=GM.f,h=GM.h,u=UNEASY[f.room];if(GM.mode!='play'||!u||!h||h.st=='dead'||GM.in){A.tense(0);return}
+ const v=clamp(u[0]+.28*clamp(h.x/ROOMS[f.room].exit,0,1)*(ROOMS[f.room].exit>9000?.5:1),0,1);A.tense(GM.scare?0:v);
+ if(oddAt<GM.t-60||oddAt>GM.t+60)oddAt=GM.t+rnd(6,10);
+ // you stop, and one more footstep lands after yours
+ if(Math.abs(h.vx)>150&&h.ground)strode+=dt;else{if(strode>1.6&&h.ground&&!GM.lock&&!GM.panel&&GM.t>extraAt&&FOLLOW.includes(f.room)){extraAt=GM.t+rnd(24,45);const p=-h.dir*.7;after(.34,()=>A.odd('step',p,1.5))}strode=0}
+ if(GM.t<oddAt||GM.lock||GM.panel||GM.scare||GM.dng>.45)return;const l=u[1].split(' ').filter(k=>k!=oddLast||u[1].indexOf(' ')<0);oddLast=l[any(l.length)];oddAt=GM.t+rnd(11,20)*(1.25-v*.6);A.odd(oddLast,rnd(.4,.95)*(Math.random()<.5?-1:1),.7+v*.5)}
+
 /* ---------- echoes, recordings, rooms you can go back to, and a little mercy ---------- */
 /* What is remembered between games: rooms reached, recordings found, how often the minute has started again */
 const LOG='last-signal-log',ORDER=[['cryo','The pods'],['hall','The long corridor'],['deck','The dark deck'],['signal','The signal room'],['cabins','The crew cabins'],['garden','The garden'],['hull','Outside'],['radio','03:16'],['medbay','The medical bay'],['glass','The long window'],['mess','Breakfast'],['spine','The long way out'],['pod','The lifeboat'],['boat','Four on board'],['under','Under the floor'],['hold','Nine crates'],['heart','Four heartbeats']],LEVELS=['one','two','three','four'],FIRST=['cryo','cabins','medbay','boat'];
@@ -1071,7 +1118,7 @@ function theEnd(){if(GM.f.level==1)try{localStorage.setItem('last-signal-answer'
 // for somebody coming back another evening
 const SOFAR=['The story so far: you’re Ward. You woke 41 years late on a wrecked station, and you aren’t alone.','The story so far: a voice called from tomorrow, and it was yours. Now you’re looking for a way to send it.','The story so far: you sent the message. Three sleepers woke up, and something is wearing your jacket.','The story so far: three of you got into the lifeboat. Four are on board.'];
 function show(id){for(const e of document.querySelectorAll('.screen'))e.classList.toggle('show',e.id==id);document.body.classList.toggle('playing',!id)}
-function menu(){GM.mode='menu';shut();GM.q=[];A.wave(0);GM.h=null;$('sub').classList.remove('on','radio');replay=0;$('sofar').textContent=store&&store.at&&Date.now()-store.at>4*36e5?SOFAR[(store.level||1)-1]:'';$('cont').hidden=!store;$('start').hidden=!!store;show('menu');A.room('menu');c.setTransform(1,0,0,1,0,0);c.fillStyle='#000';c.fillRect(0,0,cv.width,cv.height)}
+function menu(){GM.scare=0;document.body.classList.remove('scare');GM.mode='menu';shut();GM.q=[];A.wave(0);GM.h=null;$('sub').classList.remove('on','radio');replay=0;$('sofar').textContent=store&&store.at&&Date.now()-store.at>4*36e5?SOFAR[(store.level||1)-1]:'';$('cont').hidden=!store;$('start').hidden=!!store;show('menu');A.room('menu');c.setTransform(1,0,0,1,0,0);c.fillStyle='#000';c.fillRect(0,0,cv.width,cv.height)}
 function begin(f){document.body.classList.remove('busy');Object.assign(GM,{f,in:0,rise:0,odd:0,dock:0,men:0,torch4:0,turn4:0,dark:0,mode:'play',eyes:0,eyesTo:0,reveal:0,panel:null,flick:0});wires=null;show('');hint=[null,0]}
 function start(){begin(fresh());enter('cryo');GM.h.st='kneel';GM.lock=1;A.sting(0);for(let i=0;i<40;i++)GM.parts.push({x:1160+rnd(-200,240),y:F+rnd(-40,60),vx:rnd(-24,24),vy:rnd(-22,-4),t:0,l:rnd(2,6),r:rnd(16,44),c:'rgba(190,255,250,.05)'});
  script(1.6,'Cold. So cold.',2.6,'Two years, they said. Two.',3.2,'…Forty-one?',2.4,()=>{GM.lock=0;GM.h.st='idle';say(document.body.classList.contains('t')?'Slide your left thumb to walk. Push further to run.':'Arrow keys to move, hold Shift to walk softly. Space to jump. E to use things.',6)})}
@@ -1099,7 +1146,7 @@ addEventListener('keydown',e=>{if(e.repeat){if(GM.mode=='play'&&/Arrow|Space/.te
 addEventListener('keyup',e=>{keys[e.code]=0;if(stick)return;kx();if(/^(Space|ArrowUp|KeyW)$/.test(e.code))inp.jump=0;if(/^(KeyE|Enter)$/.test(e.code))inp.use=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(GM.mode=='play')pause();A.rest()}else if(GM.mode!='pause')A.wake()});
 for(const k of['contextmenu','gesturestart','dblclick'])document.addEventListener(k,e=>e.preventDefault());document.addEventListener('touchmove',e=>{if(e.target.type!='range'&&!e.target.closest('.scroll'))e.preventDefault()},{passive:false});
-function tickUI(dt){A.tick();if(GM.panel=='tune')drawWave(dt);if(GM.panel=='sky')drawSky(dt);if(GM.panel=='mirrors')drawMir();if(GM.panel=='launch')tickLaunch(dt);if(GM.panel=='spot')tickSpot(dt);if(GM.panel=='scale')tickScale(dt);if(GM.panel=='beat')tickBeat(dt);GM.eyes=lerp(GM.eyes||0,GM.eyesTo||0,1-Math.exp(-dt*1.6))}
+function tickUI(dt){A.tick();tension(dt);if(GM.panel=='tune')drawWave(dt);if(GM.panel=='sky')drawSky(dt);if(GM.panel=='mirrors')drawMir();if(GM.panel=='launch')tickLaunch(dt);if(GM.panel=='spot')tickSpot(dt);if(GM.panel=='scale')tickScale(dt);if(GM.panel=='beat')tickBeat(dt);GM.eyes=lerp(GM.eyes||0,GM.eyesTo||0,1-Math.exp(-dt*1.6))}
 silentModeFix(()=>A.ctx,()=>A.drop(),()=>{if(GM.mode!='pause')A.wake()});
 menu();requestAnimationFrame(frame);
 
