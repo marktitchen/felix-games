@@ -137,7 +137,7 @@ const FILES={
 "games/last-signal/glass.jpg": "96d0465847",
 "games/last-signal/hall.jpg": "a7a318e6d6",
 "games/last-signal/hull.jpg": "153f8b1a37",
-"games/last-signal/index.html": "7c5c3ba4e5",
+"games/last-signal/index.html": "dae027aa7e",
 "games/last-signal/medbay.jpg": "fd5b0c8df5",
 "games/last-signal/mess.jpg": "9a4d5d2252",
 "games/last-signal/pod.jpg": "9eac5c4b79",
