@@ -1553,7 +1553,10 @@ function drawCard(ans,turned){const k=document.createElement('canvas'),was=c;k.w
   const w=NAME.naturalWidth>NAME.naturalHeight*4?470:330,h=w*NAME.naturalHeight/NAME.naturalWidth;if(NAME.naturalWidth)c.drawImage(NAME,44,652-h,w,h);
   const u=k.toDataURL('image/jpeg',.9);$('pic').src=u;$('pic').alt=`A picture that says: a message came from tomorrow. ${ans?'I answered':turned?'I turned round':'I stayed silent'}. What would you do?`;const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);picFile=new File([a],ans?'i-answered.jpg':turned?'i-turned-round.jpg':'i-stayed-silent.jpg',{type:'image/jpeg'})}catch(e){picFile=null}
  c=was;$('share').hidden=$('pic').hidden=!picFile;$('end').classList.toggle('solo',!picFile)}
+// where the page has a saver of its own, saving goes through that
+let saver=null;try{window.claude?.use?.('downloads').then(d=>saver=d,()=>{})}catch(e){}
 $('share').onclick=async()=>{A.click();if(!picFile)return;const text=(GM.f.answer?'I answered.':GM.f.turned?'I turned round.':'I stayed silent.')+' What would you do?';
+ if(saver){try{await saver.save({filename:picFile.name,data:picFile});$('sharem').textContent='Saved.'}catch(e){$('sharem').textContent='Not saved. You can press and hold the picture, or right-click it, instead.'}return}
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[picFile]}))try{await navigator.share({files:[picFile],text});return}catch(e){if(e.name=='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(picFile);a.download=picFile.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9000);
  $('sharem').textContent=matchMedia('(pointer:coarse)').matches?'Saved to your downloads. Nothing there? Press and hold the picture instead.':'Saved to your downloads. Nothing there? Right-click the picture instead.'};
