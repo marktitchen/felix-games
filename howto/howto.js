@@ -3,7 +3,7 @@
 // Adding a film: put GAMEFOLDER.mp4 in felix-app/howto/ (howto/source/README.md says how to make one). build.py finds it.
 // It must never keep anybody out of a game: whatever goes wrong here, the game opens. A film that couldn't start is tried again next time.
 const Howto=(()=>{
-const FILMS=["astro-squids", "bass-drop", "crumb-racers", "lightning-fists", "moon-palace", "neon-knuckles", "peg-knight", "rocket-game", "rocket-hopper", "submerge"];
+const FILMS=["astro-squids", "bass-drop", "crumb-racers", "lightning-fists", "moon-palace", "neon-knuckles", "peg-knight", "pocket-reef", "rocket-game", "rocket-hopper", "submerge"];
 const KEY='howto-v1',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),soon=(p,ms)=>Promise.race([p,wait(ms).then(()=>{throw Error('too slow')})]);
 const file=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r});
