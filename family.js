@@ -34,7 +34,9 @@ function roster(){
 // Favourite means played most lately: every play is a point, so is every five minutes, and points halve every ten days.
 // Icons: the TOP favourites, then the rest in a new order each day, longest unplayed near the front.
 // Big pictures: the FRONT favourites, then a new draw each time the app opens, someone else picks up, or a game is closed.
-const TOP=6,FRONT=2,HALF=10,MEDALS=3;
+// New games: the newest NEW that came in the last FRESH days and this person hasn't played yet. They have the showcase at the front of
+// the big pictures and a gold star, and their icons come straight after the favourites. Played once, a game takes its usual turn.
+const TOP=6,FRONT=2,HALF=10,MEDALS=3,NEW=3,FRESH=14;
 const midnight=t=>new Date(t).setHours(0,0,0,0),since=k=>Math.max(0,Math.round((midnight(Date.now())-new Date(k+'T00:00'))/864e5));
 const points=r=>Object.entries(r?.days||{}).reduce((a,[k,[n,s]])=>a+(n+s/300)*.5**(since(k)/HALF),0);
 // a steady number from 0 to 1 for a word, so today's order stays put all day
@@ -49,16 +51,18 @@ function sort(fresh,glide){
   day[id]=weight(before?since(before):30,r,chance(today+d.who+id));
   if(fresh)turn[id]=weight(r?.last?(now-r.last)/864e5:30,r,Math.random());
  }
- put($('icons'),pts,TOP,day,glide);put($('big'),pts,FRONT,turn);
+ const news=GAMES.filter(x=>now-new Date(x.added)<FRESH*864e5&&!g[x.id]?.n).slice(0,NEW).map(x=>x.id);      // GAMES has the newest first
+ put($('icons'),pts,TOP,day,news,glide);put($('big'),pts,FRONT,turn,news);
  if(fresh){$('big').scrollLeft=0;$('hall').scrollTop=0;$('big').dispatchEvent(new Event('scroll'))}
 }
-function put(box,pts,top,rest,glide){
+function put(box,pts,top,rest,news,glide){
  const id=e=>(e.matches('[data-play]')?e:e.querySelector('[data-play]'))?.dataset.play,had=[...box.children];
  if(had.every(id)){
-  const own=had.filter(e=>GAMES.find(g=>g.id==id(e))?.only),best=had.filter(e=>pts[id(e)]>0&&!own.includes(e)).sort((a,b)=>pts[id(b)]-pts[id(a)]).slice(0,top),want=[...own,...best,...had.filter(e=>!best.includes(e)&&!own.includes(e)).sort((a,b)=>rest[id(b)]-rest[id(a)])];
+  const own=had.filter(e=>GAMES.find(g=>g.id==id(e))?.only),best=had.filter(e=>pts[id(e)]>0&&!own.includes(e)).sort((a,b)=>pts[id(b)]-pts[id(a)]).slice(0,top),fresh=news.map(i=>had.find(e=>id(e)==i)).filter(e=>e&&!own.includes(e)&&!best.includes(e)),
+   want=[...own,...box.id=='big'?[...fresh,...best]:[...best,...fresh],...had.filter(e=>!best.includes(e)&&!own.includes(e)&&!fresh.includes(e)).sort((a,b)=>rest[id(b)]-rest[id(a)])];
   const at=glide&&new Map(had.map(e=>[e,e.getBoundingClientRect()]));
   if(want.some((e,i)=>e!=had[i]))box.append(...want);
-  want.forEach(e=>{const i=best.indexOf(e);if(i>=0&&i<MEDALS)e.dataset.rank=i+1;else delete e.dataset.rank});
+  want.forEach(e=>{e.classList.toggle('new',fresh.includes(e));const i=best.indexOf(e);if(i>=0&&i<MEDALS)e.dataset.rank=i+1;else delete e.dataset.rank});
   if(at&&!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const e of want){
    const a=at.get(e),b=e.getBoundingClientRect(),x=a.left-b.left,y=a.top-b.top;
    if(x||y)e.animate([{transform:`translate(${x}px,${y}px)`},{transform:'none'}],{duration:700,easing:'cubic-bezier(.3,.7,.2,1)'})}
