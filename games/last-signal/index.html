@@ -486,6 +486,8 @@ function bones3(j,tilt=0,twist=[0,0]){const M=[],put=(n,R,at)=>{const r=REST[n],
  for(const[s,f,fz,sg]of[['L',j.f1,f1z,-1],['R',j.f2,f2z,1]]){const r=f[2]||0,b=f[3]??Math.max(0,r-.6),H=on('pelvis','thigh'+s);let K=[f[0]+AN*Math.sin(r),-f[1]+AN*Math.cos(r),fz*sg];const[T0,Q0,a,c0]=LEG0[s];let d=sub3(K,H),D=len3(d);if(D>a+c0-.12){K=add3(H,mul3(d,(a+c0-.12)/D));d=sub3(K,H);D=a+c0-.12}
   const u=mul3(d,1/D),k=(a*a-c0*c0+D*D)/(2*D),hh=Math.sqrt(Math.max(0,a*a-k*k)),pole=nor3(sub3(fw,mul3(u,dot3(fw,u)))),N=add3(H,add3(mul3(u,k),mul3(pole,hh)));
   put('thigh'+s,mm(frame3(sub3(N,H),lat),T0),H);put('shin'+s,mm(frame3(sub3(K,N),lat),Q0),N);const out=yaw3(sg*-.07+yp*.3);put('foot'+s,mm(out,bend3(r)),K);put('toe'+s,mm(out,bend3(b)),on('foot'+s,'toe'+s))}
+ // breathing: the chest fills and empties, front to back
+ const br=j.br?.[0]||0;if(br){const[R,t]=M[BI.chest],r=REST.chest,at=add3(mv(R,r),t),k=1+.045*br,e=nor3([R[0],R[3],R[6]]),N=R.slice();for(let a=0;a<3;a++)for(let b=0;b<3;b++)N[a*3+b]+=(k-1)*e[a]*(e[0]*R[b]+e[1]*R[3+b]+e[2]*R[6+b]);M[BI.chest]=[N,sub3(at,mv(N,r))]}
  return M}
 const VS=`attribute vec3 p,n,q;attribute vec4 w;attribute vec4 i;uniform vec4 b[57];uniform vec4 v;uniform vec2 y;varying vec3 N,Q;varying float m;
 void main(){vec3 P=vec3(0.),O=vec3(0.);for(int k=0;k<3;k++){float s=k==0?w.x:k==1?w.y:w.z,f=k==0?i.x:k==1?i.y:i.z;int a=int(f*3.+.5);vec4 A=b[a],B=b[a+1],C=b[a+2];P+=s*vec3(dot(A.xyz,p)+A.w,dot(B.xyz,p)+B.w,dot(C.xyz,p)+C.w);O+=s*vec3(dot(A.xyz,n),dot(B.xyz,n),dot(C.xyz,n));}
@@ -506,6 +508,20 @@ void main(){int k=int(m+.5);vec3 n=normalize(N);float ax=abs(Q.x),far=step(.45,Q
  else if(k==3){A=c[11]*1.35;B=c[11];rim=-1.;}
  else if(k==4){A=c[6];B=c[6]*.75;rim-=.05;}
  else{A=r.w>1.5?c[1]:vec3(.07,.045,.04);B=A;rim=-1.;}
+ // seams, pockets, cuffs, a zip and a badge. Not on the sleepers, who are only shapes behind glass
+ if(r.w<1.5){float s=1.;vec3 T=vec3(-1.);
+  if(k==1){float z=ax-2.02;s=min(s,1.-.4*cut(.045-abs(z))*step(1.2,Q.y)*step(Q.y,6.2));
+   if(ax<2.02&&Q.y>1.05){s=min(s,1.-.45*cut(.05-abs(Q.x-.12))*step(.2,Q.z));s=min(s,1.-.38*cut(.05-abs(Q.y-3.05-(ax-1.2)*.55))*step(.55,ax)*step(ax,1.75)*step(0.,Q.z));s=min(s,1.-.22*cut(.04-abs(Q.y-5.05))*step(ax,2.));}
+   float w=dot(vec3(ax-3.647,Q.y-3.908,Q.z-.192),vec3(.506,-.481,.714));if(w>2.02){A=c[7];B=c[7]*.72;}else if(w>1.94)s=min(s,.6);
+   s=min(s,1.-.26*cut(.05-abs(ax-3.42-(Q.y-4.1)*.35))*step(Q.z,.35));s=min(s,1.-.2*cut(.045-abs(ax-3.72-(Q.y-3.8)*.2))*step(Q.z,.2));
+   if(Q.x<0.&&abs(ax-2.62)<.2&&abs(Q.y-5.05+(ax-2.62)*1.1)<.3){T=abs(ax-2.62)<.13&&abs(Q.y-5.05+(ax-2.62)*1.1)<.21?c[7]:c[3]*.7;}}
+  if(k==2){s=min(s,1.-.3*cut(.04-abs(Q.z+.12))*step(1.2,ax)*step(-7.2,Q.y)*step(Q.y,.6));s=min(s,1.-.34*cut(.05-abs(Q.y+.35-(Q.z)*.7))*step(1.3,ax)*step(0.,Q.z));
+   s=min(s,1.-.24*cut(.05-abs(Q.y+3.05+Q.z*.35))*step(Q.z,.1));s=min(s,1.-.2*cut(.045-abs(Q.y+3.5-Q.z*.25))*step(Q.z,0.));s=min(s,1.-.4*cut(.05-abs(Q.y+7.0)));}
+  if(k==3&&Q.y<-8.02)T=mix(c[11],c[8],.55)+.10;
+  if(k==0&&Q.y>7.){float e=length(vec2((Q.z-.12)*1.25,Q.y-8.02));s=min(s,1.-.3*cut(.06-abs(e-.33))*step(.6,ax));s=min(s,1.-.42*cut(.045-abs(Q.y-7.42))*cut(.3-ax)*step(1.,Q.z));}
+  A*=s;B*=s;if(T.x>=0.){A=T;B=T*.7;}
+  // clothes are a touch darker towards the floor, like everything else in the rooms
+  float g=k==2?mix(.76,1.06,smoothstep(-7.6,1.,Q.y)):k==1&&ax<2.02?mix(.88,1.05,smoothstep(1.,6.,Q.y)):1.;A*=g;B*=g;}
  vec3 C=mix(B,A,cut(nl)*(1.-far));C=mix(C,r.rgb,cut(rim)*l.y*(1.-far));if(n.z<-.2&&ins>.5)C=B*.5;
  gl_FragColor=vec4(C,1.);}`;
 let G3=null;function gl3(){if(G3!==null)return G3;G3=0;try{const k=document.createElement('canvas'),g=k.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'high-performance'});if(!g)return 0;g.getExtension('OES_standard_derivatives');
@@ -542,12 +558,12 @@ const DEAD={body:'#070d11',body2:'#04080b',arm:'#080f13',arm2:'#04080b',leg:'#06
 function folk(x,y,o={}){const p=o.p||NIGHT;if(gl3()){c.save();c.translate(x,0);c.scale(o.w||.88,1);if(o.long){const Y=y-90-395*(o.k||1)*.9;soft([[0,Y-26],[21,Y-20],[27,Y+4],[27,Y+34],[14,Y+42],[-14,Y+42],[-27,Y+34],[-27,Y+4],[-21,Y-20]],p.hair)}hero(0,y-90,395*(o.k||1),{...LIE,hd:[1.6+(o.nod||0),-92],lead:[0,o.look||0]},{dir:0,lx:-1,la:0,p,asleep:1,tilt:o.nod?.12:0});c.restore();return}
  C(x,y-438,27,p.body);P([x-16,y-420,x+16,y-420,x+48,y-384,x+42,y-230,x+26,y-120,x-26,y-120,x-42,y-230,x-48,y-384],p.body)}
 /* three of them are still breathing. Each picture is kept, and only made again when a head has moved */
-const PODDED=[{x:330,k:.94,w:.78,long:1,pic:null},{x:850,k:1,pic:null},{x:1730,k:1.035,w:.95,pic:null}];
-function drawSleepers(t,see){PODDED.forEach((m,i)=>{if(!see(m.x))return;const look=m.x==SLEEP.x?Math.round(SLEEP.at/11*50)/50:0;
- if(!m.pic||m.look!=look){const k=m.pic||(m.pic=document.createElement('canvas')),was=c;k.width=300;k.height=700;m.look=look;c=k.getContext('2d');c.setTransform(1.5,0,0,1.5,0,0);folk(100,505,{k:m.k,w:m.w,long:m.long,look:-look*.95,nod:i==2?1:0});
+const PODDED=[{x:330,k:.94,w:.78,long:1,pic:null},{x:850,k:1,pic:null},{x:1730,k:1.035,w:.95,pic:null},{x:1160,k:1,w:.92,me:1,pic:null}];
+function drawSleepers(t,see){PODDED.forEach((m,i)=>{if(!see(m.x)||m.me&&!filled())return;const look=m.x==SLEEP.x?Math.round(SLEEP.at/11*50)/50:0;
+ if(!m.pic||m.look!=look){const k=m.pic||(m.pic=document.createElement('canvas')),was=c;k.width=300;k.height=700;m.look=look;c=k.getContext('2d');c.setTransform(1.5,0,0,1.5,0,0);folk(100,505,{k:m.k,w:m.w,long:m.long,p:m.me&&MINE,look:-look*.95,nod:i==2?1:0});
   // the mist at the bottom of the pod covers their feet
   c.globalCompositeOperation='destination-out';c.fillStyle=G(0,290,0,416,'rgba(0,0,0,0)','rgba(0,0,0,.92)');c.fillRect(0,290,200,180);c=was}
- const b=1+.007*Math.sin(t*.95+i*2.1);c.save();c.globalAlpha=.74;c.drawImage(m.pic,m.x-100,F-100-415*b,200,467*b);c.restore()})}
+ const b=1+.007*Math.sin(t*.95+i*2.1);c.save();c.globalAlpha=m.me?.9:.74;c.drawImage(m.pic,m.x-100,F-100-415*b,200,467*b);c.restore()})}
 /* ---------- the creature ----------
  m.ph is how many steps it has taken, two to a cycle, and follows the ground it covers, so its feet never slide. m.lit: how much your light is on it.
  What makes it wrong: the head never bobs, the arms swing late, and now and then the head snaps to one side */
@@ -663,10 +679,20 @@ const ik=(a,b,l1,l2,s)=>{let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||.01;
 // joints are smoothed by a spring that starts from wherever Ward was, and at the speed he was moving, so nothing starts or stops dead
 const GLIDE={go:15,air:21,turn:20,x:16};
 const spring=(h,n,to,w,z,dt)=>{const s=(h.sp??={})[n]??=[to,0];for(let i=0,k=Math.max(1,Math.ceil(dt*120)),d=dt/k;i<k;i++){s[1]+=((to-s[0])*w*w-2*z*w*s[1])*d;s[0]+=s[1]*d}return s[0]};
-function pose(h,dt,cranking,tq){const v=Math.abs(h.vx),torch=tq??(ROOMS[GM.f.room].dark&&GM.f.torch),run=runny(v),HP=[-1,.6],SH=[-2.2,1.6];let j;
+function pose(h,dt,cranking,tq){const v=Math.abs(h.vx),torch=tq??(ROOMS[GM.f.room].dark&&GM.f.torch),run=runny(v),HP=[-1,.6],SH=[-2.2,1.6],W=feel(h,dt,h.st=='idle'&&h.ground&&v<=25&&!cranking);let j,busy=0;
  // legs and arms from where the hips, feet and hands are. b: the ends of the elbows, when they are known already
- const mkp=(hip,ch,hd,f1,f2,h1,h2,b={})=>{const hp=b.hp||HP,sh=b.sh||SH,s1=[ch[0]+sh[0],ch[1]+2.6],s2=[ch[0]+sh[1],ch[1]+2.8],full=f=>[f[0],f[1],f[2]||0,f[3]??Math.max(0,(f[2]||0)-.6)],[k1,g1]=ik([hip[0]+hp[0],hip[1]],full(f1),24.5,24.5,1),[k2,g2]=ik([hip[0]+hp[1],hip[1]],full(f2),24.5,24.5,1),[e1,i1]=b.e1?[b.e1,h1]:ik(s1,h1,15.5,15,-1),[e2,i2]=b.e2?[b.e2,h2]:ik(s2,h2,15.5,15,-1);return{rot:b.rot||[0,0,0,0],az:b.az||[2.6,1,2.6,1,FEETZ,FEETZ],hip,ch,hd,k1,f1:g1,k2,f2:g2,e1,h1:i1,e2,h2:i2,sh,hp}};
- h.up=lerp(h.up??run,run,1-Math.exp(-dt*(run>(h.up??0)?11:8)));const ac=clamp((h.vx-(h.pv??h.vx))/dt/2600,-1,1)*h.dir;h.pv=h.vx;const back=h.vx*h.dir<-60,go=h.ground&&v>25&&!back&&h.st!='dead'&&!(h.slide>0)&&h.st!='kneel';
+ const mkp=(hip,ch,hd,f1,f2,h1,h2,b={})=>{if(h.st!='dead'&&h.st!='kneel'&&!(h.slide>0)){
+  // fear and a flinch: the knees give, the back rounds, the head goes down between the shoulders and the hands come up
+  const a=W.fr*(1-run*.5),l=W.fl||0,dy=a*1.9+l*4.2,sx=a*2.1-l*2.4,sy=dy*1.12+a*.8,u=busy||torch||cranking?0:1,tr=a>.5?Math.sin(GM.t*37)*.22*(a-.5):0,mv=(p,x,y)=>p&&[p[0]+x,p[1]+y,...p.slice(2)];
+  hip=mv(hip,-a*.8-l*.8,h.ground?dy:0);ch=mv(ch,sx,sy);hd=mv(hd,sx+a*1.5-l*2,sy+a*1.7+l*2.6);h1=mv(h1,sx+u*(a*4+l*13)+tr,sy-u*(a*5+l*19)-tr);h2=mv(h2,sx+u*(a*6+l*16)-tr,sy-u*(a*7+l*22)+tr);if(b.e1){b={...b,e1:mv(b.e1,sx+u*l*3,sy-u*l*4),e2:mv(b.e2,sx+u*l*4,sy-u*l*5)}}
+  // the small things people do while they stand
+  if(W.k&&u){const k=W.k,z=b.az||[2.6,1,2.6,1,FEETZ,FEETZ],to=(p,q)=>[lerp(p[0],q[0],k),lerp(p[1],q[1],k)],zz=(...q)=>b={...b,az:z.map((n,i)=>q[i]==null?n:lerp(n,q[i],k))},w=Math.sin(W.at*7)*.9;
+   if(W.g=='neck'){hd=mv(hd,1.2*k,1.4*k);h2=to(h2,[hd[0]+2.5+w*.6,hd[1]+9+w]);b={...b,b2:1};zz(null,null,6,-3)}
+   if(W.g=='brow'){h2=to(h2,[hd[0]+8.5+w,hd[1]+4.5]);b={...b,b2:1};zz(null,null,6,-4)}
+   if(W.g=='hands'){hd=mv(hd,1.4*k,1.6*k);h1=to(h1,[ch[0]+13,ch[1]+17.5+w*.5]);h2=to(h2,[ch[0]+12,ch[1]+19-w*.5]);zz(3,-4,3,-4)}
+   if(W.g=='arms'){h1=to(h1,[ch[0]+5.5,ch[1]+10+w*1.3]);h2=to(h2,[ch[0]+6,ch[1]+13-w*1.3]);ch=mv(ch,.8*k,.5*k);hd=mv(hd,1.4*k,1.2*k);zz(4,-9,4,-9)}}}
+  const hp=b.hp||HP,sh=b.sh||SH,s1=[ch[0]+sh[0],ch[1]+2.6],s2=[ch[0]+sh[1],ch[1]+2.8],full=f=>[f[0],f[1],f[2]||0,f[3]??Math.max(0,(f[2]||0)-.6)],[k1,g1]=ik([hip[0]+hp[0],hip[1]],full(f1),24.5,24.5,1),[k2,g2]=ik([hip[0]+hp[1],hip[1]],full(f2),24.5,24.5,1),[e1,i1]=b.e1?[b.e1,h1]:ik(s1,h1,15.5,15,-1),[e2,i2]=b.e2?[b.e2,h2]:ik(s2,h2,15.5,15,-1);return{rot:b.rot||[0,0,0,0],az:b.az||[2.6,1,2.6,1,FEETZ,FEETZ],hip,ch,hd,k1,f1:g1,k2,f2:g2,e1,h1:i1,e2,h2:i2,sh,hp}};
+ if(v>25)h.br=(h.br||0)+dt*(2.2+W.tire*3+W.fr*2);h.up=lerp(h.up??run,run,1-Math.exp(-dt*(run>(h.up??0)?11:8)));const ac=clamp((h.vx-(h.pv??h.vx))/dt/2600,-1,1)*h.dir;h.pv=h.vx;const back=h.vx*h.dir<-60,go=h.ground&&v>25&&!back&&h.st!='dead'&&!(h.slide>0)&&h.st!='kneel';
  const key=h.st=='dead'?'x':!h.ground?'air':back?'turn':go?'go':'still'+h.st+(h.slide>0)+cranking,was=h.key,fresh=was!=key;
  // the body leans into a start and rocks on after a stop. The arms and the head follow a moment later
  const lean=spring(h,'lean',h.ground?ac:0,11,.5,dt),swing=spring(h,'swing',h.ground?-ac:0,8.5,.34,dt),nod=spring(h,'nod',h.ground?-ac*.6:0,13,.45,dt);
@@ -682,12 +708,12 @@ function pose(h,dt,cranking,tq){const v=Math.abs(h.vx),torch=tq??(ROOMS[GM.f.roo
   for(const w of['1','2']){g['e'+w][0]+=lx+s*3;g['e'+w][1]+=q*1.15;g['h'+w][0]+=lx+s*8;g['h'+w][1]+=q*1.3}
   // with a torch both hands hold it up, and it bobs with him
   j=torch?mkp(g.hip,g.ch,g.hd,g.f1,g.f2,[g.ch[0]+17+g.sh[0]*.5,g.ch[1]+15.5],[g.ch[0]+21+g.sh[1]*.6,g.ch[1]+11],{sh:g.sh,hp:g.hp,rot:[g.rot[0],g.rot[1]*.6,g.rot[2],g.rot[3]],az:[3,-6.5,3,-6.5,g.az[4],g.az[5]]}):mkp(g.hip,g.ch,g.hd,g.f1,g.f2,g.h1,g.h2,g);h.ht=g.ht}
- else{const fear=h==GM.h?GM.dng||0:0;h.br=(h.br||0)+dt*(1.7+fear*3.2);h.rest=(h.rest||0)+dt;const b=Math.sin(h.br)*(.55+fear*.35),sh=(Math.sin(h.rest*.55)*1.1+Math.sin(h.rest*.31+1)*.5)*clamp(h.rest/3,0,1),lk=Math.sin(h.rest*.8)>.72&&h.rest>4?1:0;h.look=lerp(h.look||0,lk*(Math.sin(h.rest*.27)>0?-1:1),1-Math.exp(-dt*5));
+ else{const fear=h==GM.h?GM.dng||0:0;h.br=(h.br||0)+dt*(1.75+fear*3.2+W.tire*3);h.rest=(h.rest||0)+dt;const b=Math.sin(h.br)*(.8+fear*.4+W.tire*.7),sh=(Math.sin(h.rest*.55)*1.1+Math.sin(h.rest*.31+1)*.5)*clamp(h.rest/3,0,1),lk=Math.sin(h.rest*.8)>.72&&h.rest>4?1:0;h.look=lerp(h.look||0,lk*(Math.sin(h.rest*.27)>0?-1:1),1-Math.exp(-dt*5));
   // he stops on whichever foot is on the floor and brings the other one in beside it, so he never stands the same way twice
   if(fresh&&was=='go'){const near=(h.ph%1+1)%1<.6,x=clamp((near?h.j.f2:h.j.f1)[0],-9,9),y=clamp((near?h.j.f1:h.j.f2)[0],x-9,x+9),z=y+(Math.abs(y-x)<4?(y<x?-4:4):0);h.feet=near?[z,x]:[x,z];h.first=near?1:2}else if(!h.feet||fresh&&was!='go'&&key!='stillidlefalsefalse')h.feet=[-5,4];
   const F2=h.feet,mid=(F2[0]+F2[1])/2,wide=Math.abs(F2[0]-F2[1]),L2=lean*3.4,hx=mid*.75+sh+.3,hip=[hx+L2*.25,-51.9+wide*.04+Math.abs(sh)*.25+q],ch=[hx+1+sh*.4+fear*1.6+L2+q*.4,-80.5+wide*.04+b+q*1.15+fear],hd=[ch[0]+2.3-sh*.1+fear*.6+h.look*.9+L2*.25+nod*1.6,ch[1]-12.9+b*.15+fear*.6+Math.max(0,h.look)*.8+q*.1];
   j=torch?mkp([hx-1,-48.8+q],[hx+3.5+L2,-76.3+b+q*1.15],[hx+7.6+L2*1.2,-88.3+b+q*1.2],[-10,-3,0],[8,-3,0],[21+L2,-62+b+q],[25+L2,-67+b+q]):mkp(hip,ch,hd,[F2[0],-3,0],[F2[1],-3,0],[ch[0]-1.4+sh*.3+swing*5,ch[1]+31.9-Math.abs(swing)],[ch[0]+3.2+sh*.3+fear*2+swing*7,ch[1]+31.7-fear*3-Math.abs(swing)]);
-  if(cranking){const a=h.t*7;j=mkp([-2+Math.cos(a)*.8,-47+Math.sin(a)*.8],[6+Math.cos(a)*2,-74+Math.sin(a)*1.4],[11+Math.cos(a)*2,-86+Math.sin(a)*1.6],[-13,-3,.12],[9,-3,0],[21+Math.cos(a)*7,-56+Math.sin(a)*8],[23+Math.cos(a)*7,-56+Math.sin(a)*8])}
+  busy=1;if(cranking){const a=h.t*7;j=mkp([-2+Math.cos(a)*.8,-47+Math.sin(a)*.8],[6+Math.cos(a)*2,-74+Math.sin(a)*1.4],[11+Math.cos(a)*2,-86+Math.sin(a)*1.6],[-13,-3,.12],[9,-3,0],[21+Math.cos(a)*7,-56+Math.sin(a)*8],[23+Math.cos(a)*7,-56+Math.sin(a)*8])}
   if(h.st=='reach')j=mkp([0,-50],[3,-79+b],[6,-92+b],[-9,-3,0],[6,-3,0],[18,-59],[25,-50])}
  if(v>25||!h.ground)h.rest=h.look=0;h.tilt=lerp(h.tilt||0,go?-.04+(h.ht||0)*1.2-lean*.05:(h.look||0)*.13+nod*.05,1-Math.exp(-dt*12));
  // changing from one thing to another
@@ -702,7 +728,7 @@ function pose(h,dt,cranking,tq){const v=Math.abs(h.vx),torch=tq??(ROOMS[GM.f.roo
  // the jacket hem and the hair trail behind him, and flick when he stops, lands or turns
  const vy=h.ground?0:h.vy/900,hem=[spring(h,'hx',-Math.min(1,v/440)*1.5-ac*1.6+(h.j.k2[0]+h.j.k1[0]-2*h.j.hip[0])*.05,15,.32,dt),spring(h,'hy',-vy*2.2+q*.25,16,.35,dt)];h.j.hem=hem;
  // turning round: the head goes first, then the shoulders, then the hips and feet
- const fs=spring(h,'face',h.dir,15,.95,dt);h.face=clamp(fs,-1,1);const rem=(Math.PI-2*LOOK)*(h.face-h.dir)/2;h.j.lead=[spring(h,'l1',clamp(rem*.45,-.7,.7),20,.9,dt),spring(h,'l2',clamp(rem*.7,-1,1),26,.9,dt)+(h.look||0)*.55]}
+ const fs=spring(h,'face',h.dir,15,.95,dt);h.face=clamp(fs,-1,1);const rem=(Math.PI-2*LOOK)*(h.face-h.dir)/2;h.j.lead=[spring(h,'l1',clamp(rem*.45,-.7,.7),20,.9,dt),spring(h,'l2',clamp(rem*.7,-1,1),26,.9,dt)+(h.look||0)*.55*(W.yaw?0:1)+W.yaw*h.dir];h.j.lead[0]+=W.yaw*h.dir*.28;h.j.br=[Math.sin(h.br||0)*(.6+W.fr*.5+W.tire*.8)]}
 /* anybody else who stands or walks about: they breathe, shift their weight and walk the way Ward does. k: which one, v: how fast */
 const CAST={};function actor(k,v=0,torch=false,dir=1){const n=GM.t;let o=CAST[k];if(!o||n-o.at>1||n<o.at){o=CAST[k]={...hero0(0),dir,ph:.2,at:n};pose(o,1/60,false,torch)}o.dir=dir;for(let d=n-o.at;d>1e-4;d-=1/60){const s=Math.min(d,1/60);o.vx=v*dir;o.t+=s;o.ph+=v*s/strideOf(v);pose(o,s,false,torch)}o.at=n;return o}
 /* ---------- deaths and restarts ---------- */
@@ -714,7 +740,7 @@ function die(why){const h=GM.h;if(h.st=='dead'||GM.mode!='play')return;h.st='dea
  after(GOT.includes(why)?.2:.9,()=>GM.fadeTo=1);after(1.9,()=>{const e=cutTape(why),help=hurt(GM.f),easier=shorten(why);enter(GM.f.room,GM.cp);GM.ech=e;if(easier)say('The rest of the walkway’s come down. I can walk across.',5);else if(help)say(getHint(),7);else{const l=LINES[why],n=(GM.f.deaths[why]||1)-1;say(why=='thing'&&GM.f.room=='deck'?l[n%l.length]:l[0],why=='thing'?6:0)}mock(GM.f,why)})}
 // the gap starts short in this version: a running jump off the crates gets over easily. After two falls the walkway comes down and closes it
 const GAP=[1330,1610],SHORT=[1405,1535];function shorten(why){const f=GM.f;if(f.room!='hall'||why!='fall'||f.plank>1)return 0;f.gap=(f.gap||0)+1;if(f.gap<2)return 0;f.plank=2;return 1}
-let spawnAt=0;function enter(n,x){if(n=='hall')ROOMS.hall.pits=GM.f.plank>1?[]:[SHORT];GM.scare=GM.black=0;document.body.classList.remove('scare');const r=ROOMS[n];GM.f.room=n;GM.tape=[];GM.tt=0;GM.ech=null;GM.zoom=1;reached(n);GM.q=[];GM.h=hero0(x??r.in);GM.cp=x??r.in;GM.lock=0;GM.auto=0;GM.door=0;GM.fade=1;GM.fadeTo=0;GM.snap=1;GM.parts=[];GM.thing=null;GM.f.crank=0;GM.o2=1;GM.noise=0;GM.bump=0;GM.ear={st:GM.f.beam?'gone':'idle',x:1900,ph:0,w:0};GM.show=null;GM.vigil=null;GM.eyeX=0;GM.clock=0;GM.second=0;GM.wasRight=0;if(n=='cabins'&&GM.f.crew||n=='garden'&&GM.f.beam)GM.door=1;if(n=='deck'&&GM.f.meeting){GM.f.stalk=GM.f.meeting=0;GM.h.x=GM.cp=2890}else if(n=='deck'&&GM.f.stalk)thing(GM.h.x<3000?-900:-1000);if(n=='cryo'&&GM.f.power||n=='hall'&&GM.f.code)GM.door=1;GM.wall=GM.left=0;GM.m=null;if(GM.f.level==3)enter3(n);if(GM.f.level==4)enter4(n);if(GM.f.level==5)enter5(n);save();A.room(n)}
+let spawnAt=0;function enter(n,x){if(n=='hall')ROOMS.hall.pits=GM.f.plank>1?[]:[SHORT];GM.scare=GM.black=0;document.body.classList.remove('scare');const r=ROOMS[n];GM.f.room=n;GM.tape=[];GM.tt=0;GM.ech=null;GM.zoom=1;reached(n);GM.q=[];GM.h=hero0(x??r.in);GM.cp=x??r.in;GM.lock=0;GM.auto=0;GM.door=0;GM.fade=1;GM.fadeTo=0;GM.snap=1;GM.parts=[];GM.thing=null;GM.f.crank=0;GM.o2=1;GM.noise=0;GM.bump=0;GM.ear={st:GM.f.beam?'gone':'idle',x:1900,ph:0,w:0};GM.show=null;GM.vigil=null;GM.twin=null;GM.build=0;GM.podDim=-9;GM.eyeX=0;GM.clock=0;GM.second=0;GM.wasRight=0;if(n=='cabins'&&GM.f.crew||n=='garden'&&GM.f.beam)GM.door=1;if(n=='deck'&&GM.f.meeting){GM.f.stalk=GM.f.meeting=0;GM.h.x=GM.cp=2890}else if(n=='deck'&&GM.f.stalk)thing(GM.h.x<3000?-900:-1000);if(n=='cryo'&&GM.f.power||n=='hall'&&GM.f.code)GM.door=1;GM.wall=GM.left=0;GM.m=null;if(GM.f.level==3)enter3(n);if(GM.f.level==4)enter4(n);if(GM.f.level==5)enter5(n);save();A.room(n)}
 function leave(){const n={cryo:'hall',hall:'deck',deck:'signal',cabins:'garden',garden:'hull',medbay:'glass',glass:'mess',mess:'spine',spine:'pod',boat:'under',under:'hold',hold:'heart',dawn:'dim',dim:'minute',minute:'doors'}[GM.f.room];if(!n)return;GM.lock=1;GM.auto=.5;GM.fadeTo=1;after(.8,()=>{enter(n);GM.h.x=150;GM.auto=.5;GM.lock=1;after(.6,()=>{GM.auto=0;GM.lock=0;arrive(n)})})}
 function arrive(n){arrive2(n);arrive3(n);arrive4(n);arrive5(n);if(n=='hall')script(.15,ahead,1.5,'That’s… me. But I haven’t done that yet.',4.2,WHISPER,.9,()=>A.odd('whisper',.6,.8),3,'Half the station is just... gone.');
  if(n=='deck')script(.3,"No lights at all. Stay close to the beam.");if(n=='signal'){A.sting(0);script(.4,'The signal room. Something is coming in.')}}
@@ -739,12 +765,12 @@ function thing(off){GM.thing={x:GM.h.x+off,lit:0,ph:0,on:1}}
 const SLEEP={x:850,at:0,to:0,n:0};
 function sleeper(dt,h){const s=SLEEP,d=h.x-s.x,away=Math.abs(d)>330&&Math.sign(d)==h.dir&&Math.abs(h.vx)>60;if(away&&!s.was){s.n++;s.to=s.n%2?Math.sign(d)*11:0}s.was=away||s.was&&Math.abs(d)>200;if(away)s.at+=clamp(s.to-s.at,-dt*5,dt*5)}
 function room(dt,h,r,cranking){const f=GM.f;if(f.level==2)return room2(dt,h,r,f);if(f.level==3)return room3(dt,h,r,f,cranking);if(f.level==4)return room4(dt,h,r,f,cranking);if(f.level==5)return room5(dt,h,r,f);
- if(f.room=='cryo'){hearIt(f,h);sleeper(dt,h)}
+ if(f.room=='cryo'){hearIt(f,h);sleeper(dt,h);podEmpties(h)}
  if(f.room=='cryo'||f.room=='hall'){if((f.room=='cryo'?f.power:f.code)&&GM.door<1){GM.door=Math.min(1,GM.door+dt*.7)}}
  if(f.room=='hall'){if(h.x>1700&&h.ground&&GM.cp<1700)GM.cp=1760,save();if(h.x>2270&&h.x<2420&&h.ground&&GM.cp<2300)GM.cp=2335,save();if(h.x>2985&&h.ground&&GM.cp<2900)GM.cp=3010,save();
   if(!f.sparks&&taught('sparks')&&tip?.k!='sparks'&&h.x>1840&&h.ground&&subT<=0&&!GM.lock){f.sparks=1;say('The sparks come and go. Wait for the gap, then run.',4)}
   let loud=0;for(const z of r.zaps){const s=zapState(z),d=Math.abs(h.x-(z[0]+z[1])/2);if(d<900&&s==2)loud=Math.max(loud,1-d/900);if(z.s!=s){z.s=s;if(s==2&&d<900)A.zap(0,1-d/900)}}A.buzz(loud)}
- if(f.room=='signal')vigil(dt,h);
+ if(f.room=='signal'){vigil(dt,h);twin(dt,h);if(GM.build)GM.build=Math.min(1,GM.build+dt/6)}
  if(f.room=='deck'){let st=0;VENTS.forEach((v,i)=>{if(f.vents[i])st=Math.max(st,1-Math.abs(h.x-v)/1300)});A.steam(st);
   if(h.x>2280&&!f.vents.some(q=>q)&&GM.cp<2280&&!f.stalk)GM.cp=2300,save();
   if(!f.stalk&&h.x>2960){f.stalk=f.meeting=1;GM.cp=2985;save();GM.lock=1;h.vx=0;A.sting(1);GM.flick=GM.t+1.5;script(.9,"...Hello?",2,()=>{GM.h.dir=-1},1.5,'Nothing. There’s nothing there.',1,()=>A.riser(1.5),1.5,()=>A.hush(.9),.55,()=>{GM.h.dir=1},.16,scare,FACE,()=>{GM.dark=0;GM.flick=GM.t+.9;thing(-820)},1.3,()=>{GM.h.dir=-1;A.sting(1)},1.3,"It stopped. It doesn't like the light.",1.8,()=>{GM.lock=0;f.meeting=0;save()},1.2,'Get to that lift.')}
@@ -768,7 +794,7 @@ function draw(){const f=GM.f,h=GM.h,r=ROOMS[f.room],vw=GM.vw,sc=cv.height/VH;c.s
  c.fillStyle='#000';c.fillRect(0,0,cv.width,cv.height);world();
  const see=(x,m=200)=>x>cam-m&&x<cam+vw+m;
  if(!r.dark){bg();
-  if(f.room=='cryo'){drawSleepers(t,see);PODS.forEach(([x,k],i)=>{if(!see(x))return;const y=F-41;if(k==0){B(x-27,y,40,8,'#3fa7b5');glow(x,F-300,240,'70,190,210',.09+.05*Math.sin(t*1.1+i))}else if(k==2)B(x-27,y,54,8,'#8ff7e4');else if(i==1){if(!f.cell){B(x-27,y,14,8,`rgba(255,190,70,${.6+.4*Math.sin(t*5)})`);glow(x,y-4,70,'255,180,60',.4+.2*Math.sin(t*5));RR(x-16,F-88,32,34,5,'#c98a2c');B(x-10,F-80,20,6,'#ffe2a0')}else RR(x-16,F-88,32,34,5,'#04070a')}else for(let q=0;q<3;q++)B(x-27+q*20,y,13,8,'#ff4433')});
+  if(f.room=='cryo'){drawSleepers(t,see);drawPodDim();crewBoard(2135,372);PODS.forEach(([x,k],i)=>{if(!see(x))return;const y=F-41;if(k==0){B(x-27,y,40,8,'#3fa7b5');glow(x,F-300,240,'70,190,210',.09+.05*Math.sin(t*1.1+i))}else if(k==2)B(x-27,y,54,8,'#8ff7e4');else if(i==1){if(!f.cell){B(x-27,y,14,8,`rgba(255,190,70,${.6+.4*Math.sin(t*5)})`);glow(x,y-4,70,'255,180,60',.4+.2*Math.sin(t*5));RR(x-16,F-88,32,34,5,'#c98a2c');B(x-10,F-80,20,6,'#ffe2a0')}else RR(x-16,F-88,32,34,5,'#04070a')}else for(let q=0;q<3;q++)B(x-27+q*20,y,13,8,'#ff4433')});
    glow(1160,F-330,420,'150,250,240',.08+.03*Math.sin(t*9)*Math.sin(t*3.1));
    const p=f.power?.15:.5+.5*Math.sin(t*2.6);RR(1672,112,46,26,10,`rgba(255,90,69,${.25+.75*p})`);glow(1695,126,620,'255,50,35',.42*p);glow(1695,126,90,'255,200,180',.8*p);
    if(f.fitted){RR(2347,F-196,56,52,6,'#c98a2c');B(2355,F-184,40,8,'#ffe2a0')}T(f.power?'OPEN':f.fitted?'FAULT':'NO CELL',2375,F-255,22,f.power?'#8ff7e4':'#ff6b52',{a:'center'});if(!f.power&&f.cell)glow(2375,F-260,150,'255,90,60',.2+.15*Math.sin(t*4));
@@ -778,14 +804,14 @@ function draw(){const f=GM.f,h=GM.h,r=ROOMS[f.room],vw=GM.vw,sc=cv.height/VH;c.s
    for(const z of r.zaps){const m=(z[0]+z[1])/2;if(!see(m,400))continue;const s=zapState(z),sw=Math.sin(t*1.3+m)*26;c.strokeStyle='#04030a';c.lineWidth=11;c.beginPath();c.moveTo(m-30,40);c.quadraticCurveTo(m-60,430,m+sw,560);c.stroke();C(m+sw,560,8,'#caa06a');
     if(s==1&&(calm||Math.random()<.6)){glow(m+sw,566,60,'120,200,255',.7);if(Math.random()<.25)GM.parts.push({x:m+sw,y:566,vx:rnd(-90,90),vy:rnd(-60,40),g:900,t:0,l:.7,c:'#bfeaff'})}
     if(s==2&&calm){for(let i=0;i<4;i++){const y=F+34+i*32,p=[];for(let q=0;q<11;q++)p.push(lerp(z[0],z[1],q/10),y+(q%2?9:-9));L(p,'rgba(140,210,255,.75)',4)}glow(m,FEET,300,'90,170,255',.35)}else if(s==2){bolt(m+sw,566,rnd(z[0],z[1]),FEET+10,'rgba(150,220,255,.9)',4,9,26);bolt(m+sw,566,rnd(z[0],z[1]),FEET+10,'#fff',2,9,20);for(let i=0;i<3;i++){const y=rnd(F+24,F+150);bolt(z[0],y,z[1],y+rnd(-14,14),'rgba(140,210,255,.8)',3,10,14)}glow(m,FEET,330,'90,170,255',.5);glow(m+sw,566,110,'200,240,255',.9)}}
-   if(f.torch){RR(2972,F-392,64,366,4,'#0a0816')}T(f.code?'OPEN':'LOCK',3575,F-378,20,f.code?'#8ff7e4':'#ff6b52',{a:'center'});if(!f.note)glow(3442,400,110,'255,220,150',.16+.1*Math.sin(t*3));leaf(r.exit,GM.door,'#2e2748','#191430','#8a78c0')}
-  if(f.room=='signal')signalScreen(t,f);if(f.level==2)back2(t,f,h,see);if(f.level==3)back3(t,f,h,see,r);if(f.level==4)back4(t,f,h,see,r);if(f.level==5)back5(t,f,h,see,r);drawTapes(t,f,see);drawEcho(t);
+   cup(2650,F-128);if(f.torch){RR(2972,F-392,64,366,4,'#0a0816')}T(f.code?'OPEN':'LOCK',3575,F-378,20,f.code?'#8ff7e4':'#ff6b52',{a:'center'});if(!f.note)glow(3442,400,110,'255,220,150',.16+.1*Math.sin(t*3));leaf(r.exit,GM.door,'#2e2748','#191430','#8a78c0')}
+  if(f.room=='signal'){signalScreen(t,f);cup(692,802)}if(f.level==2)back2(t,f,h,see);if(f.level==3)back3(t,f,h,see,r);if(f.level==4)back4(t,f,h,see,r);if(f.level==5)back5(t,f,h,see,r);drawTapes(t,f,see);drawEcho(t);
   // reflection, shadow, hero
   if(h.y<=FEET+1&&!h.hid){c.save();c.globalAlpha=.13;c.translate(0,2*(h.y+8));c.scale(1,-1);if(f.level==5){c.scale(1,.9);beast(0,{x:h.x,ph:h.x*h.dir/STRIDE,dir:h.dir},0)}else drawHero();c.restore();c.fillStyle='rgba(0,0,0,.4)';c.beginPath();c.ellipse(h.x,groundY(h.x,r)>9000?-99:groundY(h.x,r)+8,70-clamp((FEET-h.y)*.1,0,30),9,0,0,7);c.fill()}
   drawHero();if(f.level==2)front2(t,f,h,see,r);if(f.level==3)front3(t,f,h,see,r);if(f.level==4)front4(t,f,h,see,r);if(f.level==5)front5(t,f,h,see,r)
  }else{c.globalAlpha=.085;bg();c.globalAlpha=1;c.fillStyle='rgba(6,24,40,.28)';c.fillRect(cam-20,-20,vw+40,VH+40);
   const j=h.j,d=h.dir,tx=h.x+d*(j.h2[0]*4.3+30),ty=h.y+j.h2[1]*4.3+4,flick=GM.flick>t&&(calm||Math.sin(t*18)>-.2)||!calm&&Math.sin(t*1.7)>.995,on=h.st!='dead'&&!flick&&!(GM.out>t),aim=Math.sin(t*1.1)*.018+(Math.abs(h.vx)>25?Math.sin(h.ph*12.6)*.02:0);
-  const deckBits=lit=>{if(f.room=='dim'){if(lit)dim5(t,f);leaf(r.exit,GM.door,lit?'#8fa3a3':'#0a0f0c',lit?'#5f7476':'#060908',lit?'#fff':'#10170f');return}VALVES.forEach(([x],i)=>{if(!see(x))return;const col=lit?'#c4452e':'#0b1210';c.save();c.translate(x,F-290);c.rotate((GM.turn?.[i]||0));c.strokeStyle=col;c.lineWidth=11;c.beginPath();c.arc(0,0,46,0,7);c.stroke();for(let a=0;a<3;a++)L([-44*Math.cos(a*1.05),-44*Math.sin(a*1.05),44*Math.cos(a*1.05),44*Math.sin(a*1.05)],col,8);c.restore()});
+  const deckBits=lit=>{if(f.room=='deck'&&lit)cup(3322,FEET-112,1);if(f.room=='dim'){if(lit)dim5(t,f);leaf(r.exit,GM.door,lit?'#8fa3a3':'#0a0f0c',lit?'#5f7476':'#060908',lit?'#fff':'#10170f');return}VALVES.forEach(([x],i)=>{if(!see(x))return;const col=lit?'#c4452e':'#0b1210';c.save();c.translate(x,F-290);c.rotate((GM.turn?.[i]||0));c.strokeStyle=col;c.lineWidth=11;c.beginPath();c.arc(0,0,46,0,7);c.stroke();for(let a=0;a<3;a++)L([-44*Math.cos(a*1.05),-44*Math.sin(a*1.05),44*Math.cos(a*1.05),44*Math.sin(a*1.05)],col,8);c.restore()});
    if(see(4055)){c.save();c.translate(4055,F-160);c.rotate(f.crank*40);L([0,0,0,-56],lit?'#d8d6b0':'#0b1210',12);C(0,-56,12,lit?'#b4432c':'#0b1210');c.restore()}leaf(r.exit,GM.door,lit?'#6d7864':'#0a0f0c',lit?'#434c40':'#060908',lit?'#c9cfac':'#10170f')};
   deckBits(0);
   const steam=a=>VENTS.forEach((v,i)=>{if(!f.vents[i]||!see(v,300))return;for(let q=0;q<13;q++){const p=((t*1.5+q/13+i*.3)%1),y=F-610+p*690;c.globalAlpha=a*1.5*(1-p*.55);puff(v+Math.sin(q*7+t*3)*14*p,y,(22+p*48)*1.7)}c.globalAlpha=1});
@@ -804,7 +830,7 @@ function waveY(x,p,a){const u=(x-960)/530,e=Math.exp(-u*u*3.2);return a*e*(Math.
 const AIM={f:17,p:1.1,a:112};const mine={f:11,p:3.4,a:60};
 const match=()=>{let s=0,n=0;for(let x=500;x<1420;x+=12){const a=waveY(x,AIM,AIM.a),b=waveY(x,mine,mine.a);s+=(a-b)**2;n+=a*a}return clamp(Math.round(100*(1-Math.sqrt(s/n)*.72)),0,100)};
 function plot(q,p,a,col,ox=0,oy=0){q.save();q.beginPath();for(let x=430;x<=1490;x+=4){const y=430+waveY(x,p,a);x==430?q.moveTo(x+ox,y+oy):q.lineTo(x+ox,y+oy)}q.lineJoin='round';q.strokeStyle=col;q.globalAlpha=.25;q.lineWidth=15;q.stroke();q.globalAlpha=1;q.lineWidth=5;q.stroke();q.restore()}
-function signalScreen(t,f){const o=220;if(GM.clock)T(GM.clock==2?'03:18':'03:17',960+o,250,92,GM.clock==2?'#ffffff':'#ff7a5c',{a:'center'});if(f.tuned<2){if(!GM.flat)plot(c,{...AIM,p:AIM.p+Math.sin(t*.7)*.05},AIM.a*(.9+.1*Math.sin(t*5)),'#ffb347',o);if(f.tuned){if(GM.flat)L([430+o,430,1490+o,430],'#8dffce',5);else plot(c,AIM,AIM.a*(.9+.1*Math.sin(t*5)),'#8dffce',o)}T('INCOMING SIGNAL',470+o,160,34,'#8dffce');T(f.tuned?'LOCKED':'NOT TUNED',1450+o,160,34,f.tuned?'#8dffce':'#ffb347',{a:'right'});if(f.tuned){T('SENT FROM   THIS ROOM',470+o,640,30,'#8dffce');if(GM.reveal)T('SENT ON     TOMORROW, 03:17',470+o,686,30,'#ff7a5c')}else if(Math.sin(t*4)>0)T('TUNE BY HAND',960+o,680,30,'#ffb347',{a:'center'})}
+function signalScreen(t,f){const o=220;drawTwin(o);if(GM.clock)T(GM.clock==2?'03:18':'03:17',960+o,250,92,GM.clock==2?'#ffffff':'#ff7a5c',{a:'center'});if(f.tuned<2){if(!GM.flat)plot(c,{...AIM,p:AIM.p+Math.sin(t*.7)*.05},AIM.a*(.9+.1*Math.sin(t*5)),'#ffb347',o);if(f.tuned){if(GM.build)rebuild(GM.build,o);else if(GM.flat)L([430+o,430,1490+o,430],'#8dffce',5);else plot(c,AIM,AIM.a*(.9+.1*Math.sin(t*5)),'#8dffce',o)}T('INCOMING SIGNAL',470+o,160,34,'#8dffce');T(GM.build?'SENDING':f.tuned?'LOCKED':'NOT TUNED',1450+o,160,34,f.tuned&&!GM.build?'#8dffce':'#ffb347',{a:'right'});if(f.tuned){T('SENT FROM   THIS ROOM',470+o,640,30,'#8dffce');if(GM.reveal)T('SENT ON     TOMORROW, 03:17',470+o,686,30,'#ff7a5c')}else if(Math.sin(t*4)>0)T('TUNE BY HAND',960+o,680,30,'#ffb347',{a:'center'})}
  const a=t*1.2;add(()=>P([200+o,445,200+o+84*Math.cos(a),445+84*Math.sin(a),200+o+84*Math.cos(a+.4),445+84*Math.sin(a+.4)],'rgba(90,230,170,.35)'));C(200+o+Math.max(6,60-t%60),445,6,'#ffb347');
  if(GM.eyes){behind(1120+o+(GM.eyeX||0),374,GM.eyes,t)}}
 /* ---------- frame loop ---------- */
@@ -1397,27 +1423,35 @@ function hint5(f){if(f.room=='dawn')return f.plan>2?['l5b',['The door on the rig
  if(f.room=='minute')return f.bolts>2?['l5e',['The door on the right is open.']]:['l5d',['The switches are in the middle, under the clock.','Start with the biggest number that fits, then make up what’s left.','If you go over, everything switches off. Switch one off before you add another.']];
  return['l5f',['Keep running. The '+(document.body.classList.contains('t')?'Slide button':'E key')+' slides you under a door that’s halfway down.','Slide just before you reach a low door, not from far away.','Jump the crates and gaps late. Every time you stop, it gets closer.']]}
 
-/* ---------- the face: a jump scare that fills the screen for half a second ----------
+/* ---------- the face: a jump scare that fills the screen for less than half a second ----------
  One flash each, never a strobe. The sound goes quiet first, so it feels louder than it is */
-const FACE=.62;
+const FACE=.46;
 function scare(){GM.scare=GM.t;GM.dark=0;GM.dng=1;GM.shake=calm?0:22;$('sub').classList.remove('on');document.body.classList.add('scare');calm?A.breath(.8):A.scream()}
 function drawScare(vw){if(!GM.scare)return;const u=GM.t-GM.scare;if(u>FACE||u<0){GM.scare=0;document.body.classList.remove('scare');return}
- if(calm)return;const k=cv.height/VH,t=GM.t;c.save();c.setTransform(k,0,0,k,0,0);B(0,0,vw,VH,'#020304');
- const z=calm?1.1:lerp(.55,1.22,1-Math.pow(1-clamp(u/.14,0,1),3))+u*.12,j=calm?0:9*(1-u/FACE),m=clamp(u/.16,0,1);
- c.fillStyle=RG(vw/2,470,900,'rgba(120,140,130,.5)','rgba(10,16,18,0)');c.fillRect(0,0,vw,VH);
+ if(calm)return;const k=cv.height/VH,t=GM.t;c.save();c.setTransform(k,0,0,k,0,0);B(0,0,vw,VH,'#010202');
+ // it comes in, stops dead, and just before the dark the head goes over sideways, too far and too fast
+ const m=clamp(u/.13,0,1),w=ease2(clamp((u-.29)/.07,0,1)),z=lerp(.6,1.2,1-Math.pow(1-m,3))+w*.13,j=(u<.2?8*(1-u/.2):0)+w*3;
+ c.fillStyle=RG(vw/2-60,450,620,'rgba(96,116,108,.3)','rgba(6,10,11,0)');c.fillRect(0,0,vw,VH);
  c.translate(vw/2+rnd(-j,j),500+rnd(-j,j));c.scale(z,z);c.rotate(-.05);c.save();c.scale(.7,1.1);
- // shoulders, neck, skull
- P([-620,700,-430,420,-120,330,-90,200,90,200,120,330,430,420,620,700],'#0b0e0d');P([-90,190,90,190,120,420,-120,420],'#4c534c');for(let i=-3;i<4;i++)L([i*26,200,i*34,420],'rgba(5,8,8,.6)',9);
- P([-150,-430,0,-470,150,-430,236,-300,250,-110,206,70,150,220+m*70,70,300+m*90,-70,300+m*90,-150,220+m*70,-206,70,-250,-110,-236,-300],G(-250,0,250,0,'#20261f','#8f958a','#5b6159','#10140f'));
- P([-150,-430,0,-470,150,-430,190,-370,90,-330,-90,-330,-190,-370],'rgba(190,200,184,.22)');for(const[a,b,d,e]of[[-120,-330,-70,-250],[40,-360,110,-270],[-20,-420,10,-330],[170,-230,200,-120],[-205,-210,-180,-90]])L([a,b,(a+d)/2+14,(b+e)/2,d,e],'rgba(30,38,34,.55)',4);
- for(const s of[-1,1]){P([s*40,-120,s*66,-206,s*150,-226,s*204,-160,s*190,-64,s*120,-22,s*62,-46],'#070908');P([s*40,-120,s*66,-206,s*150,-226,s*204,-160,s*170,-176,s*96,-178],'#2c332d');glow(s*112,-112,150,'190,240,255',.9);C(s*112,-112,21,'#eaffff');P([s*196,-20,s*150,20,s*120,130,s*170,110],'rgba(25,32,28,.6)')}
- P([-30,-16,-10,-60,10,-60,30,-16,18,20,-18,20],'#141a17');
- // the mouth opens much too far
- const h=70+m*250;P([-104,70,-46,46,46,46,104,70,118,70+h*.5,66,70+h,-66,70+h,-118,70+h*.5],'#030303');for(let i=-4;i<5;i++)L([i*23,54+Math.abs(i)*4,i*21+Math.sin(i*9)*8,62+h-Math.abs(i)*h*.09],'rgba(170,180,164,.38)',5);for(let i=-4;i<4;i++)P([i*24+3,54+Math.abs(i)*3,i*24+21,54+Math.abs(i)*3,i*24+12,86+(i&1)*14],'#c9cdb9');
+ // shoulders and neck stay where they are
+ P([-620,700,-430,420,-120,330,-90,200,90,200,120,330,430,420,620,700],'#060808');P([-90,190,90,190,120,420,-120,420],'#262b27');for(let i=-3;i<4;i++)L([i*26,200,i*34,420],'rgba(3,5,5,.7)',9);
+ c.translate(0,230);c.rotate(w*.62);c.translate(w*26,-230-w*18);
+ // the skull is longer on one side than the other, and most of it is in shadow
+ P([-150,-430,0,-470,150,-430,236,-300,250,-110,206,70,150,220+m*70,70,300+m*84,-70,290+m*70,-150,206+m*56,-206,64,-250,-110,-236,-300],G(-250,0,250,0,'#0d110e','#5d635b','#2c312c','#070a08'));
+ P([-150,-430,0,-470,150,-430,190,-370,90,-330,-90,-330,-190,-370],'rgba(150,160,146,.13)');for(const[a,b,d,e]of[[-120,-330,-70,-250],[40,-360,110,-270],[-20,-420,10,-330],[170,-230,200,-120],[-205,-210,-180,-90]])L([a,b,(a+d)/2+14,(b+e)/2,d,e],'rgba(12,17,14,.6)',4);
+ // one eye sits lower, and is smaller and dimmer, than the other
+ for(const s of[-1,1]){const y=s>0?22:0,q=s>0?.8:1;c.save();c.translate(0,y);P([s*40,-120,s*66,-206,s*150,-226,s*204,-160,s*190,-64,s*120,-22,s*62,-46],'#020303');P([s*40,-120,s*66,-206,s*150,-226,s*204,-160,s*170,-176,s*96,-178],'#181d19');glow(s*112,-112,120*q,'190,240,255',.62*q);C(s*112,-112,18*q,s>0?'#b9d3d6':'#e4fbff');P([s*196,-20,s*150,20,s*120,130,s*170,110],'rgba(8,12,10,.65)');c.restore()}
+ P([-30,-16,-10,-60,10,-60,30,-16,18,20,-18,20],'#0a0e0c');
+ // the mouth opens much too far, hangs to one side, and there is hardly anything in it
+ const h=70+m*240,o=w*34;P([-104,64,-46,42,46,48,104,78,118,74+h*.5,66+o,70+h,-60+o,64+h*.95,-114,66+h*.46],'#010101');for(const[i,e]of[[-3,.5],[-1,.8],[2,.62],[4,.4]])L([i*23,54+Math.abs(i)*4,i*21+Math.sin(i*9)*8+o*.5,54+h*e],'rgba(104,112,102,.2)',4);
+ for(const[i,l]of[[-4,20],[-2,34],[1,15],[3,27]])P([i*24+3,54+Math.abs(i)*3,i*24+18,55+Math.abs(i)*3,i*24+9+l*.12,54+l+Math.abs(i)*3],'rgba(126,131,116,.6)');
  c.restore();
- // its hands: the same long thin fingers it has in the corridor
- for(const s of[-1,1]){const g=lerp(150,0,m);L([s*(700+g),640,s*(520+g),330,s*(372+g),150],'#0c100d',54);for(let i=0;i<4;i++){const y=-150+i*88;L([s*(384+g),150+i*12,s*(330+g),y+70,s*(236+g*.6),y,s*(176+g*.6),y+26],'#171d18',19);L([s*(384+g),150+i*12,s*(330+g),y+70,s*(236+g*.6),y],'rgba(143,149,138,.4)',5)}}
- c.restore();if(u>FACE-.1){c.save();c.setTransform(k,0,0,k,0,0);B(0,0,vw,VH,`rgba(0,0,0,${clamp((u-FACE+.1)*10,0,1)})`);c.restore()}}
+ // its hands: the same long thin fingers it has in the corridor. One gets there first
+ for(const s of[-1,1]){const g=lerp(150,s>0?26:0,m),y0=s>0?44:0;L([s*(700+g),640+y0,s*(520+g),330+y0,s*(372+g),150+y0],'#070a08',54);for(let i=0;i<4;i++){const y=-150+i*88+y0;L([s*(384+g),150+y0+i*12,s*(330+g),y+70,s*(236+g*.6),y,s*(176+g*.6),y+26],'#0e130f',19);L([s*(384+g),150+y0+i*12,s*(330+g),y+70,s*(236+g*.6),y],'rgba(110,116,106,.26)',5)}}
+ c.restore();c.save();c.setTransform(k,0,0,k,0,0);
+ // the edges of the picture are lost in the dark
+ c.fillStyle=RG(vw/2,480,Math.max(vw*.62,760),'rgba(0,0,0,0)',[.42,'rgba(0,0,0,.1)'],[1,'rgba(0,0,0,.94)']);c.fillRect(0,0,vw,VH);
+ if(u>FACE-.05)B(0,0,vw,VH,`rgba(0,0,0,${clamp((u-FACE+.05)*25,0,1)})`);c.restore()}
 
 /* ---------- tension: how uneasy each room is, and which small noises belong there ----------
  Rooms where you have to listen for the creature leave out anything that sounds like it */
@@ -1429,6 +1463,57 @@ function tension(dt){const f=GM.f,h=GM.h,u=UNEASY[f.room];if(GM.mode!='play'||!u
  // you stop, and one more footstep lands after yours
  if(Math.abs(h.vx)>150&&h.ground)strode+=dt;else{if(strode>1.6&&h.ground&&!GM.lock&&!GM.panel&&GM.t>extraAt&&FOLLOW.includes(f.room)){extraAt=GM.t+rnd(24,45);const p=-h.dir*.7;after(.34,()=>A.odd('step',p,1.5))}strode=0}
  if(GM.t<oddAt||GM.lock||GM.panel||GM.scare||GM.dng>.45)return;const l=u[1].split(' ').filter(k=>k!=oddLast||u[1].indexOf(' ')<0);oddLast=l[any(l.length)];oddAt=GM.t+rnd(11,20)*(1.25-v*.6);A.odd(oddLast,rnd(.4,.95)*(Math.random()<.5?-1:1),.7+v*.5)}
+
+/* ---------- what Ward feels ----------
+ Breath, nerves, fright and where he's looking. pose() asks feel() for these and bends the recorded movement by them, so nothing here changes how fast he goes, how far he jumps or how long anything takes.
+ fr: how afraid, 0 to 1. fl: a flinch, there and gone. yaw: how far his head is turned, plus is towards you when he faces right. g: which small idle movement, and how far into it */
+const STILL={fr:0,fl:0,yaw:0,tire:0,g:'',k:0};
+let glance=null,oddityAt=0,oddity=null;
+function startle(k){const h=GM.h;if(!h||h.st=='dead'||GM.vigil)return;const now=h.fl0&&GM.t-h.fl0<3;if(now&&k<=(h.flk||0)+.15)return;h.fl0=GM.t;h.flk=k;h.gest=''}
+// a small noise off to one side: he looks that way a moment later
+function heardIt(p){const h=GM.h;if(!h||Math.abs(p)<.15)return;glance={x:h.x+Math.sign(p)*900,a:GM.t+.3,b:GM.t+1.7}}
+// the creature first, then a noise, then anything close by that can be used
+function suspicious(h){if(GM.twin?.own)return{x:h.x,bad:0,yaw:-.75};const m=GM.thing?.on?GM.thing:GM.m?.on?GM.m:GM.f.room=='garden'&&GM.ear&&GM.ear.st!='gone'?GM.ear:null;
+ if(m&&Math.abs(m.x-h.x)<1500)return{x:m.x,bad:1};if(glance){if(GM.t>glance.b)glance=null;else if(GM.t>glance.a)return{x:glance.x,bad:1}}
+ if(GM.t>oddityAt||GM.t<oddityAt-1){oddityAt=GM.t+.25;oddity=null;let d=400;for(const q of things()){const n=Math.abs(q.x-h.x);if(n<d){d=n;oddity=q}}}
+ return oddity&&Math.abs(oddity.x-h.x)<420?{x:oddity.x,bad:0}:null}
+const GESTURES=['neck','hands','arms'];
+function feel(h,dt,idle){if(h!=GM.h||GM.mode!='play')return STILL;const o=h.mind??={fr:0,yaw:0,tire:0,next:5,g:'',at:0,shift:3},u=UNEASY[GM.f.room]?.[0]||0,near=GM.thing?.on?1-clamp((Math.abs(GM.thing.x-h.x)-150)/900,0,1):0,ago=h.fl0?GM.t-h.fl0:9;
+ const want=clamp(Math.max(u*.5,GM.dng||0,near,GM.vigil?.7:0)+(ago<6?.3*(h.flk||0)*(1-ago/6):0),0,1);o.fr=lerp(o.fr,want,1-Math.exp(-dt*(want>o.fr?5:.7)));
+ o.tire=clamp(o.tire+dt*(Math.abs(h.vx)>300?.2:-.16),0,1);o.fl=ago>=0&&ago<2?h.flk*Math.min(1,ago/.06)*Math.exp(-Math.max(0,ago-.12)*3.4):0;
+ let y=0;const s=GM.vigil||GM.panel?null:suspicious(h);if(s?.yaw)y=s.yaw;else if(s){const d=(s.x-h.x)*h.dir,run=Math.abs(h.vx)>300;
+  if(d<-40){if(s.bad)y=(idle||GM.t%3.4<.9)?1.15:0;else if(idle)y=.7*(1+d/420)}else if(!s.bad&&d<400)y=-.62*(1-Math.abs(d)/440)*(run?.4:1)}
+ o.yaw=lerp(o.yaw,y,1-Math.exp(-dt*(s?.bad?9:5)));
+ // now and then, when nothing is wrong, he shifts his feet or does what anybody does while they wait
+ if(idle&&o.fr<.45&&!GM.panel){o.next-=dt;o.shift-=dt;if(o.shift<0&&h.feet){o.shift=rnd(4,8);const a=h.feet,m=clamp((a[0]+a[1])/2+rnd(-2.5,2.5),-3,3),w=rnd(7,12)/2*(a[0]<a[1]?1:-1);h.feet=[m-w,m+w]}
+  if(!o.g&&o.next<0){o.g=o.tire>.35?'brow':GESTURES[any(GESTURES.length)];o.at=0}}
+ if(o.g){o.at+=dt;if(!idle||o.fr>.6||ago<.5)o.at=Math.max(o.at,2.3);if(o.at>2.8){o.g='';o.next=rnd(7,13)}}
+ o.k=o.g?ease2(clamp(o.at/.55,0,1))*ease2(clamp((2.8-o.at)/.5,0,1)):0;return o}
+// the sounds that make him jump, and the ones that only make him look
+for(const[n,f]of[['sting',b=>b&&startle(.75)],['zap',(hit,v=1)=>v>.25&&startle(.55*v)],['knock',()=>startle(.6)],['pound',()=>startle(.6)],['scream',()=>startle(1)],['odd',(k,p)=>heardIt(p||0)]]){const was=A[n];if(was)A[n]=(...a)=>{f(...a);return was.apply(A,a)}}
+
+/* ---------- small things nobody mentions ---------- */
+/* the reflection in the big screen of the signal room. It copies Ward exactly, until somebody answers.
+ lag: how many seconds behind it is. own: it has stopped copying. front: it has turned to face out of the glass */
+const GHOST={body:'#4e6a4c',body2:'#2f4a3a',arm:'#5a7350',arm2:'#35503f',leg:'#1d4238',leg2:'#14332b',skin:'#7fa287',skin2:'#53795f',hair:'#0c2a20',belt:'#8f9a5e',boot:'#0b241c',lit:'rgba(170,255,215,.8)'};
+const newTwin=()=>({a:.2,to:.2,lag:0,own:0,front:0,frontTo:0,log:[],h:null});
+function twin(dt,h){const w=GM.twin??=newTwin();w.a=lerp(w.a,w.to*(w.to<.3?1-(GM.eyes||0):1),1-Math.exp(-dt*1.3));w.front=lerp(w.front,w.frontTo,1-Math.exp(-dt*2.6));
+ w.log.push([GM.t,h.dir,h.st,h.vx,h.ph]);while(w.log.length>2&&w.log[1][0]<=GM.t-w.lag)w.log.shift();if(!w.lag&&!w.own){w.h=null;w.x=h.x;return}
+ const g=w.h??={...hero0(h.x),dir:h.dir,ph:h.ph,sp:{}};if(!w.own){const q=w.log[0];g.dir=q[1];g.st=q[2]}g.vx=0;g.t+=dt;pose(g,dt,false,false)}
+function drawTwin(o){const w=GM.twin,h=GM.h;if(!w||w.a<.02||!h.j)return;const g=w.h||h,x=(w.h?w.x:h.x)-262;c.save();c.beginPath();c.roundRect(430+o,98,1060,622,26);c.clip();c.globalAlpha=w.a;hero(x,F-52,392,g.j,{dir:(g.face??g.dir)*(1-w.front),lx:1,la:.35,p:GHOST,tilt:g.tilt});c.restore()}
+/* the signal putting itself back together, from the left */
+function rebuild(k,o){c.save();c.beginPath();for(let x=430;x<=1490;x+=4){const u=(x-430)/1060,e=ease2(clamp((k*1.35-u)/.35,0,1)),y=430+waveY(x,AIM,AIM.a)*e+(e>0&&e<1&&!calm?rnd(-16,16):0);x==430?c.moveTo(x+o,y):c.lineTo(x+o,y)}c.lineJoin='round';c.strokeStyle='#ffb347';c.globalAlpha=.25;c.lineWidth=15;c.stroke();c.globalAlpha=1;c.lineWidth=5;c.stroke();c.restore()}
+/* Shaw's cup. There is only one, and it keeps being in one piece again */
+function cup(x,y,broken,k=1){c.save();c.translate(x,y);c.scale(k,k);const a='#d9d6c8',b='#a5a496',d='#2b2c2a';
+ if(broken){P([-34,0,-30,-13,-16,-17,-8,-6,-12,0],a);P([-34,0,-30,-13,-26,-12,-28,0],b);P([4,0,10,-20,24,-14,28,0],b);P([10,-20,24,-14,22,-10,11,-15],a);P([36,0,40,-6,47,-3,46,0],a);P([-50,0,-47,-5,-41,0],b);c.strokeStyle=a;c.lineWidth=5;c.beginPath();c.arc(62,-7,8,2.4,6.6);c.stroke()}
+ else{c.strokeStyle=b;c.lineWidth=5.5;c.beginPath();c.arc(15,-17,9.5,-1.5,1.6);c.stroke();L([22,-24,27,-17,22,-14],d,2.2);P([-15,-34,15,-34,13,0,-13,0],a);P([-15,-34,-6,-34,-6,0,-13,0],b);c.beginPath();c.ellipse(0,-34,15,3.6,0,0,7);c.fillStyle='#4a3a2c';c.fill();c.strokeStyle=a;c.lineWidth=2;c.stroke()}c.restore()}
+/* the crew board by the door: seven names and one plate with nothing on it */
+function crewBoard(x,y){RR(x-6,y-6,152,318,6,'#070f15');RR(x,y,140,306,4,'#142832');T('CREW',x+70,y+25,17,'#6fa7b2',{a:'center'});['WARD','VALE','OKORO','LINDT','REYES','SHAW','MORN',''].forEach((n,i)=>{const Y=y+38+i*33;RR(x+10,Y,120,26,3,n?'#2f5562':'#3d6875');B(x+10,Y,120,2,'rgba(170,225,235,.35)');for(const q of[17,123])C(x+q,Y+13,2.2,'#0c1a22');if(n)T(n,x+70,Y+19,17,'#bfe3e6',{a:'center'})})}
+/* Ward's own pod. Empty when Ward climbs out. After the power is back there is somebody in it, until Ward comes near */
+const MINE={body:'#8a5a48',body2:'#5f4a48',arm:'#94604b',arm2:'#5f4a48',leg:'#35525f',leg2:'#2a4551',skin:'#7f8078',skin2:'#5b6766',hair:'#24373e',belt:'#8f8f6a',boot:'#22363e',lit:'rgba(0,0,0,0)'};
+const filled=()=>GM.f.power&&!GM.f.left;
+function podEmpties(h){if(filled()&&!GM.panel&&Math.abs(h.x-1160)<430){GM.f.left=1;GM.podDim=GM.t;save()}}
+function drawPodDim(){const u=GM.t-(GM.podDim??-9);if(u>=0&&u<.5){RR(1078,F-550,164,470,[78,78,10,10],`rgba(6,20,26,${.92*(1-ease2(clamp((u-.18)/.32,0,1)))})`)}}
 
 /* ---------- echoes, recordings, rooms you can go back to, and a little mercy ---------- */
 /* What is remembered between games: rooms reached, recordings found, how often the minute has started again */
@@ -1659,12 +1744,12 @@ function press(k){if(GM.panel!='pad'||GM.f.code||pad.length>3)return;const n=pad
 $('keys').onclick=e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)};
 // 3. the wave
 const wc=$('wave'),wq=wc.getContext('2d');let held=0;
-function openWave(){$('tune').querySelector('.shut').disabled=false;Object.assign(mine,{f:11,p:3.4,a:60});for(const k of'fpa')$('d'+k).value=mine[k];held=0;open('tune');first('#df');if(!taught('tune'))showBig('tune')}
-for(const k of'fpa')$('d'+k).oninput=e=>{mine[k]=+e.target.value};
+function openWave(){$('tune').querySelector('.shut').disabled=false;if(!GM.f.dial)Object.assign(mine,{f:11,p:3.4,a:60});for(const k of'fpa')$('d'+k).value=mine[k];held=0;open('tune');first('#df');if(!taught('tune'))showBig('tune')}
+for(const k of'fpa')$('d'+k).oninput=e=>{mine[k]=+e.target.value;GM.f.dial={...mine}};
 function drawWave(dt){wq.setTransform(1,0,0,1,0,0);wq.fillStyle='#03150f';wq.fillRect(0,0,wc.width,wc.height);wq.setTransform(wc.width/1060,0,0,wc.height/420,-430*wc.width/1060,-220*wc.height/420);wq.strokeStyle='rgba(90,230,170,.14)';wq.lineWidth=1.5;wq.beginPath();for(let x=430;x<1490;x+=53){wq.moveTo(x,220);wq.lineTo(x,640)}for(let y=220;y<640;y+=52){wq.moveTo(430,y);wq.lineTo(1490,y)}wq.stroke();plot(wq,AIM,AIM.a,'#ffb347');wq.save();wq.setLineDash([20,9]);plot(wq,mine,mine.a,'#8dffce');wq.restore();const m=match(),near=k=>Math.abs(mine[k]-AIM[k])<=NEAR[k],ok=m>=94||GM.f.tuned||near('f')&&near('p')&&near('a');$('pct').textContent=GM.f.tuned?'Locked on':ok?'Matched. Hold it there':m+'% match';$('pct').classList.toggle('ok',ok);A.wave(GM.f.tuned?0:mine);
  for(const k of'fpa'){const l=$('d'+k).parentNode,on=ok||near(k);if(l.classList.contains('right')!=on)l.classList.toggle('right',on)}
  $('tunem').textContent=GM.f.tuned?'That’s it. Listen.':ok?'Don’t touch anything.':'Not matched yet. A dial gets a tick when it’s right.';
- if(ok&&!GM.f.tuned){held+=dt;if(held>.9){GM.f.tuned=1;$('tune').querySelector('.shut').disabled=true;verdict(1,'Signal locked');after(1.5,()=>{shut();finale()})}}else held=0}
+ if(ok&&!GM.f.tuned){held+=dt;if(held>.9){GM.f.tuned=1;delete GM.f.dial;$('tune').querySelector('.shut').disabled=true;verdict(1,'Signal locked');after(1.5,()=>{shut();finale()})}}else held=0}
 const NEAR={f:.3,p:.16,a:9};
 // 4. the message, and the choice at the end
 function radio(t){say(t,9);$('sub').classList.add('radio');return A.talk(t)||t.length*.08}
@@ -1677,7 +1762,9 @@ $('choice').onclick=e=>{const b=e.target.closest('button');if(!b)return;A.click(
  // every route ends on one new fact, said in the dark, and stops before anybody explains it. The full game has to answer all three:
  // answered: who sent the message that woke Ward? turned round: who has been up and about as Ward? held still: who is the eighth?
  const black=[()=>{GM.scare=0;document.body.classList.remove('scare');GM.fade=1;GM.fadeTo=1;GM.shake=0;GM.black=1;$('sub').classList.remove('on');A.still()}];
- GM.ending=[...black,1.6,()=>A.dark(),.9,()=>radio('This is Shaw. Day sixty-one. I’ve just checked your pod, Ward. You’re still asleep.'),6,()=>radio('So who have I been having breakfast with?'),4,()=>$('sub').classList.remove('on'),1.2,theEnd];if(ans)script(.3,()=>own('Morn? I’m here.'),2.8,()=>radio('Oh no. You spoke to it.'),3.2,()=>own('Morn?',2),2.6,()=>{radio('“morn? i’m here…”');GM.eyesTo=.6;A.sting(1)},3.4,()=>own('That’s what I just said.',2.6),3,()=>{A.zap(0,.3);radio('“this is… ward…”');GM.eyesTo=.85;GM.eyeX=50},3,()=>A.odd('step',-.4,2),1,()=>{own('No. I’m Ward.',2.2);GM.eyeX=115;GM.eyesTo=1;A.riser(1.8)},1.9,()=>A.hush(.8),.7,scare,FACE,...black,1.6,()=>A.dark(),.9,()=>radio('“anyone… there? this is ward…”'),4.6,()=>radio('…anyone there? This is Ward. I am in the signal room.'),5,()=>$('sub').classList.remove('on'),1.2,theEnd);
+ GM.ending=[...black,1.6,()=>A.dark(),.9,()=>radio('This is Shaw. Day sixty-one. I’ve just checked your pod, Ward. You’re still asleep.'),6,()=>radio('So who have I been having breakfast with?'),4,()=>$('sub').classList.remove('on'),1.2,theEnd];if(ans){const h=GM.h,w=GM.twin??=newTwin();GM.eyesTo=0;w.to=.62;
+  // the reflection copies Ward a little later each time, then not at all. Then it turns round and sends the message that woke Ward up
+  script(.3,()=>{own('Morn? I’m here.');w.lag=.12},2.8,()=>radio('Oh no. You spoke to it.'),1.4,()=>{h.dir=-1;w.lag=.3},1.6,()=>{h.dir=1;w.lag=.5},.9,()=>{own('Morn?',2);h.st='reach'},1.5,()=>{h.st='idle';w.lag=.8},1.2,()=>{radio('“morn? i’m here…”');A.sting(1)},3,()=>{own('That’s what I just said.',2.6);h.dir=-1;w.lag=1.2},1.5,()=>{h.dir=1},2.1,()=>{A.zap(0,.3);radio('“this is… ward…”')},1.4,()=>{w.own=1;h.st='reach'},1.7,()=>{own('No. I’m Ward.',2.4);h.st='idle'},2.2,()=>{$('sub').classList.remove('on');A.hush(.8);GM.flat=1},.9,()=>{h.dir=-1;w.frontTo=1;w.to=.9;A.odd('step',-.4,2)},2.2,()=>{GM.flat=0;GM.build=.001;A.zap(0,.4);radio('“anyone… there? this is ward…”')},3.6,()=>A.riser(4),.6,()=>{w.to=1;radio('…anyone there? This is Ward. I am in the signal room.')},4.3,()=>A.sting(1),.25,...black,1.8,()=>A.dark(),2.6,theEnd)}
  else script(1.2,()=>radio('Good.'),2,()=>radio('Now do not turn round.'),2.2,()=>{GM.h.dir=1;GM.vigil={t:0,n:0};GM.wall=1650;GM.clock=1;GM.lock=0;resetInput()})};
 // "do not turn round" is up to the player. Turn left and it's there. Hold still for about sixteen seconds and the clock moves, then goes back
 const WAIT=[[.6,()=>{GM.eyesTo=.8;A.breath(1)}],[1.8,()=>own('It’s right behind me. …Keep still.',3)],[4.6,()=>A.odd('step',-.6,1.6)],[5.4,()=>A.odd('step',-.5,1.9)],[6.2,()=>radio('Ward. It has gone. You can look now.')],[9.4,()=>{GM.eyesTo=1;A.odd('breath',-.3,2)}],[10.6,()=>A.odd('step',-.3,2.3)],[11.6,()=>radio('“there used to be more of us…”')],[14,()=>A.riser(1.6)],[15.6,held18]];
@@ -1700,7 +1787,8 @@ const quiet=()=>[()=>{$('sub').classList.remove('on');A.still()},4.5,()=>GM.fade
 const SOFAR=['The story so far: you’re Ward. You slept 41 years instead of two, woke on a wrecked station, and you aren’t alone.','The story so far: a voice called from tomorrow, and it was yours. Now you’re looking for a way to send it.','The story so far: you sent the message. Three sleepers woke up, and something is wearing your jacket.','The story so far: three of you got into the lifeboat. Four are on board.','The story so far: you got rid of the fourth, and docked at the same station on day one. The crew took one look at you and ran.'];
 function show(id){for(const e of document.querySelectorAll('.screen'))e.classList.toggle('show',e.id==id);document.body.classList.toggle('playing',!id)}
 function menu(){GM.scare=0;GM.slow=1;document.body.classList.remove('scare','go5');GM.mode='menu';shut();GM.q=[];A.wave(0);GM.h=null;$('sub').classList.remove('on','radio');replay=0;{const at=store?store.at:log.done,on=store?store.level||1:log.next;$('sofar').textContent=on&&at&&Date.now()-at>4*36e5?SOFAR[on-1]:'';$('cont').hidden=!on;$('start').hidden=!!on}show('menu');A.room('menu');c.setTransform(1,0,0,1,0,0);c.fillStyle='#000';c.fillRect(0,0,cv.width,cv.height)}
-function begin(f){document.body.classList.remove('busy');resetInput();Object.assign(GM,{f,flat:0,black:0,last:0,in:0,rise:0,odd:0,dock:0,men:0,torch4:0,turn4:0,end5:0,lamp5:0,dash5:0,lit5:0,hand5:0,go5:0,shut5:0,sl5:0,told5:null,was5:null,hot:0,slow:1,out:0,scare:0,dark:0,mode:'play',eyes:0,eyesTo:0,reveal:0,panel:null,flick:0});wires=null;show('');hint=[null,0]}
+// the dials stay where they were left, even after a break
+function begin(f){Object.assign(mine,f.dial||{f:11,p:3.4,a:60});document.body.classList.remove('busy');resetInput();Object.assign(GM,{f,flat:0,black:0,last:0,in:0,rise:0,odd:0,dock:0,men:0,torch4:0,turn4:0,end5:0,lamp5:0,dash5:0,lit5:0,hand5:0,go5:0,shut5:0,sl5:0,told5:null,was5:null,hot:0,slow:1,out:0,scare:0,dark:0,mode:'play',eyes:0,eyesTo:0,reveal:0,panel:null,flick:0});wires=null;show('');hint=[null,0]}
 function start(){begin(fresh());enter('cryo');GM.h.st='kneel';GM.lock=1;A.sting(0);for(let i=0;i<40;i++)GM.parts.push({x:1160+rnd(-200,240),y:F+rnd(-40,60),vx:rnd(-24,24),vy:rnd(-22,-4),t:0,l:rnd(2,6),r:rnd(16,44),c:'rgba(190,255,250,.05)'});
  script(1.2,()=>{A.zap(0,.3);radio('…anyone there? This is Ward. I am in the signal room.')},5,()=>own('I’m Ward. That’s… my voice.',2.8),3.2,'Two years asleep, they said. Two.',2.8,'…Forty-one?',2.2,()=>{GM.lock=0;GM.h.st='idle'})}
 function cont(){replay=0;const f={...fresh(),...store};f.tuned=0;if(f.level==1){delete f.answer;delete f.turned;delete f.held}begin(f);if(f.room=='radio')f.sent=0;enter(f.room,f.cp??(f.room=='deck'&&f.stalk?2985:f.room=='deck'&&!f.vents.some(q=>q)?2300:null));if(f.room=='radio'||f.room=='pod'||f.room=='spine')arrive(f.room)}
