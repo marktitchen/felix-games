@@ -10,15 +10,12 @@ const MORE={
  goblins:{n:'Goblins',a:'Joseph Sacco',bpm:120.005,len:248,u:'https://freemusicarchive.org/music/joseph-sacco/elements-of-dubstep/goblins/'},
  funhouse:{n:'Fun House',a:'1000 Handz (1000Handz.com)',bpm:136,len:280,u:'https://freemusicarchive.org/music/1000-handz/ccby-free-to-use-halloweenspooky-instrumentals/fun-house/'},
  kungfu:{n:'8-Bit Kung Fu',a:'John Bartmann',bpm:139.995,len:280,u:'https://freemusicarchive.org/music/John_Bartmann/making-soundtracks-is-easy/8-bit-kung-fu/',cc0:1},
- blow:{n:'I Gonna Blow Your Circuits',a:'Lenny Pixels',bpm:140,len:280,u:'https://freemusicarchive.org/music/lenny-pixels/digital-groove-system-vol2/i-gonna-blow-your-circuits-8bit/'},
  upbeat:{n:'Upbeat',a:'Partee Citee',bpm:128.16,len:248,u:'https://freemusicarchive.org/music/party-city/upbeat/upbeat-2/'},
- pearlz:{n:'Pearlz',a:'1000 Handz (1000Handz.com)',bpm:140,len:280,u:'https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-dancehouse-instrumentals/pearlz/'},
- letsbounce:{n:"Let's Bounce",a:'1000 Handz (1000Handz.com)',bpm:122,len:248,u:'https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-dancehouse-instrumentals/lets-bounce/'},
  clone:{n:'Clone',a:'1000 Handz (1000Handz.com)',bpm:122.995,len:248,u:'https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-dancehouse-instrumentals/clone/'},
  heaven:{n:'8-Bit Heaven',a:'Geoff Harvey, Purple Planet Music (www.purple-planet.com)',bpm:120.01,len:248,u:'https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/quirky-moments/8-bit-heaven/'},
  ghostparty:{n:'Halloween Ghost Party',a:'Loyalty Freak Music',bpm:130,len:248,u:'https://freemusicarchive.org/music/Loyalty_Freak_Music/WITCHY_BATTY_SPOOKY_HALLOWEEN_IN_SEPTEMBER_/Halloween_Ghost_Party/',cc0:1},
 };
-const LEN={free:248,fly:248,paradise:248,utopia:248,temple:248,houseu:248,ascend:248,cascada:248,replicant:248,horizonendin:280,decades:280,granulardrea:312,morning:256};     // in half beats
+const LEN={free:248,fly:248,paradise:248,utopia:248,temple:248,houseu:248,ascend:248,cascada:248,replicant:248,horizonendin:280,decades:280,granulardrea:312,morning:256,letsbounce:248,blow:280,pearlz:280};     // in half beats
 const INSIDE=['free','fly','paradise','utopia','temple','houseu','ascend','cascada'];                    // these are in music/, the rest in tracks/
 const trackURL=id=>INSIDE.includes(id)||id.startsWith('morning')?`music/${id}.mp3`:(self.IN_APP?'../octo-piano/music/':'tracks/')+id+'.mp3';       // the app already holds the rest for Octo Piano
 const TRACKS=[];

@@ -6,30 +6,38 @@ const STEP=1/64,JUMP=8.8,GRAV=17.6,FLYH=8,FLIPH=5;           // a jump lasts one
    wave   a dart between two canyon walls: holding climbs, letting go dives, always at the same angle
    swing  over a pit: holding hooks the next glowing anchor, letting go flings the hero to the one after
    phase  like running, but every jump swaps the hero's colour, and things of the hero's own colour are only light
-   tunnel seen from behind, inside a tube 12 steps round: holding spins one way, letting go the other */
+   tunnel seen from behind, inside a tube 12 steps round: holding spins one way, letting go the other
+   bounce always bouncing on goo, one landing a beat: holding while landing makes a big bounce of two beats
+   glide  running, but a jump stays up for as long as the finger does, and lands half a beat after letting go
+   rail   three rails of light: each tap hops to the next one, up to the top, then down again
+   Hills (level 15) are only drawn: everything is measured from the ground, so the timing is the same as on the flat. */
+const HOP=1.3,LEAP=4.6,RAILS=[.3,2.7,5.1];
 const TUBE=12,HOOKH=3,SWG=10.5,around=(a,b)=>((a-b)%TUBE+TUBE*1.5)%TUBE-TUBE/2;   // shortest way round the tube from b to a
 
 class Level{
- constructor(o){Object.assign(this,{solids:[],spikes:[],saws:[],pads:[],rings:[],gems:[],taps:[],way:[],walls:[],gates:[],anchors:[],canyons:[],beams:[],fx:[],cps:[0],modes:[{b:-99,m:'run'}],marks:[],end:124,cols:[]},o);o.make(this);
+ constructor(o){Object.assign(this,{solids:[],spikes:[],saws:[],pads:[],rings:[],gems:[],taps:[],way:[],walls:[],gates:[],anchors:[],canyons:[],beams:[],fx:[],pools:[],hills:null,cps:[0],modes:[{b:-99,m:'run'}],marks:[],end:124,cols:[]},o);o.make(this);
   const by=k=>(a,b)=>a[k]-b[k];this.solids.sort(by('x0'));this.spikes.sort(by('x'));this.saws.sort(by('x'));this.pads.sort(by('x'));this.rings.sort(by('x'));this.taps.sort(by('b'));this.way.sort(by('b'));this.modes.sort(by('b'));this.marks.sort(by('b'));for(const k of['walls','gates','anchors'])this[k].sort(by('x'));this.fx.sort(by('b'));this.beams.sort(by('b'))}
  // the colour a run of the plain taps has at beat b
  colourAt(b){const m=this.modes.findLast(m=>m.b<=b);return this.taps.filter(t=>!t.opt&&t.b>=m.b&&t.b<b).length%2}
  modeAt(b){let r=this.modes[0];for(const m of this.modes)if(m.b<=b)r=m;return r.m}
- tap(b,opt){this.taps.push({b,opt:!!opt})}
+ tap(b,opt,h){this.taps.push({b,opt:!!opt,h})}
+ // height of the ground at beat b, for drawing
+ hill(b){const h=this.hills;if(!h)return 0;const i=h.findIndex(p=>p[0]>b);if(i<1)return i?h.at(-1)[1]:h[0][1];const[a,y]=h[i-1],[c,z]=h[i],t=(b-a)/(c-a);return y+(z-y)*t*t*(3-2*t)}
  solid(b0,b1,y0,y1,k){this.solids.push({x0:b0*this.v,x1:b1*this.v,y0,y1,k:k||0})}
  spike(b,y=0,d=1,z=1){this.spikes.push({x:b*this.v,y,d,z})}
- row(b0,b1,y=0,d=1,z=.7){const a=b0*this.v,w=b1*this.v-a,n=Math.max(1,Math.round(w/z));for(let i=0;i<n;i++)this.spikes.push({x:a+(i+.5)*w/n,y,d,z})}
+ row(b0,b1,y=0,d=1,z=.7){const a=b0*this.v,w=b1*this.v-a,n=Math.max(1,Math.round(w/z)),hide=this.wet&&y==0&&d>0;if(hide)this.pools.push({x0:a,x1:a+w});for(let i=0;i<n;i++)this.spikes.push({x:a+(i+.5)*w/n,y,d,z,hide})}      // in some levels a pit is a pool, not spikes
  saw(b,y,r){this.saws.push({x:b*this.v,y,r})}
  cp(b){this.cps.push(b)}
  mode(b,m){this.modes.push({b,m});if(!this.cps.includes(b))this.cp(b)}
  // n spikes side by side: tap on beat b to clear them
  s(b,n=1,y=0){this.tap(b);for(let i=0;i<n;i++)this.spikes.push({x:(b+.5)*this.v+(i-(n-1)/2),y,d:1,z:1})}
- // one character a beat. 1-3 spikes, o saw, b hop on a block, p pad over a tower (2 beats), g extra jump for a gem, . rest
+ // one character a beat. 1-3 spikes, o saw, b hop on a block, p pad over a tower (2 beats), g extra jump for a gem, c a crusher that slams down (no jumping), . rest
  pat(b,t){[...t.replace(/ /g,'')].forEach((c,i)=>{const q=b+i;
   if(c>'0'&&c<'4')this.s(q,+c);
   else if(c=='o'){this.tap(q);this.saw(q+.5,.2,.95)}
   else if(c=='b'){this.tap(q);this.solid(q+.5,q+1.6,0,1)}
   else if(c=='p'){this.pads.push({x:q*this.v,y:0});this.solid(q+.5,q+1,0,3,1);this.row(q+.2,q+.5);this.row(q+1,q+1.2)}
+  else if(c=='c')this.solid(q-.3,q+.45,1.75,5.2,8);
   else if(c=='g'){this.tap(q,1);this.gem(q+.5,2.6)}})}
  wgem(b){this.gem(b,this.middle(b).y)}
  gem(b,y){this.gems.push({x:b*this.v,y,b})}
@@ -68,29 +76,38 @@ class Level{
   if(k=='f')for(const d of[-.5,.5])this.spikes.push({x:(q+.5)*this.v+d,y:0,d:1,z:1,c})})}
  // gates across the tube: [beat, middle of the gap, size of the gap, how many gaps]. spin: steps round a beat
  tunnel(b0,b1,gates,spin=3.4){this.mode(b0,'tunnel');this.modes.push({b:b1,m:'run'});this.cp(b1);this.spin=spin;for(const[b,c,g,n=1]of gates)this.gates.push({x:b*this.v,b,g,c:Array.from({length:n},(_,i)=>(c+i*TUBE/n+TUBE*4)%TUBE)})}
+ // one character a landing. '.' small bounce, L small and under something low, H big, over a pillar (two beats), G the same with a gem, | flag
+ bounce(b0,t){let b=b0;this.mode(b0,'bounce');for(const c of t){if(c=='|'){this.cp(b);continue}if(c=='L')this.solid(b+.14,b+.86,3,FLYH+1,6);if(c=='H'||c=='G'){this.tap(b);this.solid(b+.68,b+1.32,0,2.7,5);if(c=='G')this.gem(b+1,LEAP+1);b++}b++}this.modes.push({b,m:'run'});this.cp(b);return b}
+ // [beat to press, beats to hold, 1 for a rock that catches anyone who holds too long]
+ glide(b0,b1,holds){this.mode(b0,'glide');this.modes.push({b:b1,m:'run'});this.cp(b1);for(const[b,h,rock]of holds){this.tap(b,0,h);this.row(b+.45,b+h+.12);if(rock)this.solid(b+h+.74,b+h+.92,1.75,5.2,7)}}
+ // each tap moves to the next rail, and crystals close the one it left
+ rail(b0,b1,taps){this.mode(b0,'rail');this.modes.push({b:b1,m:'run'});this.cp(b1);let n=0,d=1;const ice=(b,l)=>this.solid(b-.1,b+.1,RAILS[l]-.15,RAILS[l]+1.15,4);
+  taps.forEach((t,i)=>{const a=n,z=taps[i+1]??b1;this.tap(t);if(n+d>2||n+d<0)d=-d;n+=d;const o=3-a-n;ice(t+.6,a);if(i%2||z-t>1.4)ice(t+.6,o);if(z-t>1.4)ice(t+1.1,a)})}
+ railAt(b){let n=0,d=1;const m=this.modes.findLast(m=>m.b<=b);for(const t of this.taps)if(t.b>=m.b&&t.b<b){if(n+d>2||n+d<0)d=-d;n+=d}return{n,d}}
  // the Glitch King fires on each beat listed and leaves one lane of three free: 0 low, 1 middle, 2 high
  boss(b0,b1,shots){this.fly(b0,b1,[]);this.king=[b0,b1];const Y=[0,2.7,5.3,FLYH];for(const[b,lane]of shots){for(let i=0;i<3;i++)if(i!=lane)this.beams.push({b,y0:Y[i]+(i&&lane<i?.3:0),y1:Y[i+1]-(lane>i?.3:0)});this.way.push({b,y:(Y[lane]+Y[lane+1])/2-.5})}}
  middle(b){for(const c of this.canyons)if(b>=c.b0-1&&b<=c.b1+.1){const f=c.p.findIndex(q=>q[0]>=b),i=f<0?c.p.length-1:Math.max(1,f),q=c.p[i],a=c.p[i-1];return{y:a[1]+(q[1]-a[1])*(b-a[0])/(q[0]-a[0]),w:c.w+Math.max(0,b<c.b0+2?(c.b0+2-b)*4:0)+Math.max(0,b>c.b1-1?(b-c.b1+1)*7:0),up:q[1]>a[1]}}return null}
 }
 
-function newState(L,b){const m=L.modeAt(b);return{b,y:m=='fly'?3.5:m=='wave'?L.middle(b).y-.5:0,vy:0,m,g:1,c:m=='phase'?L.colourAt(b):0,hook:null,used:-1,ground:m!='fly'&&m!='wave'&&m!='tunnel',held:0,press:-9,off:-9,grab:-9,ring:new Set,pad:new Set,gem:new Set,ev:[],dead:0}}
+function newState(L,b){const m=L.modeAt(b),r=m=='rail'?L.railAt(b):{n:0,d:1};return{b,land:b,T:1,n:r.n,d:r.d,from:RAILS[r.n],hop:-9,gl:0,y:m=='rail'?RAILS[r.n]:m=='fly'?3.5:m=='wave'?L.middle(b).y-.5:0,vy:0,m,g:1,c:m=='phase'?L.colourAt(b):0,hook:null,used:-1,ground:m!='fly'&&m!='wave'&&m!='tunnel',held:0,press:-9,off:-9,grab:-9,ring:new Set,pad:new Set,gem:new Set,ev:[],dead:0}}
 // One small step of time. held: is the finger down. Returns nothing; look at s.dead and s.ev.
 function step(s,L,held){
  if(s.dead)return;const dt=STEP,v=L.v,b=s.b+=dt,x=b*v,m=L.modeAt(b);
- if(m!=s.m){s.ev.push({t:'mode',m,from:s.m});s.m=m;s.ground=false;s.g=1;s.hook=null;s.c=0;if(m=='tunnel')s.y=0;if(m=='fly')s.vy=Math.max(-2,Math.min(2,s.vy*.4))}
+ if(m!=s.m){s.ev.push({t:'mode',m,from:s.m});s.m=m;s.ground=false;s.g=1;s.hook=null;s.c=0;if(m=='tunnel')s.y=0;if(m=='fly')s.vy=Math.max(-2,Math.min(2,s.vy*.4));if(m=='bounce')Object.assign(s,{land:b-dt,T:1});if(m=='rail')Object.assign(s,{n:0,d:1,from:s.y,hop:b})}
  if(held&&!s.held)s.press=b
- s.held=held;
+ if(!held)s.gl=0;s.held=held;
  let py=s.y,was=s.ground;
- const run=m=='run'||m=='phase';
- if(m=='wave'||m=='swing'||m=='tunnel')return special(s,L,held,x);
+ const run=m=='run'||m=='phase'||m=='glide';
+ if(m=='wave'||m=='swing'||m=='tunnel'||m=='bounce'||m=='rail')return special(s,L,held,x);
  if(run){
   const want=held||b-s.press<.16;
-  if(want&&(s.ground||b-s.off<.1)&&!(s.vy>0)){s.vy=JUMP;s.ground=false;s.off=-9;s.press=-9;s.ev.push({t:'jump'});if(m=='phase')s.c^=1}
+  if(want&&(s.ground||b-s.off<.1)&&!(s.vy>0)){s.vy=JUMP;s.ground=false;s.off=-9;s.press=-9;s.ev.push({t:'jump'});if(m=='phase')s.c^=1;s.gl=m=='glide'&&held?1:0}
   // an early tap waits for the middle of the ring, so the next one is still in time
   if(b-s.press<.34&&!s.ground)for(let i=0;i<L.rings.length;i++){const r=L.rings[i];if(r.x>x+2)break;if(s.ring.has(i)||r.x-x>.3||x-r.x>1.6||Math.abs(r.y-.5-s.y)>2.3)continue;
    s.ring.add(i);const T=1-(x-r.x)/v;s.vy=(r.y-.5-s.y)/T+GRAV/2*T;  // always back at ring height one beat later, however late the tap
    s.press=-9;s.ground=false;s.ev.push({t:'ring',i});break}
-  if(!s.ground){s.y+=s.vy*dt-GRAV*dt*dt/2;s.vy-=GRAV*dt}else{s.vy=0;s.y-=.02}
+  if(s.gl&&s.vy<=0&&!s.ground){s.vy=-.2;s.y+=s.vy*dt}
+  else if(!s.ground){s.y+=s.vy*dt-GRAV*dt*dt/2;s.vy-=GRAV*dt}else{s.vy=0;s.y-=.02}
  }else if(m=='fly'){
   s.vy+=(held?15:-14)*dt;s.vy=Math.max(-4.6,Math.min(4.6,s.vy));s.y+=s.vy*dt;
  }else{
@@ -124,6 +141,15 @@ function special(s,L,held,x){
  const dt=STEP,v=L.v,b=s.b;s.ground=false;
  if(s.m=='wave'){const W=.65*v,c=L.middle(b);s.vy=held?W:-W;s.y+=s.vy*dt;if(b<c.b0||b<L.canyons.find(c=>b<=c.b1).b0+1)s.y=Math.max(0,s.y);
   if(Math.abs(s.y+.5-c.y)>c.w/2-.26){s.dead=1;return}}
+ else if(s.m=='bounce'||s.m=='rail'){const was=s.y;
+  if(s.m=='bounce'){
+   if(b>=s.land+s.T-1e-9){s.land+=s.T;s.T=held||b-s.press<.3?2:1;s.press=-9;s.ev.push({t:'boing',big:s.T>1})}
+   else if(s.T==1&&s.press>s.land&&b-s.land<.18){s.T=2;s.press=-9;s.ev.push({t:'boing',big:1})}      // a slightly late press still counts
+   const u=(b-s.land)/s.T;s.y=4*(s.T>1?LEAP:HOP)*u*(1-u)}
+  else{if(s.press>=b-1e-9){s.press=-9;if(s.n+s.d>2||s.n+s.d<0)s.d=-s.d;s.n+=s.d;s.from=s.y;s.hop=b;s.ev.push({t:'hop'})}
+   const u=Math.min(1,(b-s.hop)/.2);s.y=s.from+(RAILS[s.n]-s.from)*u*u*(3-2*u)}
+  s.vy=(s.y-was)/dt;
+  for(const o of L.solids){if(o.x0>x+.3)break;if(o.x1<x-.3)continue;if(s.y+.16<o.y1&&s.y+.84>o.y0){s.dead=1;return}}}
  else if(s.m=='tunnel'){s.vy=held?L.spin:-L.spin;s.y=(s.y+s.vy*dt+TUBE)%TUBE;
   for(const g of L.gates){if(g.x>x+1)break;if(Math.abs(g.x-x)<.3&&!g.c.some(c=>Math.abs(around(s.y,c))<g.g/2-.3)){s.dead=1;return}}}
  else{
@@ -144,7 +170,7 @@ function robot(L,s,aim=0){const b=s.b;
  if(s.m=='wave'){const c=L.middle(b+.03),d=s.y+.5-c.y-aim;return c.up?d<.3?1:0:d<-.3?1:0}
  if(s.m=='tunnel'){const g=L.gates.find(g=>g.b+.06>b);if(!g)return b*4&1;const d=g.c.map(c=>around(c+aim,s.y)).sort((p,q)=>Math.abs(p)-Math.abs(q))[0];return Math.abs(d)<.08?b*8&1:d>0?1:0}
  if(s.m=='swing')return L.anchors.some(k=>!k.land&&b>=k.b-.5&&b<k.b+.5)?1:0;
- for(const t of L.taps){if(t.b>b)break;if(b<t.b+.14)return 1}return 0}
+ for(const t of L.taps){if(t.b>b)break;if(b<t.b+(t.h||.14))return 1}return 0}
 
 /* id is the music file in music/. bolts: how hard. drop: the bar where the music kicks in. cols: sky colours, changing at each beat listed. */
 const LEVELS=[
@@ -243,6 +269,25 @@ const LEVELS=[
  L.fly(608,636,[[612,3.2,3.8],[615,5.2,3.6],[618,3,3.6],[621,4.8,3.6],[624,6,3.5],[627,4,3.5],[630,2.6,3.5]]);
  // the last run, and out into the sunrise
  L.pat(640,'2.111.3..'); L.cp(650); L.ringrun(652,4); L.cp(662); L.pat(664,'p...3.o.2.'); L.cp(675); L.phase(677,694,'..W.w2f.W.3.w1'); L.pat(696,'11.2..');
- L.fly(704,726,[[709,3.4,4.6],[713,5,4.8],[717,5.8,5],[721,4.4,5]]);L.flygem(715,6);}}
+ L.fly(704,726,[[709,3.4,4.6],[713,5,4.8],[717,5.8,5],[721,4.4,5]]);L.flygem(715,6);}},
+/* ---------- three worlds with a move each: bouncing on goo, gliding over lava, rails of light in the ice ---------- */
+{id:'letsbounce',od:1,wet:1,bpm:122,v:5.6,bolts:3,drop:40,scene:'goo',hot:['#8dff2f','#d05cff'],cols:[[0,'#14063d','#7a3dff'],[12,'#063a34','#2fe08a'],[40,'#2a0a5e','#c04bff'],[66,'#0c3d22','#8dff2f'],[92,'#101a66','#38b6ff'],[112,'#3a0a66','#6fe02f']],make(L){
+ L.pat(4,'2.1.11.'); L.bounce(12,'..H..H..L.HH..LL.G.');
+ L.pat(38,'1.'); L.pat(41,'2.11.p...'); L.cp(50.5); L.pat(52,'c.2.'); L.isles(57,4,1,.3,2); L.pat(64,'2.');
+ L.bounce(68,'..HL.H|..LHLG.HL');
+ L.pat(90,'1.'); L.fly(92,108,[[95.5,3,4],[98,5,3.9],[100.5,3,3.8],[103,5.2,3.8],[105.5,3.4,3.8]]); L.pat(110,'1.'); L.bounce(112,'..HLH.L.');}},
+{id:'blow',od:1,wet:1,bpm:140,v:6,bolts:4,drop:68,end:136,scene:'magma',hot:['#ff5a1f','#ffe14a'],
+ hills:[[0,0],[10,0],[14,2.6],[18,.6],[23,4],[29,1],[33,2.6],[38,0],[43,0],[47,2.4],[52,2.4],[56,.4],[61,3],[66,0],[69,0],[73,3.4],[77,.8],[82,4.4],[86,1.4],[91,4],[96,.6],[100,2.6],[106,0],[111,0]],
+ cols:[[0,'#2b0540','#ff3d5a'],[12,'#4a0a5c','#ff6a1f'],[32,'#3a0a66','#ff2fa0'],[68,'#33062e','#ff5a1f'],[100,'#4a0072','#ff4f6e'],[116,'#4a0f1a','#ffa01f']],make(L){
+ L.pat(4,'2.11.'); L.glide(12,31,[[15,1],[18,2],[22,1],[25,3]]);
+ L.pat(33,'2.o.11.'); L.cp(41); L.isles(43,4,1,.3); L.pat(50,'2.c.2.'); L.cp(56.5); L.pat(58,'p...2.11.');
+ L.glide(68,100,[[71,1],[73,1],[75,2,1],[78,1],[80,1],[82,3,1],[87,1],[89,1],[91,1],[93,1],[95,2,1]]);L.gem(84,3.1);L.cp(85.7);
+ L.pat(102,'3.11.2.c.'); L.cp(110.6); L.wave(112,126,[1,.5,.5,1,1,.5,.5,.5,.5,1,1.5,1.5],3.3);L.wgem(119); L.pat(128,'2.11.g');}},
+{id:'pearlz',od:1,bpm:140,v:6.4,bolts:5,drop:52,end:138,scene:'ice',hot:['#5cf2ff','#b57aff'],cols:[[0,'#0a1050','#3d6bff'],[14,'#1f0a6b','#8f5cff'],[36,'#06305c','#1fd0ff'],[52,'#33087a','#c04bff'],[80,'#071f6b','#38a8ff'],[92,'#2a0a80','#a07aff'],[120,'#4a0a7a','#5cf2ff']],make(L){
+ L.pat(4,'3.c.2.1.'); L.rail(14,34,[17,18.5,20,21,23,24.5,26,27,28.5,30,31]);
+ L.pat(36,'3.2.c.'); L.cp(43); L.pat(44,'p...3.');
+ L.rail(52,78,[55,56,57,58.5,60,61,62,63.5,66,67,68.5,70,71,72,73.5,75]);L.gem(61.6,5.6);L.cp(64.6);
+ L.pat(80,'111.3.c.'); L.cp(88.5); L.glide(90,106,[[92,1],[94,2,1],[97,1],[99,1],[101,2,1]]);L.gem(95.2,3.1);
+ L.bounce(108,'..HLGL.'); L.rail(118,134,[121,122,123,124,125.5,126.5,127.5,129,130,131]);}}
 ];
 LEVELS.forEach((o,i)=>LEVELS[i]=new Level(o));
