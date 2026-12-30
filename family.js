@@ -22,7 +22,8 @@ const open=e=>{e.hidden=false;e.scrollTop=0;window.clips?.stop()},shut=e=>{e.hid
 // ---------- games for one person only ----------
 // An entry with only:'mum' (ONLY in build.py) is taken out of GAMES while anyone else plays, so no part of the app can show or
 // open it for them. For its own person it comes before everything else.
-const ALL=[...GAMES];
+// side:'dad' lets one more person open it, but only from a page of its own (northlamp/), never from the lists.
+const ALL=[...GAMES],find=id=>GAMES.find(g=>g.id==id)||ALL.find(g=>g.id==id&&g.side==read().who);
 function roster(){
  const w=read().who,l=ALL.filter(g=>!g.only||g.only==w);
  if(l.length==GAMES.length&&l.every((g,i)=>g==GAMES[i]))return;
@@ -108,7 +109,7 @@ async function stop(next){
 }
 after(50,p=>{
  if(p.seconds<COUNTS)return;
- const g=GAMES.find(g=>g.id==p.id);rate.game=p;
+ const g=find(p.id);rate.game=p;
  rate.querySelector('.pic').innerHTML=`<img src="${g.pic}" alt="${g.name}"${g.pixel?' class="pixel"':''}>`;
  rate.querySelector('.by').innerHTML=face(p.who);rate.className='sheet';open(rate);
  return new Promise(ok=>rate.over=ok);
@@ -179,5 +180,5 @@ stats.onclick=async e=>{
 
 ask();sort(true);
 // For the add-ons. key/get/set take a save's plain name and a person (left out: whoever is playing). Never use bare localStorage out here.
-return{who:()=>read().who,people:PEOPLE.map(([id,name])=>({id,name,face:`who/${id}.png`})),key:keyOf,get,set,after,start,stop,refresh(){dress();sort(true);tell('app:profile',{who:read().who})}};
+return{find,who:()=>read().who,people:PEOPLE.map(([id,name])=>({id,name,face:`who/${id}.png`})),key:keyOf,get,set,after,start,stop,refresh(){dress();sort(true);tell('app:profile',{who:read().who})}};
 })();

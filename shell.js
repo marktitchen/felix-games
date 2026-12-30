@@ -16,7 +16,7 @@ window.soundReady=()=>sound?.state=='running';
 window.giveSound=()=>{if(!soundReady())return null;const a=sound;sound=null;return a};
 
 function play(id,el){
- const g=GAMES.find(g=>g.id==id);if(!g||busy||frame)return;
+ const g=Family.find(id);if(!g||busy||frame)return;
  busy=true;startSound();
  const b=el?.getBoundingClientRect();
  from=b?`inset(${Math.max(0,b.top)}px ${Math.max(0,innerWidth-b.right)}px ${Math.max(0,innerHeight-b.bottom)}px ${Math.max(0,b.left)}px round 28px)`:'inset(40% round 28px)';
