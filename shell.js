@@ -42,7 +42,7 @@ function home(next){
  busy=true;const f=frame;try{Howto.stop()}catch(e){}try{screen.orientation.unlock()}catch(e){}
  try{f.contentWindow.dispatchEvent(new Event('pagehide'))}catch(e){}      // saves the drawing and stops all sound, see BRIDGE in build.py
  stage.style.opacity=0;
- setTimeout(()=>{f.remove();frame=null;stage.hidden=true;stage.innerHTML='';stage.style.cssText='';busy=false;endSound();window.clips?.start();Family.stop(next);if(next)play(next)},700);
+ setTimeout(()=>{f.remove();frame=null;stage.hidden=true;stage.innerHTML='';stage.style.cssText='';busy=false;endSound();window.clips?.start();Family.stop(next);window.lookForNew?.();if(next)play(next)},700);
 }
 hall.addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(b)play(b.dataset.play,b)});
 addEventListener('message',e=>{if(e.origin!==location.origin||!frame||e.source!==frame.contentWindow)return;
@@ -67,9 +67,12 @@ if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(re
  const follow=()=>reg.installing?.addEventListener('statechange',show);
  show();follow();reg.addEventListener('updatefound',follow);
  // an app left open for days never loads its page again, so look for a new version when it comes back to the screen
- document.addEventListener('visibilitychange',()=>{if(document.hidden||Date.now()-looked<6e5)return;looked=Date.now();reg.update().catch(()=>{})});
+ const look=ms=>{if(document.hidden||Date.now()-looked<ms)return;looked=Date.now();reg.update().catch(()=>{})};
+ document.addEventListener('visibilitychange',()=>look(6e5));window.lookForNew=()=>look(6e4);      // and each time somebody comes back from a game
  const go=()=>{if(going){going=false;location.reload()}};
  sw.addEventListener('controllerchange',go);
+ // a new version that was ready before the app was opened is put in at once, while the opening picture still shows
+ if(reg.waiting&&sw.controller&&performance.now()<4000&&!frame){going=true;reg.waiting.postMessage('update');setTimeout(()=>{going=false},6000)}
  b.onclick=()=>{
   if(going)return;going=true;b.disabled=true;b.textContent='Updating';
   if(!reg.waiting)return go();      // it has already switched by itself
