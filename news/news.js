@@ -14,6 +14,7 @@ const FILMS={
  'beat-machine':{name:'beat-machine-1',at:13.83},      // DJ Coral's lessons; a mystery sticker
  'midnight-train':{name:'midnight-train-2',at:11.4,gift:{key:'moss-v1',n:150,icon:tick,label:'150 sparks',add:s=>{s.sparks=(s.sparks||0)+150}}},
  'rift-beasts':{name:'rift-beasts-12',at:12.48,gift:{key:'rift-beasts',n:50,icon:gem,label:'50 gems',add:s=>{s.own??={};s.team??=[];s.gems=(s.gems||0)+50}}},
+ 'gemfang-isles':{name:'gemfang-isles-1',at:8.29,gift:{key:'gemfang-isles-v1',n:50,icon:gem,label:'50 gems',add:s=>{s.own??={};s.team??=[];s.gems=(s.gems||0)+50}}},
  'numbeasts':{name:'numbeasts-1',at:10.32,gift:{key:'numbeasts',n:20,icon:pearl,label:'20 pearls',add:s=>{s.v??=1;s.own??={};s.sk??=[0,0,0,0,0,0];s.pearls=(s.pearls||0)+20}}},
  'neon-flip':{name:'neon-flip-3',at:8.24,gift:{key:'neon-flip',n:1,icon:'<img src="news/neon-flip-3.webp" alt="">',label:'A new character',add:s=>{s.gift=[...new Set([...s.gift||[],8,10,11])]}}},      // Frost the wolf (and Pixel and Nova, for anyone who missed films 1 and 2)
 };
