@@ -1,5 +1,6 @@
 // Northlamp Games: Mark's own grown-up games, on Dad's profile. A strip on the home screen opens the studio screen,
 // and each game has its own page there. This app is public, so nothing private goes in here:
+//   Rocket Hopper Afterglow (added with Mark's yes, 2026-12-30) is a link to Mark's private copy too.
 //   Null Citizen is only a link to Mark's private copy (Mark's choice, 2026-12-30), and its files are never put in the app.
 //   Feedback answers are only a link: Google shows them to nobody but the form's owner.
 // Mum's strip opens Null Citizen's page straight away, with no feedback part (Mark's ask, 2026-12-30): mum:1 puts a game there.
@@ -20,6 +21,10 @@ const LIST=[
   line:'The city recorded your death. You are still breathing.',about:'A cyberpunk adventure about a courier declared dead at 02:14. Level one: Dead on Paper.',
   link:'https://claude.ai/artifact/CV65za2Cvqi85kXgFgPHK1',note:'Opens your private copy in Claude, so it needs the internet and your sign-in.',mumNote:'Opens in Claude, so it needs the internet and Dad’s Claude sign-in on this device.',
   shots:[['nc-1.webp','The courier stands beside dark water in the sewers.'],['nc-2.webp','A night market under neon signs.']]},
+ {id:'ag',name:'Rocket Hopper Afterglow',title:'art',pic:'afterglow.webp',alt:'Rocket Hopper Afterglow. A battered little ship flies through a glowing cave above lava.',
+  line:'The lift is dead, so you’re flying in.',about:'Fly a battered ship through 12 caves, watch your fuel, and find the recordings an earlier crew left behind.',
+  link:'https://claude.ai/artifact/XGeS8dNP5pfCTApdhNhxiG',note:'Opens your private copy in Claude, so it needs the internet and your sign-in.',
+  shots:[['ag-1.webp','The ship hovers between mossy rocks and floating mines in a flooded green cavern.'],['ag-2.webp','The ship flies under hanging icicles in a frozen cave.']]},
 ];
 const out=(url,text,cls,extra='')=>`<a class="${cls}" href="${url}" target="_blank" rel="noopener"${extra}>${text}</a>`;
 const tri='<svg viewBox="0 0 18 20" aria-hidden="true"><path d="M0 0l18 10L0 20z"/></svg>';

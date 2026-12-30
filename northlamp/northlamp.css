@@ -7,14 +7,14 @@
 #nlopen>img{height:clamp(54px,9vw,78px);width:auto}
 #nlopen b{font:500 clamp(18px,2.6vw,24px)/1.1 Oswald,"Arial Narrow",sans-serif;color:#eaf3f7;margin-right:6px}
 #nlopen span{display:flex;align-items:center;gap:8px;min-width:0}#nlopen span img{height:clamp(50px,8vw,70px);aspect-ratio:16/9;width:auto;object-fit:cover;border-radius:12px;min-width:0}
-@media(max-width:500px){#nlopen span img{aspect-ratio:1}}
+@media(max-width:500px){#nlopen span img{aspect-ratio:1}#nlopen img[src*=afterglow]{object-position:22%}}
 #nl{--ink:#eaf3f7;--soft:#a9bcc6;--blue:#45dcff;position:fixed;inset:0;z-index:4;overflow:hidden auto;overscroll-behavior:contain;background:#00040e;color:var(--ink);font-size:17px;line-height:1.55;padding:calc(var(--top) + 6px) max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
 #nl[hidden]{display:none}#nl .in{max-width:1080px;margin:0 auto}#nl img{display:block;width:100%;height:auto}
 #nl h2,#nl h3,#nl p{margin:0}#nl button{background:none;color:inherit}
 #nl .nlback{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 12px 0 0;font-size:17px;color:var(--ink)}
 #nl .nlback svg{width:24px;fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 #nl .logo{width:min(560px,86%,78vh);margin:0 auto clamp(12px,3vh,34px)}
-#nl .two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,24px)}
+#nl .two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
 #nl .two button{display:block;padding:0;transition:transform .15s}#nl .two button:active{transform:scale(.98)}
 #nl .art{display:block;position:relative;container-type:inline-size;overflow:hidden;border-radius:14px}
 #nl .art img{aspect-ratio:16/9;object-fit:cover}
