@@ -792,6 +792,37 @@ function buildLimbs(n){const K=RACERS[n],id=K.id,su=H(K.suit),sk=H(K.skin),a=new
  a.cyl([0,0,0],[0,-1,.08],.125,.105,.34,9,[su]);a.ball([0,-.34,.03],.112,6,8,id=='dad'?sk:su);a.cyl([0,-.34,.03],[0,-1,.3],.105,.085,.26,9,[id=='dad'?sk:su]);a.ball([0,-.64,.12],.125,7,9,id=='felix'?H('#8a3dff'):id=='dad'?H('#1a1a22'):H('#7a2fd0'));
  l.cyl([0,.02,0],[0,-1,0],.16,.12,.46,10,[su.map(v=>v*.7)]);l.loft([[-.16,-.5,.08,.05],[-.09,-.48,.12,.12],[.14,-.5,.13,.1],[.3,-.53,.06,.05]],12,id=='felix'?H('#ffc928'):W3);
  return{arm:a.done(),leg:l.done()}}
+/** Felix in this game: tousled hair, blue headphones and a hoodie with a bolt on its back (Mark's and Felix's pick, 2026-12-30). Gives what buildDriver and buildLimbs give.
+    The two that weren't picked are in new-hero/ */
+function felixHero(){const m=new Mesh,arm=new Mesh,leg=new Mesh,sk=H(RACERS[0].skin),c=[0,1.66,-.02],r=.47,mul=(q,k)=>q.map(v=>Math.min(1.2,v*k));
+ const K={top:'#1f5cf0',mid:'#1f5cf0',trim:'#b04cff',leg:'#23243f',boot:'#8a3dff',sole:'#f2f4ff',glove:null,sleeve:'#1f5cf0',low:'#f2f4ff'},T=k=>H(K[k]);
+ const tall=(P,k,col,o={})=>m.loft(P.map(([y,w,d,q=2.8])=>[y,0,w,d,q]),k,col,{...o,at:([a,b,z])=>[a,z,b-.03],flip:1});
+ // body: slimmer than before, jacket over a belt
+ tall([[.52,.2,.16],[.57,.29,.23],[.72,.29,.23]],16,T('leg'));
+ tall([[.70,.30,.24],[.74,.335,.27],[.92,.325,.265],[1.10,.355,.27],[1.19,.31,.235],[1.26,.16,.14]],18,T('top'));
+ m.cyl([0,1.18,-.04],up,.15,.15,.14,8,[sk]);
+ // head and face
+ m.ball(c,r,14,18,sk,{s:[1,1.04,.98]});patch(m,c,r*1.012,[1,1.04,.98],'felix',.98,-.86,.62);for(const s of[-1,1])m.ball(V.add(c,[s*r*.99,-.03,-.03]),.1,6,8,sk,{s:[.6,1.1,.9]});
+ const cap=(col,f,back=1.95,low)=>{for(let i=0;i<9;i++)for(let j=0;j<24;j++){const at=(i,j)=>{const a=j/24*6.2832,fr=Math.cos(a),lim=Core.lerp(back,f,Core.clamp(fr*1.15+.1,0,1)),t=i/9*lim,k=r*1.07;return[Math.sin(t)*Math.sin(a)*k,Math.cos(t)*k*1.05,Math.sin(t)*Math.cos(a)*k]},A=at(i,j),B=at(i+1,j),C=at(i+1,j+1),D=at(i,j+1),q=low&&i>4?low:col;for(const p of[A,B,C,A,C,D])m.v(V.add(c,p),V.norm(p),null,q,0)}};
+ // one thick lock: starts at d on the head, leaves along y, bends by b, tip in another colour
+ const lock=(d,y,l,w,b,c1,c2,flat=.6)=>{let q=V.add(c,[d[0]*r*.9,d[1]*r*.95,d[2]*r*.9]),L=null;y=V.norm(y);const n=6,k=6;for(let i=0;i<=n;i++){const u=i/n,ww=w*(1-u**1.8)+.003,x=V.norm(V.cross(y,d)),z=V.cross(x,y),R=Array.from({length:k},(_,j)=>{const a=j/k*6.28318,N=V.add(x.map(v=>v*Math.cos(a)),z,Math.sin(a)/flat);return[V.add(V.add(q,x,Math.cos(a)*ww),z,Math.sin(a)*ww*flat),N]});if(L)for(let j=0;j<k;j++){const J=(j+1)%k,col=u>.68?c2:c1;for(const v of[L[j],L[J],R[J],L[j],R[J],R[j]])m.v(v[0],V.norm(v[1]),null,col,.24)}L=R;q=V.add(q,y,l/n);y=V.norm(V.add(y,b,1/n))}};
+ const dir=(a,t)=>[Math.sin(t)*Math.sin(a),Math.cos(t),Math.sin(t)*Math.cos(a)],Y=H('#ffc91f'),O=H('#f0a50f'),Li=H('#ffe15a'),R=Core.rng(98);
+ { // Beat rider: tousled hair, big blue headphones, hoodie with a bolt on its back
+  cap(Y,.66,1.98,O);
+  for(const[t,n,l,w]of[[1.78,9,.24,.15],[1.4,9,.28,.16],[.98,8,.30,.17],[.5,6,.32,.17],[.12,2,.3,.16]])for(let i=0;i<n;i++){const a=(i+.5)/n*6.283+t*1.7,f=Math.cos(a);if(t>.9&&f>.38)continue;if(t>1.2&&Math.abs(Math.sin(a))>.88)continue;const d=dir(a,t),tw=(R()-.5)*1.1;lock(d,[d[0]*.7+tw*Math.cos(a),.35-t*.5,d[2]*.7-tw*Math.sin(a)],l*(.85+R()*.35),w,[0,-1.0,0],[Y,Li,Y,O][R()*4|0],Li,.62)}
+  for(let i=0;i<6;i++){const x=(i-2.2)*.145;lock([x*1.35,.80,.56],[.55,.12,.75],.40-(i>3?.1:0),.125,[.25,-1.5,-.35],i%2?Li:Y,Li)}
+  const hp=H('#2f8dff'),wh=H('#f2f4ff');for(let i=0;i<14;i++){const f=i=>{const a=-1.62+i/14*3.24;return V.add(c,[Math.sin(a)*r*1.24,Math.cos(a)*r*1.30,-.03])},A=f(i),B=f(i+1);m.cyl(A,V.sub(B,A),.055,.055,V.len(V.sub(B,A))*1.1,8,[i>2&&i<11?hp:wh])}
+  for(const s of[-1,1]){m.cyl(V.add(c,[s*r*.92,-.04,-.03]),[s,0,0],.19,.185,.10,16,[H('#191a44')]);m.cyl(V.add(c,[s*r*1.12,-.04,-.03]),[s,0,0],.175,.15,.075,16,[hp]);m.cyl(V.add(c,[s*r*1.27,-.04,-.03]),[s,0,0],.09,.085,.02,12,[H('#c06bff')],{e:.7})}
+  // hood down, pocket, strings, bolt front and back
+  m.ball([0,1.19,-.25],.25,8,12,mul(T('top'),.82),{s:[1.05,.5,.72]});m.ring([0,1.20,-.05],up,.23,.08,14,[T('top')]);m.ball([0,1.24,-.25],.17,7,10,H('#8a3dff'),{s:[1.1,.5,.7]});
+  for(const s of[-1,1])m.cyl([s*.09,1.16,.23],[0,-1,.06],.016,.016,.19,5,[wh]);m.box([0,.82,.245],[.17,.07,.018],mul(T('top'),.72));m.ring([0,.72,-.03],up,.315,.042,16,[H('#8a3dff')]);
+  const bolt=[[.03,.20],[-.13,-.03],[-.01,-.03],[-.05,-.22],[.13,.05],[.01,.05]],by=.905,bz=-.33,P=bolt.map(([x,y])=>[x*1.2,by+y*.82,bz]),n=[0,0,-1],q=H('#ffd22e');for(const[i,j,k]of[[0,1,5],[1,2,5],[2,4,5],[2,3,4]])for(const v of[P[i],P[j],P[k]])m.v(v,n,null,q,.35)}
+ // arms and legs
+ const S=T('sleeve'),W=T('low'),G=K.glove?H(K.glove):sk;arm.cyl([0,.02,0],[0,-1,.08],.128,.108,.34,10,[S]);arm.ball([0,0,0],.135,7,10,S);arm.ball([0,-.34,.03],.11,6,9,W);arm.cyl([0,-.34,.03],[0,-1,.3],.108,.095,.22,10,[W]);
+ arm.cyl([0,-.50,.08],[0,-1,.3],.12,.12,.06,10,[T('trim')],{});arm.ball([0,-.64,.12],.125,7,10,G);
+ leg.cyl([0,.02,0],[0,-1,0],.158,.125,.34,10,[T('leg')]);leg.cyl([0,-.27,0],[0,-1,0],.15,.14,.18,12,[T('boot')]);leg.cyl([0,-.26,0],[0,-1,0],.158,.158,.05,12,[T('trim')],{});
+ leg.loft([[-.18,-.47,.08,.06],[-.11,-.45,.13,.13],[.13,-.47,.14,.11],[.3,-.50,.07,.055]],12,T('boot'));leg.loft([[-.19,-.565,.08,.02],[-.11,-.565,.14,.035],[.14,-.565,.15,.035],[.32,-.565,.07,.02]],12,T('sole'));
+ return{b:m.done(),arm:arm.done(),leg:leg.done()}}
 
 // The 53 creatures of the Gemfang Isles. Every one looks along +z and stands on y = 0. Legs, arms, wings and tentacles are pieces of their own, so they can move.
 const onBall=(c,r,az,el,k=1)=>{const d=[Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)];return{p:[c[0]+d[0]*r[0]*k,c[1]+d[1]*r[1]*k,c[2]+d[2]*r[2]*k],n:V.norm([d[0]/r[0],d[1]/r[1],d[2]/r[2]])}};
@@ -1317,10 +1348,10 @@ const HI={aim:svg($('aim').querySelector('.o').innerHTML),pull:$('pull').innerHT
 const G={mode:'menu',t:0,S:null,W:null,L:null,paused:0,still:0,open:'',throwT:9,fx:[],lunge:0};
 const cam={a:0,p:.44,d:8.6,x:0,y:0,z:0,shake:0,drag:9,cut:1,c:[0,1,0]};
 let things=null,dome=null,faces=null,tx={},hero=null,W=0,Ht=0,cap=2,VP=new Float32Array(16),eye=[0,0,0],view=null,bits=[],waves=[];
-function shapes(){things=buildThings();faces=texture(facePic(),0);hero={b:buildDriver(HERO),...buildLimbs(HERO)};dome=new Mesh;for(let i=0;i<20;i++)for(let j=0;j<32;j++){const q=(i,j)=>{const t=i/20*PI,a=j/32*2*PI,n=[Math.sin(t)*Math.cos(a),Math.cos(t),Math.sin(t)*Math.sin(a)];dome.v(n,n,[j/32,i/20],W3,0)};q(i,j);q(i+1,j);q(i+1,j+1);q(i,j);q(i+1,j+1);q(i,j+1)}dome.done()}
+function shapes(){things=buildThings();faces=texture(facePic(),0);hero=HERO?{b:buildDriver(HERO),...buildLimbs(HERO)}:felixHero();dome=new Mesh;for(let i=0;i<20;i++)for(let j=0;j<32;j++){const q=(i,j)=>{const t=i/20*PI,a=j/32*2*PI,n=[Math.sin(t)*Math.cos(a),Math.cos(t),Math.sin(t)*Math.sin(a)];dome.v(n,n,[j/32,i/20],W3,0)};q(i,j);q(i+1,j);q(i+1,j+1);q(i,j);q(i+1,j+1);q(i,j+1)}dome.done()}
 function setPlace(L){const id=L.place;if(tx.id!=id){for(const t of['sky','land','deco'])if(tx[t])gl.deleteTexture(tx[t]);tx={id,sky:texture(skyPic(id),0,0),land:texture(groundPic(id)),deco:texture(decoPic(id))}}G.W?.free();G.L=L;G.W=buildWorld(L)}
 /** Raised at every change to the game, so a photo of the pause screen says which one a device has */
-const VER='1.6';
+const VER='1.7';
 /** How hard the picture is to draw, easiest last: millions of dots. What suited this device is remembered; the next day it tries one step finer */
 const FIT=[4,2.8,2,1.4,1],FITK='gemfang-isles-fit2',dayNow=()=>new Date().toDateString();
 let fit=(()=>{try{const f=JSON.parse(localStorage.getItem(FITK));return Math.max(0,Math.min(4,(f.l|0)-(f.d==dayNow()?0:1)))}catch(e){return 0}})();
