@@ -13,7 +13,7 @@ const SCORES={
  'beat-machine':{key:'beatmachine-v1',get:s=>Array.from({length:10},(_,i)=>+s.gigs?.[i]?.best||0),levels:1,top:100,unit:'%',open:(s,i)=>s.gigs?.[i-1]?.stars>0},      // the ten gigs
  'submerge':{key:'submerge-v1',get:s=>list(s.best),levels:1,open:(s,i)=>(s.stars||[])[i-1]>0},
  'numbeasts':{key:'numbeasts',get:s=>one(Object.keys(s.book||{}).length),top:26},      // beasts in the book
- 'rift-beasts':{key:'rift-beasts',get:s=>one(Object.keys(s.book||{}).length),top:118},      // beasts in the book
+ 'rift-beasts':{key:'rift-beasts',get:s=>one(Object.keys(s.book||{}).length),top:131},      // beasts in the book
  'tower-smash':{key:'tower-smash',get:s=>one(s.best)},
  'bass-drop':{key:'bassdrop-v1',get:s=>one(s.best)},
  'octo-piano':{key:'octo-piano-v1',get:s=>one(s.run)},
