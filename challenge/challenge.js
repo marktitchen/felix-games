@@ -7,7 +7,7 @@ const list=(o,ids)=>(ids||Object.keys(o||{})).map(k=>+(o||{})[k]||0),one=v=>[+v|
 // key: the game's own save. get: its scores, one per level (0 is no score yet). low: smaller is better, like a race time.
 // levels: show the level's number. top: nobody can score more than this, so reaching it counts as winning. open: can it be played yet?
 const SCORES={
- 'gemfang-isles':{key:'gemfang-isles-v1',get:s=>one(Object.keys(s.book||{}).length),top:65},      // creatures in the book
+ 'gemfang-isles':{key:'gemfang-isles-v1',get:s=>one(Object.keys(s.book||{}).length),top:80},      // creatures in the book
  'chomp-fusion':{key:'chomp-fusion-v1',get:s=>list(s.best),levels:1,open:()=>true},      // best score on each of the three difficulties
  'glitch-lab':{key:'glitchlab-v1',get:s=>one(s.best),open:s=>[0,1,2].every(j=>s.cogs?.['2-'+j]>0)},      // Glitch Storm, once robot 3 is fixed
  'beat-machine':{key:'beatmachine-v1',get:s=>Array.from({length:10},(_,i)=>+s.gigs?.[i]?.best||0),levels:1,top:100,unit:'%',open:(s,i)=>s.gigs?.[i-1]?.stars>0},      // the ten gigs
