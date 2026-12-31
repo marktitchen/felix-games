@@ -329,7 +329,7 @@ const FILES={
 "games/pocket-reef/voice.mp3": "6972e0265f",
 "games/reef-band/index.html": "7b63daaaff",
 "games/reef-band/voice.mp3": "475ae4d456",
-"games/rift-beasts/index.html": "402a8f12a7",
+"games/rift-beasts/index.html": "5d463fd535",
 "games/rift-beasts/neon.mp3": "8277a7abd4",
 "games/rift-beasts/voice.mp3": "de99caff55",
 "games/rocket-game/index.html": "bd128b0169",
