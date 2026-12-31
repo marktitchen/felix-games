@@ -82,7 +82,7 @@ function draw(G,dt,opt={}){
  if(!H.boom){const i=H.tilt*32+dirOf(H.a,32),v=ART.V[C.heli],k=H.z-land;g.globalAlpha=.36;g.drawImage(heliShade,i%8*v[2],Math.floor(i/8)*v[3],v[2],v[3],Math.round(sx-v[2]/2-k*.42),Math.round(H.y*KY-land*KZ-oy-v[3]*.36+4+k*.1),v[2],v[3]*.76);g.globalAlpha=1;
   if(H.st=='fly'&&k<66&&Math.random()<dt*(H.sp<90?16:5)){const a=rnd(TAU);addFx(land?'puff':'dust',H.x+Math.cos(a)*52,H.y+Math.sin(a)*52,land)}
   if(H.rope>0){const h=H.hook,ex=h?h.x-ox:H.x-ox,top=sy+2,full=h&&h.z>0?h.y*KY-h.z*KZ-oy-(h.c?17:8):h?(h.y*KY-h.z*KZ-oy-(h.c?16:4)):H.y*KY-oy-4;g.strokeStyle='#2b2630';g.lineWidth=1;g.beginPath();g.moveTo(sx+.5,top);g.lineTo(sx+(ex-sx)*H.rope+.5,top+(full-top)*H.rope);g.stroke();g.fillStyle='#ffd23e';g.fillRect(sx+(ex-sx)*H.rope-1|0,top+(full-top)*H.rope-1|0,3,3);if(h&&h.z>0)h.c?person(G,h):item(h,h.z)}
-  mover(C.heli,i,H.x,H.y,H.z);rotor(H,sx,sy);
+  if(!opt.show)drawCrew(G,false);mover(C.heli,i,H.x,H.y,H.z);if(!opt.show)drawCrew(G,true);rotor(H,sx,sy);
   if(H.arm<170&&Math.random()<dt*9)addFx('smoke',H.x-Math.cos(H.a)*10,H.y-Math.sin(H.a)*10,H.z+18);if(H.st=='dead')addFx('smoke',H.x,H.y,H.z+14)}
  for(const b of G.shots){const X=b.x-ox,Y=b.y*KY-b.z*KZ-oy,v=hyp(b.vx,b.vy),ux=b.vx/v,uy=(b.vy*KY-b.vz*KZ)/v;if(b.foe){g.fillStyle='#7a1f14';g.fillRect(X-3|0,Y-3|0,6,6);g.fillStyle='#ff6a2a';g.fillRect(X-2|0,Y-2|0,4,4);g.fillStyle='#ffe9a0';g.fillRect(X-1|0,Y-1|0,2,2)}else{for(let i=0;i<4;i++){g.fillStyle=C.plasma?i<2?'#e8ffff':'#38d8f0':i<2?'#fff3b0':'#ffb52e';g.fillRect(X-ux*i*4-1|0,Y-uy*i*4-1|0,3,2)}}}
  for(const b of G.rockets)dart(b,'#e9e2d0','#d8452a');for(const b of G.missiles)dart(b,'#fff','#ff3a24');
@@ -92,6 +92,7 @@ function draw(G,dt,opt={}){
  const t=H.tg;if(t&&H.st=='fly'){const X=t.x-ox|0,Y=t.y*KY-((t.z||0)+t.h*.45)*KZ-oy|0,r=Math.max(11,Math.min(40,t.r*.9))+Math.round(Math.sin(G.t*8)),h=r*.8|0;g.fillStyle='#2a1218';for(const p of[1,0]){if(!p)g.fillStyle='#ff5a3c';for(const[i,j]of[[-1,-1],[1,-1],[-1,1],[1,1]]){g.fillRect(X+i*r-(i>0?6:0)+p,Y+j*h+p,7,2);g.fillRect(X+i*r+p-(i>0?1:0),Y+j*h-(j>0?5:0)+p,2,7)}}
   const w=Math.max(22,Math.min(60,t.r*1.4))|0,by=Y+h+6;g.fillStyle='#2a1218';g.fillRect(X-w/2-1|0,by-1,w+2,5);g.fillStyle='#ffc13d';g.fillRect(X-w/2|0,by,Math.ceil(w*t.hp/t.max),3)}
  for(const m of G.missiles){const X=m.x-ox,Y=m.y*KY-m.z*KZ-oy;if((G.t*10|0)%2){g.strokeStyle='#ff3a24';g.lineWidth=2;g.strokeRect((X-9|0)+.5,(Y-9|0)+.5,18,18)}}
+ if(close>.06)return;      // moved in on the deck crew: no arrows over them
  edges(G,opt.top||60,opt.bot||30);
  // arrows to the next jobs
  const placed=[];for(const o of goals(G).o){const X=o.x-ox,Y=o.y*KY-(o.z||20)*KZ-oy,mx=26,top=opt.top||60,bot=opt.bot||30;if(X>mx&&X<W-mx&&Y>top&&Y<Hh-bot){const y=Y-(o.c=='goal'?52:o.c=='man'?34:30)+Math.sin(G.t*5)*3|0;tri(X|0,y,Math.PI/2,COL[o.c]);continue}

@@ -43,7 +43,7 @@ function helpLine(){const H=G.H;let t='';const touch=document.body.classList.con
  if(t!=shownHelp){shownHelp=t;$('help').textContent=t;$('help').classList.toggle('on',!!t)}}
 // --- cards
 const show=id=>{for(const c of document.querySelectorAll('.card'))c.hidden=c.id!=id;document.body.dataset.mode=id||'play'};
-function begin(){if(!here)return;wake();play('ui');G=newGame();G.easy=SAVE.easy;freshGround();puffs=[];laters=[];radio=[];talkT=0;cam.jump=1;mode='play';paused=false;show('');rest();hear('start');hear('plan');$('radio').classList.remove('on')}
+function begin(){if(!here)return;crew=null;bits=[];close=0;wake();play('ui');G=newGame();G.easy=SAVE.easy;freshGround();puffs=[];laters=[];radio=[];talkT=0;cam.jump=1;mode='play';paused=false;show('');rest();hear('start');hear('plan');$('radio').classList.remove('on')}
 function pause(){if(mode!='play'||paused)return;paused=true;show('pause');const q=goals(G);$('jobs').innerHTML=steps(G).map((s,i)=>`<li class="${s.got>=s.of?'done':i+1==q.at?'next':''} ${s.k=='men'?'man':''}"><b>${s.got>=s.of?'✓':i+1}</b><span>${s.text}${s.of>1&&s.got<s.of?` (${s.got} of ${s.of})`:''}</span></li>`).join('');drawMap($('mapc'),G);hush()}
 function resume(){if(!paused)return;wake();paused=false;show('');rest();prev=0}
 const mins=s=>`${s/60|0}:${String(s%60|0).padStart(2,'0')}`;
@@ -55,7 +55,7 @@ function finish(w){mode='end';paused=false;for(const m of['gun','rk'])press[m].c
  else{const b=w=='base';$('eh').textContent=b?D.lost:'No helicopters left';$('ep').textContent=b?D.tip:'Carry on from here with three more. Everything you have done stays done.';$('estats').innerHTML='';$('ego').textContent=b?D.retry:'Carry on';$('ego').onclick=()=>{wake();G.over=null;G.again=1;G.lives=Math.max(G.lives,b?2:3);if(b){for(const e of G.en)if(e.boss){e.hp=e.max}const B=G.boss;if(D.from){B.x=D.from[0];B.y=D.from[1]}else B.left=G.easy?D.easy:D.time;G.said.near=G.said.ten=0}if(b||G.H.st=='dead')G.H=newHeli();G.missiles.length=0;G.shots.length=0;cam.jump=1;mode='play';show('');rest();prev=0}}
  setTimeout(()=>show('end'),win?1600:500)}
 $('go').onclick=begin;$('map').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pause()});$('map').addEventListener('click',()=>pause());$('back').onclick=resume;$('restart').onclick=begin;$('home').onclick=toTitle;$('ehome').onclick=toTitle;$('emore').onclick=begin;
-function toTitle(){mode='title';paused=false;radio=[];$('radio').classList.remove('on');show('title');marks();wake();scene();prev=0}
+function toTitle(){mode='title';close=0;cv.style.transform='';paused=false;radio=[];$('radio').classList.remove('on');show('title');marks();wake();scene();prev=0}
 for(const[i,k]of[['vmusic','music'],['vfx','fx']]){$(i).value=quiet[k]*100;$(i).oninput=()=>{quiet[k]=$(i).value/100;SAVE[k]=quiet[k];keep();volumes()}}
 const lv=()=>{for(const b of document.querySelectorAll('[data-easy]'))b.setAttribute('aria-pressed',String(!!SAVE.easy==!!+b.dataset.easy))};for(const b of document.querySelectorAll('[data-easy]'))b.onclick=()=>{SAVE.easy=+b.dataset.easy;keep();lv();wake();play('ui');if(G)G.easy=SAVE.easy};lv();
 // --- choosing a chapter: its pictures are fetched the first time it is picked
@@ -75,7 +75,7 @@ function tick(now){requestAnimationFrame(tick);if(document.hidden||!here)return;
  if(mode=='title'){demo.t+=dt;const H=demo.H;H.rot+=dt*30;H.x=C.show[0]+70+Math.sin(demo.t*.35)*22;H.y=C.show[1]+255+Math.sin(demo.t*.5)*14;if(C.weather=='storm'&&(demo.bt-=dt)<0){demo.bt=rnd(9,5);demo.flash=1;play('thunder',.5)}H.a=2.5+Math.sin(demo.t*.4)*.25;H.sp=0;H.vx=H.vy=0;draw(demo,dt,{show:1,calm});mood(.0,.1,1);return}
  if(paused){return}
  if(mode=='play'||mode=='end'){acc+=dt;const inp=mode=='play'?input():{x:0,y:0};let n=0;while(acc>=1/60&&n<4){step(G,1/60,inp);events();acc-=1/60;n++}if(n==4)acc=0;
-  const H=G.H,k=cv.height/innerHeight,sm=innerHeight<520;draw(G,dt,{calm,top:(sm?100:120)*k,bot:(sm?44:60)*k});hud();drawMini(G,dt);if(mode=='play')helpLine();radioStep(dt);
+  const H=G.H,k=cv.height/innerHeight,sm=innerHeight<520;crewStep(G,dt);events();const D=devicePixelRatio>3?3:devicePixelRatio||1,z=calm?1:1+close*.95;cv.style.transformOrigin=`${(H.x-ox)*DOT/D}px ${(H.y*KY-H.z*KZ-oy)*DOT/D}px`;cv.style.transform=z>1.004?`scale(${z.toFixed(3)})`:'';draw(G,dt,{calm,top:(sm?100:120)*k,bot:(sm?44:60)*k});hud();drawMini(G,dt);if(mode=='play')helpLine();radioStep(dt);
   if(note>0&&(note-=dt)<=0)$('note').classList.remove('on');if(flash>0&&(flash-=dt)<=0)$('flash').style.opacity=0;
   if(G.lockOn>0){beepT-=dt;if(beepT<=0){play('beep');beepT=.42-.32*G.lockOn}}else if(H.fuel<24&&H.st=='fly'){beepT-=dt;if(beepT<=0){play('low');beepT=1.6}}
   mood(mode=='end'?0:G.danger*.95,H.st=='dead'?.05:H.st=='landed'?.2:.3,.92+(H.sp||0)*.0007);
