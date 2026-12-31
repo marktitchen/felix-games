@@ -5,6 +5,7 @@
 //   Feedback answers are only a link: Google shows them to nobody but the form's owner.
 // Mum's strip opens Null Citizen's page straight away, with no feedback part (Mark's ask, 2026-12-30): mum:1 puts a game there.
 // Tomorrow Called is already first among Mum's games.
+// Kestrel plays in the app, full screen, and is also first in Dad's own list of games (ONLY in build.py). Mark chose to have it public with no code (2026-12-31).
 // To give a game a form: fill in answers and form. To add a game: one more entry in LIST and its pictures in this folder.
 // Tomorrow Called plays in the app: it is Mum's game (ONLY in build.py), marked side:'dad' so it opens from here too, with Dad's own saves.
 {
@@ -25,6 +26,10 @@ const LIST=[
   line:'The lift is dead, so you’re flying in.',about:'Fly a battered ship through 12 caves, watch your fuel, and find the recordings an earlier crew left behind.',
   link:'https://claude.ai/artifact/XGeS8dNP5pfCTApdhNhxiG',note:'Opens your private copy in Claude, so it needs the internet and your sign-in.',
   shots:[['ag-1.webp','The ship hovers between mossy rocks and floating mines in a flooded green cavern.'],['ag-2.webp','The ship flies under hanging icicles in a frozen cave.']]},
+ {id:'ks',name:'Kestrel',title:'name',pic:'kestrel.webp',alt:'Kestrel. An orange helicopter sits on the deck of a rescue ship stranded on a dried-up sea.',
+  line:'Somebody is stealing the sea.',about:'Fly a rescue helicopter through four chapters: a dried-up sea, a drowned town, a frozen station and the red planet.',
+  play:'kestrel',note:'Fills the whole screen, and works without the internet.',
+  shots:[['ks-1.webp','The helicopter on its ship at night in the rain over a flooded town.'],['ks-2.webp','A four-rotor craft on its landing deck on the red planet.']]},
 ];
 const out=(url,text,cls,extra='')=>`<a class="${cls}" href="${url}" target="_blank" rel="noopener"${extra}>${text}</a>`;
 const tri='<svg viewBox="0 0 18 20" aria-hidden="true"><path d="M0 0l18 10L0 20z"/></svg>';
@@ -37,7 +42,7 @@ document.getElementById('show').before(strip);
 const box=document.createElement('div');box.id='nl';box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','Northlamp Games');document.body.append(box);
 let at=null,back=null;
 const top=t=>`<button class="nlback" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg>${t}</button>`;
-const art=g=>`<img src="${here+g.pic}" alt="${g.alt}">`+(g.title=='text'?`<b class="nc" aria-hidden="true">Null<br>Citizen</b>`:'');
+const art=g=>`<img src="${here+g.pic}" alt="${g.alt}">`+(g.title=='text'?`<b class="nc" aria-hidden="true">Null<br>Citizen</b>`:g.title=='name'?`<b class="nm" aria-hidden="true">${g.name}</b>`:'');
 const studio=()=>`${top('Home')}<h2><img class="logo" src="${here}logo.webp" alt="Northlamp Games"></h2><div class="two">${LIST.map(g=>`<button type="button" data-g="${g.id}" aria-label="${g.name}"><span class="art">${art(g)}</span></button>`).join('')}</div>`;
 const page=g=>`${top(mum()?'Home':'Northlamp Games')}<div class="art">${art(g)}</div><div class="cols"><div><h2>${g.name}</h2><p class="line">${g.line}</p><p>${g.about}</p>
 ${g.play?`<button type="button" class="nlgo" data-run="${g.play}">${tri}Play</button>`:out(g.link,tri+'Play','nlgo')}<p class="small">${mum()&&g.mumNote||g.note}</p></div>

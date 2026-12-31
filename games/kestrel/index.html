@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- phone-gate: landscape (made by phone-gate/add.py, change it there) -->
+<style>
+#pgate{position:fixed;inset:0;z-index:2147483647;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4vmin;padding:20px;box-sizing:border-box;background:#0b0a1f;color:#eef0ff;font:600 18px/1.35 system-ui,sans-serif;text-align:center;touch-action:none;-webkit-user-select:none;user-select:none}
+#pgate.pgon{display:flex}
+#pgate>svg{width:min(62vmin,300px);height:auto;flex:none;overflow:visible}
+#pgate .pgph{transform-box:fill-box;transform-origin:center;animation:pgturn 3.6s infinite ease-in-out}
+#pgate .pgok{animation:pgok 3.6s infinite}
+#pgate .pgno{animation:pgno 3.6s infinite}
+#pgate p{margin:0;max-width:22em}
+#pgate small{display:none;font-size:15px;font-weight:500;color:#b9b4ee}
+#pgate button{display:none;align-items:center;gap:12px;min-height:56px;margin:0;padding:8px 20px;border:2px solid #7c5cff;border-radius:16px;background:#1a1850;color:#eef0ff;font:600 15px/1.25 system-ui,sans-serif;text-align:left}
+#pgate button svg{width:34px;height:34px;flex:none;fill:none;stroke:#ffc928}
+#pgate.pglate small,#pgate.pglate.pgapp button{display:flex}#pgate.pglate.pgapp small{display:none}
+@media(orientation:landscape){#pgate{gap:10px}#pgate>svg{width:min(48vh,240px)}}
+@keyframes pgturn{0%,22%{transform:rotate(var(--a))}50%,100%{transform:rotate(var(--b))}}
+@keyframes pgok{0%,48%{opacity:0}56%,100%{opacity:1}}
+@keyframes pgno{0%,24%{opacity:1}36%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#pgate .pgph{animation:none;transform:rotate(var(--b))}#pgate .pgok{animation:none}#pgate .pgno{display:none}}
+</style>
+<script>
+// Phones only: this game is played landscape, so any other way up it is covered and paused until the phone is turned. Tablets and computers never see this.
+{const WAY='landscape',root=document.documentElement,wide=matchMedia('(orientation:landscape)');
+const phone=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
+if(phone){
+ let shut=false,late=0,box=null;
+ const native=Object.getOwnPropertyDescriptor(Document.prototype,'hidden');
+ // every game already pauses and goes quiet when the page is hidden, so a covered game says it is hidden
+ Object.defineProperty(document,'hidden',{configurable:true,get:()=>shut||native.get.call(document)});
+ const build=()=>{box=document.createElement('div');box.id='pgate';box.setAttribute('role','dialog');box.setAttribute('aria-label','Turn your phone');
+  const side=WAY=='landscape';box.style.cssText=side?'--a:0deg;--b:-90deg':'--a:-90deg;--b:0deg';
+  // the picture inside the phone stands the right way up once the phone has turned
+  box.innerHTML=`<svg viewBox="0 0 300 300" aria-hidden="true"><g class="pgph"><rect x="84" y="28" width="132" height="244" rx="24" fill="#17143a" stroke="#eef0ff" stroke-width="8"/><rect x="132" y="40" width="36" height="9" rx="4.500" fill="#eef0ff"/><rect x="98" y="60" width="104" height="184" rx="8" fill="#2a2478"/><g transform="rotate(${side?90:0} 150 152)"><g class="pgok"><circle cx="150" cy="152" r="40" fill="#8250ff"/><path d="M138 131v42l36-21z" fill="#fff"/></g></g><g class="pgno" stroke="#ff5a7a" stroke-width="14" stroke-linecap="round"><path d="M126 128l48 48M174 128l-48 48"/></g></g><g fill="none" stroke="#ffc928" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="${side?'M70 24A150 150 0 0 0 8 92M4 60l4 34 32-10':'M230 24a150 150 0 0 1 62 68M260 84l32 10 4-34'}"/></g></svg><p>${side?'Turn your phone sideways to play':'Hold your phone upright to play'}</p><button><svg viewBox="0 0 24 24" fill="none" stroke="#ffc928" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11a7 7 0 1 1 2 6M5 11l-2-3M5 11l3-2"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10 11V9.500a2 2 0 0 1 4 0V11"/></svg><span>Turned it, but the screen stayed put?<br>Tap here</span></button><small>Screen not turning? Switch off the rotation lock.</small>`;
+  root.append(box)};
+ const check=()=>{const w=wide.matches,bad=WAY=='landscape'?!w:w;if(bad==shut)return;
+  if(!box)build();
+  shut=bad;box.classList.toggle('pgon',bad);box.classList.remove('pglate');clearTimeout(late);
+  if(bad)late=setTimeout(()=>{box.classList.toggle('pgapp',!!self.IN_APP&&parent!==self);box.classList.add('pglate')},4500);
+  document.dispatchEvent(new Event('visibilitychange'));
+  if(!bad){const r=()=>dispatchEvent(new Event('resize'));r();setTimeout(r,120);setTimeout(r,450)}};
+ // nothing reaches the game underneath
+ for(const n of['pointerdown','pointerup','pointermove','pointercancel','touchstart','touchmove','touchend','mousedown','mouseup','mousemove','click','keydown','keyup'])addEventListener(n,e=>{if(!shut||!e.isTrusted)return;
+  e.stopImmediatePropagation();if(n=='touchmove')e.preventDefault();
+  if(n=='click'&&e.target.closest?.('#pgate button'))parent.postMessage('app:sideways',location.origin)},{capture:true,passive:false});
+ check();wide.addEventListener('change',check);addEventListener('resize',check);addEventListener('pageshow',check);
+ try{screen.orientation.lock(WAY).catch(()=>{})}catch(e){}      // Android only; iPhones don't allow it
+}}
+</script>
+<!-- /phone-gate -->
+<title>Kestrel</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="style.css">
+<meta name="robots" content="noindex">
+<style>html,body{overscroll-behavior:none}a[href="#app-home"]{display:none!important}</style>
+<script>
+// Mum and Dad save under their own names; Felix's saves keep the plain ones. See family.js
+{const p=new URLSearchParams(location.search).get('p');if(p=='mum'||p=='dad')for(const[P,fs]of[[Storage.prototype,['getItem','setItem','removeItem']],[IDBFactory.prototype,['open','deleteDatabase']]])
+ for(const f of fs){const o=P[f];P[f]=function(k,...a){return o.call(this,p+':'+k,...a)}}}
+// Praise uses the name of whoever is playing: NAMED swaps in the clips recorded for Mum and Dad (see names() in build.py).
+self.PLAYER={mum:'Mum',dad:'Dad'}[new URLSearchParams(location.search).get('p')]||'Felix';
+self.NAMED=c=>{for(const k of Object.keys(c)){const n=c[k+'~'+PLAYER.toLowerCase()];if(n)c[k]=n}return c};
+self.IN_APP=1;      // the phone-gate offers "draw it sideways" only here, where shell.js can do it
+// The app has its own home button above every game, so the games' own "All games" links are hidden.
+// Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
+{const all=[];for(const k of['AudioContext','webkitAudioContext']){const A=self[k];if(A)self[k]=class extends A{constructor(...a){let g=null;try{g=parent!==self&&parent.giveSound?.()}catch(e){}if(g){all.push(g);return g}super(...a);all.push(this)}}}
+addEventListener('pagehide',()=>{for(const a of all)try{a.close().catch(()=>{})}catch(e){}try{speechSynthesis.cancel()}catch(e){}for(const m of document.querySelectorAll('audio,video'))m.pause()});
+// While the how-to-play film runs over a game (howto/howto.js), the game's sound stops, and then carries on.
+let hushed=[];addEventListener('app:hush',()=>{hushed=all.filter(a=>a.state=='running');for(const a of hushed)a.suspend().catch(()=>{})});addEventListener('app:unhush',()=>{for(const a of hushed)a.resume().catch(()=>{});hushed=[]})}
+// iPhone and iPad allow sound only after a tap, and the tap that opened the game was outside this frame. So shell.js starts
+// a sound player on that tap and hands it over here, and the game's music plays at once instead of after one more tap.
+addEventListener('DOMContentLoaded',()=>{let n=0;const go=()=>{let r=0;try{r=parent!==self&&parent.soundReady?.()}catch(e){}if(r)dispatchEvent(new Event('app:sound'));else if(n++<60)setTimeout(go,50)};go()});
+// Inside the app, "All games" and links to other games go back through the app instead of opening a web page.
+document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#app-"]');if(!a)return;e.preventDefault();
+ if(parent===self)location.href='../../';else parent.postMessage(a.hash.slice(1).replace(/^app-play-/,'app:play:').replace(/^app-home$/,'app:home'),location.origin)},true);
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+</script>
+<script>
+if(parent!==self){const edge=()=>{const e=parent.edges();for(const k in e)document.documentElement.style.setProperty('--e'+k,e[k]+'px')};edge();addEventListener('resize',()=>{edge();setTimeout(edge,400)});
+addEventListener('DOMContentLoaded',()=>{const tell=()=>parent.postMessage(document.body.dataset.mode=='play'?'app:flying':'app:resting',location.origin);new MutationObserver(tell).observe(document.body,{attributes:true,attributeFilter:['data-mode']});tell()})}
+</script>
+</head>
+<body data-mode="title">
+<canvas id="view" aria-label="The game"></canvas>
+<div id="flash"></div>
+<div id="hud" aria-hidden="true">
+ <div class="l"><p id="hfuel">FUEL <b id="fuel">100</b></p><p id="harm">ARMOUR <b id="arm">600</b></p></div>
+ <div class="m"><button id="map" aria-label="Map and pause"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>MAP</button><p id="goal"></p></div>
+ <div class="r"><p id="hrk">ROCKETS <b id="rk">24</b></p><p id="hgun">BULLETS <b id="gun">900</b></p></div>
+ <div class="b"><p>HOME <b id="saved">0/8</b></p><p>ON BOARD <b id="seats">0/6</b></p><p class="lv"><svg viewBox="0 0 24 12"><path d="M2 1h18M11 1v3M6 4h9l4 4H8L6 6H1V3zM7 11h11"/></svg><b id="lives">×3</b></p></div>
+</div>
+<canvas id="mini" width="300" height="180" aria-hidden="true"></canvas>
+<div id="note" role="status"></div>
+<div id="radio"><i><u></u><u></u><u></u></i><p><b>Heron</b><span id="words"></span></p></div>
+<div id="help"></div>
+<div id="stick"><div id="nub"></div></div>
+<div id="brk" class="btn"><svg viewBox="0 0 32 32"><path d="M20 4c5-2 8-1 8-1s1 3-1 8L15 23l-6-6zM9 17l-5 1 4-6 5-1M15 23l-1 5 6-4 1-5M7 25l-3 3"/></svg><span>ROCKET</span></div>
+<div id="bgun" class="btn"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="9"/><path d="M16 2v8M16 22v8M2 16h8M22 16h8"/></svg><span>GUN</span></div>
+
+<section class="card" id="title">
+ <div class="tt"><p class="np">Northlamp Games presents</p><h1>Kestrel</h1><div id="chs" role="group" aria-label="Chapter"><button data-n="1"><b>1</b><i></i></button><button data-n="2"><b>2</b><i></i></button><button data-n="3"><b>3</b><i></i></button><button data-n="4"><b>4</b><i></i></button></div><h2 id="cname">Salt Sea</h2>
+ <p class="story" id="story"></p><p class="craft" id="craft"></p>
+ <div class="row"><button class="go" id="go" disabled>Loading</button><div class="seg" role="group" aria-label="Difficulty"><button data-easy="0">Normal</button><button data-easy="1">Easier</button></div></div>
+ <p class="keys">Arrows fly, Space gun, X rocket, M map</p><p class="keys" id="best"></p></div>
+</section>
+<section class="card" id="pause" hidden><div class="box scroll">
+ <div class="mapw"><canvas id="mapc" width="960" height="576"></canvas><p class="lg"><i style="background:#ff5a3c;transform:rotate(45deg)"></i>Targets<i style="background:#ff2424"></i>Enemies<i style="background:#5fe3ff"></i>People<i style="background:#ff9a3d"></i>Fuel<i style="background:#7d8f4a"></i>Ammo and repairs</p></div>
+ <div class="side"><h3>Paused</h3><ul id="jobs"></ul>
+ <button class="go" id="back">Carry on</button><div class="two"><button id="restart">Start again</button><button id="home">Title</button></div>
+ <label>Music<input id="vmusic" type="range" min="0" max="100"></label><label>Sounds<input id="vfx" type="range" min="0" max="100"></label></div></div>
+</section>
+<section class="card" id="end" hidden><div class="box e"><h3 id="eh"></h3><p id="ep"></p><div id="estats"></div><p id="estory"></p><div class="two"><button class="go" id="ego"></button><button id="emore" hidden>Fly it again</button><button id="ehome">Title</button></div></div></section>
+<script src="src/art.js"></script><script src="src/lines.js"></script><script src="src/clips.js"></script>
+<script src="src/chapters.js"></script><script src="src/sim.js"></script><script src="src/draw.js"></script><script src="src/sound.js"></script><script src="src/main.js"></script>
+</body>
+</html>

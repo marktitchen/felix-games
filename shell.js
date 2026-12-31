@@ -20,7 +20,7 @@ function play(id,el){
  busy=true;startSound();
  const b=el?.getBoundingClientRect();
  from=b?`inset(${Math.max(0,b.top)}px ${Math.max(0,innerWidth-b.right)}px ${Math.max(0,innerHeight-b.bottom)}px ${Math.max(0,b.left)}px round 28px)`:'inset(40% round 28px)';
- stage.className='';stage.style.cssText=`background:${g.bar};clip-path:${calm?'inset(0)':from}`;
+ stage.className=g.full?'full':'';stage.style.cssText=`background:${g.bar};clip-path:${calm?'inset(0)':from}`;
  stage.innerHTML='';
  const img=new Image;img.src=g.pic;img.alt='';if(g.pixel)img.className='pixel';
  frame=document.createElement('iframe');frame.title=g.name;frame.allow='autoplay; fullscreen';
@@ -36,6 +36,9 @@ function play(id,el){
  const player=()=>f===frame&&soundReady()?sound:null,first=(on,go)=>{try{on()?on().before(id,stage,player).then(go,go):go()}catch(e){go()}};
  first(()=>typeof News=='object'&&News.next(id)?News:null,()=>f===frame&&first(()=>typeof Howto=='object'&&Howto.next(id)?Howto:null,load));
 }
+// How far a full-screen game must keep its words from each edge (the clock, the camera, the bar at the bottom), turned round with it when it is drawn sideways
+window.edges=()=>{const e=document.createElement('i');e.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.append(e);
+ const c=getComputedStyle(e),[t,r,b,l]=['Top','Right','Bottom','Left'].map(k=>parseFloat(c['padding'+k])||0);e.remove();return stage.classList.contains('quarter')?{t:r,r:b,b:l,l:t}:{t,r,b,l}};
 window.play=play;      // play(game id, the element pressed), for the add-ons
 function home(next){
  if(!frame||busy)return;
@@ -47,6 +50,8 @@ function home(next){
 hall.addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(b)play(b.dataset.play,b)});
 addEventListener('message',e=>{if(e.origin!==location.origin||!frame||e.source!==frame.contentWindow)return;
  if(e.data=='app:home')home();
+ // a full: true game fills the whole screen, so the home button shows only while nobody is playing (title, pause, end)
+ else if(e.data=='app:flying'||e.data=='app:resting')stage.classList.toggle('flying',e.data=='app:flying');
  // the phone has been turned but its rotation lock keeps the screen still: draw the game a quarter turn round instead
  else if(e.data=='app:sideways')stage.classList.add('quarter');else if(typeof e.data=='string'&&e.data.startsWith('app:play:'))home(e.data.slice(9))});
 matchMedia('(orientation:landscape)').addEventListener('change',()=>stage.classList.remove('quarter'));
