@@ -43,7 +43,7 @@ function rotor(H,sx,sy){if(C.duct){const c=Math.cos(H.a),s=Math.sin(H.a);for(con
  for(let k=0;k<2;k++){for(let b=0;b<4;b++){const a=H.rot*(H.st=='dead'?.5:1)-k*.22+b*TAU/4,x=Math.cos(a)*R,y=Math.sin(a)*R*KY;g.strokeStyle=C.night?k?'rgba(170,190,210,.25)':'#93a6b8':k?'rgba(50,42,56,.3)':'#2b2630';g.lineWidth=k?2:2;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+x,cy+y);g.stroke();if(!k){g.fillStyle='#e8dcb4';g.fillRect(cx+x*.9-1|0,cy+y*.9-1|0,3,2)}}}
  g.fillStyle='#17131c';g.fillRect(cx-2|0,cy-2|0,5,4);
  const tx=sx-c*48-s*3,ty=sy-s*48*KY-24*KZ;g.strokeStyle='#2b2630';g.lineWidth=1;for(let b=0;b<2;b++){const a=H.rot*1.7+b*Math.PI/2,x=Math.cos(a)*9*Math.abs(c),y=Math.sin(a)*8;g.beginPath();g.moveTo(tx-x,ty-y);g.lineTo(tx+x,ty+y);g.stroke()}}
-const COL={red:'#ff5a3c',man:'#5fe3ff',home:'#ffc13d',fuel:'#ff9a3d'};
+const COL={goal:'#ffd23f',man:'#5fe3ff',home:'#8fe88a',fuel:'#ff9a3d'};
 function draw(G,dt,opt={}){
  const H=G.H,tg=!opt.show&&H.st=='fly'&&H.lock>0?H.tg:null,k=tg?.42:0,lx=opt.show?C.show[0]+30-W*.24:H.x+H.vx*.36+(tg?clamp(tg.x-H.x,-W*.6,W*.6)*k:0),ly=opt.show?C.show[1]*KY+87:H.y*KY-H.z*KZ*.5+H.vy*KY*.32-Hh*.03+(tg?((tg.y-H.y)*KY-(tg.z||0)*KZ)*k:0);
  if(cam.jump){cam.x=lx;cam.y=ly;cam.jump=0}cam.x+=(lx-cam.x)*Math.min(1,3.2*dt);cam.y+=(ly-cam.y)*Math.min(1,3.2*dt);cam.sh=Math.max(0,cam.sh-dt*16);clock+=dt;
@@ -94,7 +94,7 @@ function draw(G,dt,opt={}){
  for(const m of G.missiles){const X=m.x-ox,Y=m.y*KY-m.z*KZ-oy;if((G.t*10|0)%2){g.strokeStyle='#ff3a24';g.lineWidth=2;g.strokeRect((X-9|0)+.5,(Y-9|0)+.5,18,18)}}
  edges(G,opt.top||60,opt.bot||30);
  // arrows to the next jobs
- const placed=[];for(const o of goals(G).o){const X=o.x-ox,Y=o.y*KY-(o.z||20)*KZ-oy,mx=26,top=opt.top||60,bot=opt.bot||30;if(X>mx&&X<W-mx&&Y>top&&Y<Hh-bot){const y=Y-(o.c=='red'?52:o.c=='man'?34:30)+Math.sin(G.t*5)*3|0;tri(X|0,y,Math.PI/2,COL[o.c]);continue}
+ const placed=[];for(const o of goals(G).o){const X=o.x-ox,Y=o.y*KY-(o.z||20)*KZ-oy,mx=26,top=opt.top||60,bot=opt.bot||30;if(X>mx&&X<W-mx&&Y>top&&Y<Hh-bot){const y=Y-(o.c=='goal'?52:o.c=='man'?34:30)+Math.sin(G.t*5)*3|0;tri(X|0,y,Math.PI/2,COL[o.c]);continue}
   const cx=W/2,cy=Hh/2,a=Math.atan2(Y-cy,X-cx),k=Math.min((W/2-mx)/Math.abs(Math.cos(a)||.001),((a<0?cy-top:cy-bot))/Math.abs(Math.sin(a)||.001));let ax=cx+Math.cos(a)*k,ay=cy+Math.sin(a)*k;for(const p of placed)if(hyp(p[0]-ax,p[1]-ay)<24){if(Math.abs(Math.cos(a))>.7)ay+=24;else ax+=26}[ax,ay]=clear(ax,ay,13);placed.push([ax,ay]);tri(ax|0,ay|0,a,COL[o.c],1)}
 }
 function person(G,m){const hang=m.st=='up',i=hang?1:m.run?3+(G.t*7+m.ph|0)%2:m.st=='wait'?1+(G.t*3+m.ph|0)%2:0,d=m.run?dirOf(m.a,8):2;if(C.wet&&m.st=='wait'&&!m.g){const a=ART.V[m.c],k=i*8+d,X=Math.round(m.x-ox),Y=Math.round(m.y*KY-oy+Math.sin(G.t*2+m.ph)*1.5);g.drawImage(pic('move',a[5]),k%a[4]*a[2],a[1]+Math.floor(k/a[4])*a[3],a[2],a[3]*.42|0,X-a[2]/2|0,Y-14,a[2],a[3]*.42|0);g.lineWidth=3;for(const[c,w]of[['#7a1f14',5],['#ff7a2e',3]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.ellipse(X,Y+2,8,4,0,0,TAU);g.stroke()}g.fillStyle='#fff';g.fillRect(X-9,Y+1,3,2);g.fillRect(X+6,Y+1,3,2);return}
@@ -128,25 +128,43 @@ function dart(b,c,n){const X=b.x-ox,Y=b.y*KY-b.z*KZ-oy,x=Math.cos(b.a),y=Math.si
 function tri(x,y,a,c,big){const r=big?10:7;for(const[d,f]of[[3,'#2a1218'],[0,c]]){g.fillStyle=f;g.beginPath();for(const k of[0,2.5,-2.5])g.lineTo(x+Math.cos(a+k)*(r+d),y+Math.sin(a+k)*(r+d));g.closePath();g.fill()}}
 // enemies are everything that can shoot; the big one has its own mark
 const foes=G=>G.en.filter(e=>!STILL.includes(e.k)&&!e.boss);
-// the small live map: all of it, always on
+// what both maps share. Red ground: enemies. Yellow number: the job to do, with the same number as in the list. Blue: people
+const INK='#1a0c14';let zc=null;
+function zones(x,G,k,r,line){const w=x.canvas.width,h=x.canvas.height;zc??=document.createElement('canvas');if(zc.width!=w||zc.height!=h){zc.width=w;zc.height=h}const z=zc.getContext('2d');z.globalCompositeOperation='source-over';z.clearRect(0,0,w,h);
+ const all=(q,c)=>{z.fillStyle=c;z.beginPath();for(const e of foes(G)){const X=e.x*k,Y=e.y*KY*k;z.moveTo(X+q,Y);z.ellipse(X,Y,q,q*.8,0,0,TAU)}z.fill()};if(line){all(r*k+line,'#ff5a48');z.globalCompositeOperation='destination-out';all(r*k,'#000');z.globalCompositeOperation='source-over'}all(r*k,'rgba(255,52,40,.42)');x.drawImage(zc,0,0)}
+function badge(x,X,Y,r,n,on){x.fillStyle=INK;x.beginPath();x.arc(X,Y,r*1.2,0,TAU);x.fill();x.fillStyle=on?COL.goal:'#6d5360';x.beginPath();x.arc(X,Y,r,0,TAU);x.fill();x.fillStyle=on?INK:'#fff3dc';x.font=`${r*1.7}px JB,monospace`;x.textAlign='center';x.textBaseline='middle';x.fillText(n,X,Y+r*.06)}
+function craft(x,X,Y,a,r){x.save();x.translate(X,Y);x.rotate(Math.atan2(Math.sin(a)*KY,Math.cos(a)));x.beginPath();x.moveTo(r,0);x.lineTo(-r*.7,r*.7);x.lineTo(-r*.3,0);x.lineTo(-r*.7,-r*.7);x.closePath();x.lineWidth=r*.4;x.lineJoin='round';x.strokeStyle=INK;x.stroke();x.fillStyle='#fff';x.fill();x.restore()}
+function house(x,X,Y,r){for(const[q,c]of[[r*1.35,INK],[r,COL.home]]){x.fillStyle=c;x.beginPath();x.moveTo(X,Y-q*1.1);x.lineTo(X+q*1.1,Y);x.lineTo(X+q*.75,Y);x.lineTo(X+q*.75,Y+q*.9);x.lineTo(X-q*.75,Y+q*.9);x.lineTo(X-q*.75,Y);x.lineTo(X-q*1.1,Y);x.closePath();x.fill()}}
+// the small live map, always on: only the next job, the people, where the enemies are, home and you
 const mini=document.getElementById('mini'),mx=mini.getContext('2d');let miniT=0;
-function drawMini(G,dt){if((miniT-=dt)>0)return;miniT=.1;const x=mx,w=mini.width,h=mini.height,k=w/WORLD,H=G.H,blink=(clock*3|0)%2;x.globalAlpha=1;x.clearRect(0,0,w,h);x.fillStyle='rgba(26,12,20,.8)';x.fillRect(0,0,w,h);
- x.fillStyle='rgba(255,243,220,.10)';x.fillRect(ox*k,oy*k,W*k,Hh*k);x.strokeStyle='rgba(255,243,220,.6)';x.lineWidth=1.5;x.strokeRect(ox*k,oy*k,W*k,Hh*k);
- const at=(e,f)=>f(e.x*k,e.y*KY*k),sqr=(X,Y,r,c)=>{x.fillStyle='#1a0c14';x.fillRect(X-r-1.5,Y-r-1.5,r*2+3,r*2+3);x.fillStyle=c;x.fillRect(X-r,Y-r,r*2,r*2)},dia=(X,Y,r,c)=>{for(const[q,f]of[[r+2,'#1a0c14'],[r,c]]){x.fillStyle=f;x.beginPath();x.moveTo(X,Y-q);x.lineTo(X+q,Y);x.lineTo(X,Y+q);x.lineTo(X-q,Y);x.fill()}};
- at(PAD,(X,Y)=>sqr(X,Y,5,COL.home));for(const m of G.men)if(m.st=='wait')at(m,(X,Y)=>sqr(X,Y,3.2,COL.man));
- for(const e of foes(G))at(e,(X,Y)=>sqr(X,Y,3.2,'#ff3b2f'));for(const e of G.en)if(C.jobs.some(j=>j[0]==e.k))at(e,(X,Y)=>dia(X,Y,8,'#ff7a4c'));
- if(G.boss&&!G.boss.dead)at(G.boss,(X,Y)=>dia(X,Y,13,blink?'#fff':'#ff3b2f'));
- x.save();x.translate(H.x*k,H.y*KY*k);x.rotate(Math.atan2(Math.sin(H.a)*KY,Math.cos(H.a)));x.beginPath();x.moveTo(11,0);x.lineTo(-7,7);x.lineTo(-3,0);x.lineTo(-7,-7);x.closePath();x.lineWidth=4;x.strokeStyle='#1a0c14';x.stroke();x.fillStyle='#fff';x.fill();x.restore()}
+function drawMini(G,dt){if((miniT-=dt)>0)return;miniT=.1;const x=mx,w=mini.width,h=mini.height,k=w/WORLD,H=G.H,q=goals(G),beat=Math.sin(clock*5)*.5+.5;x.globalAlpha=1;x.clearRect(0,0,w,h);x.fillStyle='rgba(26,12,20,.82)';x.fillRect(0,0,w,h);zones(x,G,k,170,0);
+ house(x,PAD.x*k,PAD.y*KY*k,8);const men=q.at==C.jobs.length+1;for(const m of G.men)if(m.st=='wait'){const X=m.x*k,Y=m.y*KY*k,r=men?6+beat*2:5;x.fillStyle=INK;x.beginPath();x.arc(X,Y,r+2,0,TAU);x.fill();x.fillStyle=COL.man;x.beginPath();x.arc(X,Y,r,0,TAU);x.fill()}
+ const t=G.boss&&!G.boss.dead?G.boss:q.near;if(t&&!men&&q.at){const X=clamp(t.x*k,16,w-16),Y=clamp(t.y*KY*k,16,h-16);x.strokeStyle=COL.goal;x.lineWidth=2.5;x.globalAlpha=1-beat*.8;x.beginPath();x.arc(X,Y,15+beat*9,0,TAU);x.stroke();x.globalAlpha=1;badge(x,X,Y,12,q.at,1)}
+ craft(x,H.x*k,H.y*KY*k,H.a,12)}
 // nothing at the edge may hide behind the small map
 let miniR=0,miniB=0;const clear=(x,y,r)=>x>miniR+r||y>miniB+r?[x,y]:x-0<miniR*.5?[x,miniB+r+2|0]:[miniR+r+2|0,y];
 // red marks at the edge for enemies close by but out of sight
 function edges(G,top,bot){const H=G.H;if(H.st!='fly')return;const L=foes(G).map(e=>[hyp(e.x-H.x,e.y-H.y),e]).filter(q=>q[0]<620).sort((a,b)=>a[0]-b[0]);let n=0;
  for(const[d,e]of L){const X=e.x-ox,Y=e.y*KY-(e.z||0)*KZ-10-oy;if(X>4&&X<W-4&&Y>4&&Y<Hh-4)continue;if(n++>4)break;const cx=W/2,cy=Hh/2,a=Math.atan2(Y-cy,X-cx),k=Math.min((W/2-9)/Math.abs(Math.cos(a)||.001),((a<0?cy-top:cy-bot)+12)/Math.abs(Math.sin(a)||.001));let x=cx+Math.cos(a)*k|0,y=cy+Math.sin(a)*k|0;const r=d<440?4:3;
   [x,y]=clear(x,y,r+3);g.fillStyle='#2a1218';g.fillRect(x-r-2,y-r-2,r*2+4,r*2+4);g.fillStyle=d<440&&(clock*6|0)%2?'#fff':'#ff3b2f';g.fillRect(x-r,y-r,r*2,r*2)}}
-// the map on the pause card
-function drawMap(c,G){const x=c.getContext('2d'),w=c.width,h=c.height,k=w/WORLD;x.imageSmoothingEnabled=false;x.fillStyle={salt:'#d9c1bf',sea:'#1c3a5e',snow:'#dbe8f2',mars:'#a5492f'}[C.ground];x.fillRect(0,0,w,h);for(const b of BED){const f=ART.F[b[0]];x.drawImage(FX(b[0]),f[0],f[1],f[2],f[3],(b[1]-f[2]/2)*k,(b[2]-f[3]/2)*k,f[2]*k,f[3]*k)}
- const put=(n,X,Y,s=1.5)=>{const a=ART.S[n],q=k*s;x.drawImage(pic('land',a[5]),a[0],a[1],a[2],a[3],X*k-a[2]*q/2,Y*KY*k-(a[3]-FOOT[n])*q,a[2]*q,a[3]*q)};x.imageSmoothingEnabled=true;
- for(const[n,X,Y]of SCENE)if(!['buoy','w_buoy','spire','rocks','ice'].includes(n))put(n,X,Y,C.n==2?1:1.2);if(C.boss.at)put(C.boss.spr,...C.boss.at,1.3);put(C.base,BASE.x,BASE.y,1.3);
- const dot=(X,Y,c,s='o',r=7)=>{x.lineWidth=3;x.strokeStyle='#2a1218';x.fillStyle=c;x.beginPath();const a=X*k,b=Y*KY*k;if(s=='o')x.arc(a,b,r,0,TAU);else if(s=='x'){x.moveTo(a,b-r-2);x.lineTo(a+r+2,b);x.lineTo(a,b+r+2);x.lineTo(a-r-2,b);x.closePath()}else x.rect(a-r+2,b-r+2,2*r-4,2*r-4);x.stroke();x.fill()};
- for(const i of G.items)dot(i.x,i.y,i.k=='drum'?'#ff9a3d':'#7d8f4a','s',6);for(const e of foes(G))dot(e.x,e.y,'#ff2424','s',5.5);for(const e of G.en)if(C.jobs.some(j=>j[0]==e.k))dot(e.x,e.y,'#ff5a3c','x',9);if(G.boss&&!G.boss.dead)dot(G.boss.x,G.boss.y,'#ff5a3c','x',14);
- for(const m of G.men)if(m.st=='wait')dot(m.x,m.y,'#5fe3ff','o',5);const H=G.H;x.save();x.translate(H.x*k,H.y*KY*k);x.rotate(Math.atan2(Math.sin(H.a)*KY,Math.cos(H.a)));x.fillStyle='#fff';x.strokeStyle='#2a1218';x.lineWidth=3;x.beginPath();x.moveTo(15,0);x.lineTo(-10,9);x.lineTo(-5,0);x.lineTo(-10,-9);x.closePath();x.stroke();x.fill();x.restore()}
+// the map on the pause card. Sizes are in screen pixels (u), so the words read the same on a phone and a big screen
+function drawMap(c,G){const x=c.getContext('2d'),w=c.width,h=c.height,k=w/WORLD,u=w/Math.max(200,Math.min(c.clientWidth||w,(c.clientHeight||h)/KY)),H=G.H,q=goals(G),S=steps(G);
+ x.globalAlpha=1;x.fillStyle={salt:'#6b5a63',sea:'#17324e',snow:'#50677c',mars:'#4a2f33'}[C.ground];x.fillRect(0,0,w,h);x.imageSmoothingEnabled=true;x.globalAlpha=.16;for(const b of BED){const f=ART.F[b[0]];x.drawImage(FX(b[0]),f[0],f[1],f[2],f[3],(b[1]-f[2]/2)*k,(b[2]-f[3]/2)*k,f[2]*k,f[3]*k)}x.globalAlpha=1;
+ zones(x,G,k,190,1.5*u);
+ const used=[],hits=(a,b)=>a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3],hold=(X,Y,r)=>used.push([X-r,Y-r,r*2,r*2]);
+ // a word beside its mark: under it, or over, right or left if something is there already
+ const word=(t,X,Y,r,bg,fg,z=15)=>{x.font=`${z*u}px J,monospace`;const W=x.measureText(t).width+10*u,T=(z+5)*u;let b=null;for(const[a,d]of[[X-W/2,Y+r],[X-W/2,Y-r-T],[X+r,Y-T/2],[X-r-W,Y-T/2]]){const o=[clamp(a,2*u,w-W-2*u),clamp(d,2*u,h-T-2*u),W,T];b??=o;if(!used.some(p=>hits(o,p))){b=o;break}}used.push(b);x.fillStyle=bg;x.fillRect(...b);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.fillText(t,b[0]+W/2,b[1]+T/2+u*.5)};
+ const L=[],hx=H.x*k,hy=H.y*KY*k,px=PAD.x*k,py=PAD.y*KY*k,out=H.st!='landed';
+ for(const e of G.en){const i=C.jobs.findIndex(j=>j[0]==e.k);if(i>=0)L.push([e.x*k,e.y*KY*k,i+1,q.at==i+1,e===q.near,C.short[e.k]])}
+ if(G.boss&&!G.boss.dead)L.push([clamp(G.boss.x*k,24*u,w-24*u),clamp(G.boss.y*KY*k,24*u,h-24*u),C.jobs.length+2,1,1,C.boss.name.replace(/^the (.)/,(m,a)=>a.toUpperCase())]);L.sort((a,b)=>b[4]-a[4]||b[3]-a[3]);
+ // people standing together are one mark with how many there are
+ const P=[];for(const m of G.men)if(m.st=='wait'){const p=P.find(p=>hyp(p[0]/p[2]-m.x,p[1]/p[2]-m.y)<260);if(p){p[0]+=m.x;p[1]+=m.y;p[2]++}else P.push([m.x,m.y,1])}
+ for(const l of L)hold(l[0],l[1],(l[4]?19:13)*u);for(const p of P)hold(p[0]/p[2]*k,p[1]/p[2]*KY*k,10*u);hold(px,py,11*u);if(out)hold(hx,hy,12*u);
+ // fuel and ammo only when they are needed: the nearest one that isn't under another mark
+ const need=[];for(const[t,n,f]of[H.fuel<50&&['drum','Fuel','#ff9a3d'],(H.rk<8||H.gun<250||H.arm<250)&&['crate','Ammo','#c3e06a']].filter(Boolean)){const i=G.items.filter(i=>i.k==t).sort((a,b)=>hyp(a.x-H.x,a.y-H.y)-hyp(b.x-H.x,b.y-H.y)).find(i=>!used.some(p=>hits([i.x*k-7*u,i.y*KY*k-7*u,14*u,14*u],p)));if(i){need.push([n,i.x*k,i.y*KY*k,f]);hold(i.x*k,i.y*KY*k,7*u)}}
+ for(const[,X,Y,f]of need){x.fillStyle=INK;x.fillRect(X-7*u,Y-7*u,14*u,14*u);x.fillStyle=f;x.fillRect(X-5*u,Y-5*u,10*u,10*u)}
+ house(x,px,py,10*u);
+ for(const[a,b,n]of P){const X=a/n*k,Y=b/n*KY*k,r=5*u,W=(n>1?28:16)*u;x.fillStyle=INK;x.fillRect(X-W/2-2*u,Y-12*u,W+4*u,24*u);x.fillStyle=COL.man;x.fillRect(X-W/2,Y-10*u,W,20*u);x.fillStyle=INK;const i=X-(n>1?6*u:0);x.beginPath();x.arc(i,Y-4.5*u,3.2*u,0,TAU);x.fill();x.fillRect(i-4*u,Y-.5*u,8*u,7.5*u);if(n>1){x.font=`${17*u}px JB,monospace`;x.textAlign='center';x.textBaseline='middle';x.fillText(n,X+7*u,Y+u*.5)}}
+ for(const[X,Y,n,on,top]of[...L].reverse()){if(top){x.strokeStyle=COL.goal;x.lineWidth=2.5*u;x.beginPath();x.arc(X,Y,20*u,0,TAU);x.stroke()}badge(x,X,Y,(top?13.5:10)*u,n,on)}
+ for(const l of L)if(l[4])word('Next: '+l[5],l[0],l[1],23*u,COL.goal,INK,17);if(out){craft(x,hx,hy,H.a,13*u);word('You',hx,hy,13*u,INK,'#fff')}word(out?'Home':'You are home',px,py,12*u,INK,COL.home);for(const l of L)if(!l[4])word(l[5],l[0],l[1],13*u,'rgba(26,12,20,.78)','#fff3dc',14);for(const[n,X,Y,f]of need)word(n,X,Y,8*u,INK,f,14)
+}

@@ -1,5 +1,5 @@
 // The four chapters: where everything stands, what it looks like and how the weather behaves. Rules are in sim.js.
-// jobs: [kind, how many, line on the pause card, what to say at the top (first one, later ones)]
+// short: names on the map. jobs, in the order the game asks for them: [kind, how many, line on the pause card, what to say at the top (first one, later ones)]
 const seeded=s=>()=>(s=s*16807%2147483647)/2147483647;
 const SOLID={cargo:120,boat:46,tug:46,bow:46,whale:60,flat:74,church:66,house:62,road:96,trawler:58,w_boat:50,w_tug:48,w_buoy:26,w_cargo:120,rig:70,station:72,ship:110,berg:52,boxes:50,habitat:78,shuttle:84,mesa:66,crystal:42,plant:70,factory:80};
 const HERON={dx:74,dy:-122,z:48,r:62};
@@ -14,6 +14,7 @@ const CHAPTERS={
 1:{n:1,name:'Salt Sea',story:'The sea has dried up and raiders rule the salt. Eight of your crew are stranded out there. Fly out and bring them home.',craft:'Orange rescue helicopter. Carries 6.',place:'on the salt',home:'the Heron',
  ground:'salt',fly:64,base:'base',BASE:{x:620,y:3250},PAD:HERON,heli:'heli',boom4:0,dust:'dust',gold:390,show:[820,980,0],
  skin:{radar:'radar',depot:'depot',jail:'jail',tower:'tower',garage:'garage',tents:'tents',ring:'ring',gun:'gun',buggy:'buggy',bgun:'bgun',sam:'truck',rack:'rack',man:'raider'},wreck:{depot:'depotX',radar:'radarX',jail:'jailX',garage:'rubble',small:'scrap'},
+ short:{radar:'Radar',depot:'Fuel depot',jail:'Jail'},
  jobs:[['radar',2,'Destroy both radars','Destroy the first radar truck','Destroy the last radar truck'],['depot',1,'Destroy the fuel depot','Destroy the fuel depot'],['jail',1,'Break open the jail','Break open the jail']],
  spawn:{k:'buggy',at:[2430,2090],home:[2300,2300],needs:'depot',max:6,every:26},
  boss:{name:'the Breaker',spr:'boss',from:[3700,290],stop:930,v:23,ve:17,deck:46,guns:[[160,129],[200,99],[241,65]],head:[108,78],weak:'the bridge',lost:'The Breaker reached the Heron',tip:'Take out its three guns first, then hit the bridge.',retry:'Try the Breaker again'},
@@ -32,6 +33,7 @@ const CHAPTERS={
 2:{n:2,name:'Drowned Town',story:'The rain came back all at once and the town went under. Ten people are up on the rooftops, looters are circling, and the lightning is close.',craft:'Grey storm helicopter with a searchlight. Carries 8.',place:'in the town',home:'the Heron',
  ground:'sea',wet:1,night:.58,weather:'storm',fly:92,base:'w_base',BASE:{x:560,y:2400},PAD:HERON,heli:'heli2',dust:'dust2',gold:420,show:[1150,760,50],max:{arm:700,seats:8},
  skin:{radar:'raft',depot:'barge',jail:'shed',tower:'tower',garage:'rig',tents:'tents',ring:'wring',gun:'gun',buggy:'speed',bgun:'bgun',sam:'mboat',rack:'rack',man:'raider'},wreck:{depot:'bargeX',radar:'raftX',jail:'shedX',garage:'rigX',small:'w_scrap'},
+ short:{radar:'Radar raft',depot:'Fuel barge',jail:'Boathouse'},
  jobs:[['radar',2,'Sink both radar rafts','Sink the first radar raft','Sink the last radar raft'],['depot',1,'Sink the fuel barge','Sink the fuel barge'],['jail',1,'Break open the boathouse','Break open the boathouse']],
  buggy:{v:152,idle:70,r:200},samv:20,spawn:{k:'buggy',at:[2520,3260],home:[2300,2900],needs:'depot',max:6,every:24},
  boss:{name:'the salvage ship',spr:'boss2',from:[3000,41],stop:870,v:17.5,ve:13,deck:40,guns:[[192,104],[243,81],[291,58]],head:[85,82],weak:'the bridge',launch:'buggy',lost:'The salvage ship reached the Heron',tip:'Take out its three guns first, then hit the bridge.',retry:'Try the ship again'},
@@ -48,6 +50,7 @@ const CHAPTERS={
 3:{n:3,name:'Frozen Station',story:'An Arctic station is freezing the sea and firing it into space. Eight scientists tried to stop it. Get them out before the next launch.',craft:'Black attack helicopter on skis. More rockets, more bullets.',place:'on the ice',home:'the Heron',
  ground:'snow',weather:'blizzard',fly:66,base:'i_base',BASE:{x:3150,y:3200},PAD:HERON,heli:'heli3',dust:'dust3',gold:420,show:[1650,1800,0],max:{rk:32,gun:1200},
  skin:{radar:'dome',depot:'farm',jail:'boxes',tower:'tower',garage:'hangar',mast:'mast',tents:'tents',ring:'ring3',gun:'gun3',buggy:'cat',bgun:'bgun',sam:'mcat',rack:'rack',man:'white'},wreck:{depot:'farmX',radar:'domeX',jail:'boxesX',garage:'hangarX',mast:'mastX',small:'scrap'},
+ short:{radar:'Radar dome',mast:'Radio mast',depot:'Fuel farm',jail:'Containers'},
  jobs:[['radar',2,'Destroy both radar domes','Destroy the first radar dome','Destroy the last radar dome'],['mast',1,'Bring down the radio mast','Bring down the radio mast'],['depot',1,'Destroy the fuel farm','Destroy the fuel farm'],['jail',1,'Free the locked-up scientists','Break open the locked containers']],
  samv:0,spawn:{k:'drone',at:[1700,1330],home:[1900,1500],needs:'mast',max:5,every:15},
  boss:{type:'launch',name:'the launch',spr:'boss3',at:[760,820],time:150,easy:210,deck:28,guns:[[38,163],[128,212],[196,176],[250,143]],head:[133,110],hz:96,headhp:1500,weak:'the rocket',lost:'The rocket got away',tip:'Destroy the four guns on the launch pad, then hit the rocket before the clock runs out.',retry:'Try the launch again'},
@@ -66,6 +69,7 @@ const CHAPTERS={
 4:{n:4,name:'Red Planet',story:'This is where the water went. Twelve miners are trapped, robots guard the stolen sea, and something enormous is digging.',craft:'Four-fan dropship. Heaviest armour, carries 8.',place:'on the red ground',home:'the ship',
  ground:'mars',weather:'devils',fly:72,base:'base4',BASE:{x:1500,y:3350},PAD:{dx:13,dy:-65,z:56,r:62},heli:'heli4',duct:1,dust:'dust4',gold:450,show:[420,1550,0],max:{arm:850,seats:8,rk:28},push:1.55,plasma:1,
  skin:{radar:'relay',depot:'plant',jail:'pods',tower:'pylon',garage:'factory',tents:'tents',ring:'ring4',gun:'gun4',buggy:'hover',sam:'ring4',rack:'rack4',man:'bot'},wreck:{depot:'plantX',radar:'relayX',jail:'podsX',garage:'factoryX',tower:'pylonX',small:'scrap'},
+ short:{radar:'Relay tower',depot:'Power plant',garage:'Robot factory',jail:'Cargo pods'},
  jobs:[['radar',2,'Destroy both relay towers','Destroy the first relay tower','Destroy the last relay tower'],['depot',1,'Shut down the power plant','Destroy the power plant'],['garage',1,'Destroy the robot factory','Destroy the robot factory'],['jail',1,'Free the miners in the pods','Break open the cargo pods']],
  kind:{man:[16,11,15]},buggy:{v:118,idle:60,r:190},confuse:1,spawn:{k:'walk',at:[1080,1250],home:[1300,1500],needs:'garage',max:5,every:22},
  boss:{name:'the digger',spr:'boss4',from:[3760,1203],stop:1860,v:16,ve:12,deck:44,guns:[[209,73],[259,49],[302,31]],head:[117,66],headhp:2300,weak:'the control tower',wake:'buggy',lost:'The digger reached the ship',tip:'Take out its three guns first, then hit the control tower.',retry:'Try the digger again'},

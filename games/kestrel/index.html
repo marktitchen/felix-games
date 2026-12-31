@@ -88,7 +88,7 @@ addEventListener('DOMContentLoaded',()=>{const tell=()=>parent.postMessage(docum
 <div id="flash"></div>
 <div id="hud" aria-hidden="true">
  <div class="l"><p id="hfuel">FUEL <b id="fuel">100</b></p><p id="harm">ARMOUR <b id="arm">600</b></p></div>
- <div class="m"><button id="map" aria-label="Map and pause"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>MAP</button><p id="goal"></p></div>
+ <div class="m"><button id="map" aria-label="Map and pause"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>MAP</button><p id="goal"><b id="gn"></b><span id="gt"></span></p></div>
  <div class="r"><p id="hrk">ROCKETS <b id="rk">24</b></p><p id="hgun">BULLETS <b id="gun">900</b></p></div>
  <div class="b"><p>HOME <b id="saved">0/8</b></p><p>ON BOARD <b id="seats">0/6</b></p><p class="lv"><svg viewBox="0 0 24 12"><path d="M2 1h18M11 1v3M6 4h9l4 4H8L6 6H1V3zM7 11h11"/></svg><b id="lives">×3</b></p></div>
 </div>
@@ -107,7 +107,7 @@ addEventListener('DOMContentLoaded',()=>{const tell=()=>parent.postMessage(docum
  <p class="keys">Arrows fly, Space gun, X rocket, M map</p><p class="keys" id="best"></p></div>
 </section>
 <section class="card" id="pause" hidden><div class="box scroll">
- <div class="mapw"><canvas id="mapc" width="960" height="576"></canvas><p class="lg"><i style="background:#ff5a3c;transform:rotate(45deg)"></i>Targets<i style="background:#ff2424"></i>Enemies<i style="background:#5fe3ff"></i>People<i style="background:#ff9a3d"></i>Fuel<i style="background:#7d8f4a"></i>Ammo and repairs</p></div>
+ <div class="mapw"><canvas id="mapc" width="1440" height="864"></canvas><p class="lg"><b>1</b>Do this next<i class="z"></i>Enemies<i class="p"></i>People to rescue</p></div>
  <div class="side"><h3>Paused</h3><ul id="jobs"></ul>
  <button class="go" id="back">Carry on</button><div class="two"><button id="restart">Start again</button><button id="home">Title</button></div>
  <label>Music<input id="vmusic" type="range" min="0" max="100"></label><label>Sounds<input id="vfx" type="range" min="0" max="100"></label></div></div>

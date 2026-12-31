@@ -36,7 +36,7 @@ function radioStep(dt){talkT-=dt;if(talkT>0)return;const k=radio.shift();const r
 function tell(t){$('note').textContent=t;$('note').classList.add('on');note=1.9}
 // --- numbers
 const last={};const put=(i,v)=>{if(last[i]!==v){last[i]=v;$(i).textContent=v}};const cls=(i,c,v)=>{const k=i+c;if(last[k]!==v){last[k]=v;$(i).classList.toggle(c,v)}};
-function hud(){const H=G.H,p=n=>String(Math.ceil(n)).padStart(3,'0');put('fuel',p(H.fuel));put('arm',p(H.arm));put('rk',String(H.rk|0).padStart(2,'0'));put('gun',p(H.gun|0));put('saved',G.saved+'/'+G.men.length);put('seats',aboard(G)+'/'+MAX.seats);put('lives','×'+Math.max(0,G.lives));cls('hfuel','low',H.fuel<24);cls('harm','low',H.arm<170);cls('hrk','low',H.rk<1);cls('hgun','low',H.gun<60);put('goal',goals(G).text)}
+function hud(){const H=G.H,p=n=>String(Math.ceil(n)).padStart(3,'0');put('fuel',p(H.fuel));put('arm',p(H.arm));put('rk',String(H.rk|0).padStart(2,'0'));put('gun',p(H.gun|0));put('saved',G.saved+'/'+G.men.length);put('seats',aboard(G)+'/'+MAX.seats);put('lives','×'+Math.max(0,G.lives));cls('hfuel','low',H.fuel<24);cls('harm','low',H.arm<170);cls('hrk','low',H.rk<1);cls('hgun','low',H.gun<60);const q=goals(G);put('gt',q.text);put('gn',q.at||'');cls('gn','man',q.at==C.jobs.length+1)}
 let shownHelp='';
 function helpLine(){const H=G.H;let t='';const touch=document.body.classList.contains('t');
  if(!SAVE.taught||G.help){if(H.st=='landed'&&G.t<30&&!G.saved)t=touch?'Push the stick to take off':'Take off with the arrow keys';else if(G.en.length&&H.tg&&!G.fired&&H.st=='fly')t=touch?'Hold GUN. It aims by itself.':'Hold Space to fire. It aims by itself.';else if(H.st=='fly'&&!H.hook&&!aboard(G)&&!G.saved&&G.men.some(m=>m.st=='wait'&&hyp(m.x-H.x,m.y-H.y)<230))t='Slow down above them and the winch works by itself';else if(H.st=='fly'&&aboard(G)&&!G.saved&&hyp(H.x-PAD.x,H.y-PAD.y)<260)t='Let go over the yellow circle to land'}
@@ -44,7 +44,7 @@ function helpLine(){const H=G.H;let t='';const touch=document.body.classList.con
 // --- cards
 const show=id=>{for(const c of document.querySelectorAll('.card'))c.hidden=c.id!=id;document.body.dataset.mode=id||'play'};
 function begin(){if(!here)return;wake();play('ui');G=newGame();G.easy=SAVE.easy;freshGround();puffs=[];laters=[];radio=[];talkT=0;cam.jump=1;mode='play';paused=false;show('');rest();hear('start');hear('plan');$('radio').classList.remove('on')}
-function pause(){if(mode!='play'||paused)return;paused=true;show('pause');const c=$('mapc');drawMap(c,G);const t=tasks(G),li=(d,x)=>`<li class="${d?'done':''}">${x}</li>`;$('jobs').innerHTML=C.jobs.map(([k,n,l])=>{const d=n-left(G,k);return li(d>=n,l+(n>1?` (${d} of ${n})`:''))}).join('')+li(t.saved==G.men.length,`Bring everyone home (${t.saved} of ${G.men.length})`)+(G.boss?li(t.boss,'Stop '+C.boss.name):'');hush()}
+function pause(){if(mode!='play'||paused)return;paused=true;show('pause');const q=goals(G);$('jobs').innerHTML=steps(G).map((s,i)=>`<li class="${s.got>=s.of?'done':i+1==q.at?'next':''} ${s.k=='men'?'man':''}"><b>${s.got>=s.of?'✓':i+1}</b><span>${s.text}${s.of>1&&s.got<s.of?` (${s.got} of ${s.of})`:''}</span></li>`).join('');drawMap($('mapc'),G);hush()}
 function resume(){if(!paused)return;wake();paused=false;show('');rest();prev=0}
 const mins=s=>`${s/60|0}:${String(s%60|0).padStart(2,'0')}`;
 function finish(w){mode='end';paused=false;for(const m of['gun','rk'])press[m].clear();rest();light();
@@ -75,7 +75,7 @@ function tick(now){requestAnimationFrame(tick);if(document.hidden||!here)return;
  if(mode=='title'){demo.t+=dt;const H=demo.H;H.rot+=dt*30;H.x=C.show[0]+70+Math.sin(demo.t*.35)*22;H.y=C.show[1]+255+Math.sin(demo.t*.5)*14;if(C.weather=='storm'&&(demo.bt-=dt)<0){demo.bt=rnd(9,5);demo.flash=1;play('thunder',.5)}H.a=2.5+Math.sin(demo.t*.4)*.25;H.sp=0;H.vx=H.vy=0;draw(demo,dt,{show:1,calm});mood(.0,.1,1);return}
  if(paused){return}
  if(mode=='play'||mode=='end'){acc+=dt;const inp=mode=='play'?input():{x:0,y:0};let n=0;while(acc>=1/60&&n<4){step(G,1/60,inp);events();acc-=1/60;n++}if(n==4)acc=0;
-  const H=G.H,k=cv.height/innerHeight,sm=innerHeight<520;draw(G,dt,{calm,top:(sm?84:100)*k,bot:(sm?44:60)*k});hud();drawMini(G,dt);if(mode=='play')helpLine();radioStep(dt);
+  const H=G.H,k=cv.height/innerHeight,sm=innerHeight<520;draw(G,dt,{calm,top:(sm?100:120)*k,bot:(sm?44:60)*k});hud();drawMini(G,dt);if(mode=='play')helpLine();radioStep(dt);
   if(note>0&&(note-=dt)<=0)$('note').classList.remove('on');if(flash>0&&(flash-=dt)<=0)$('flash').style.opacity=0;
   if(G.lockOn>0){beepT-=dt;if(beepT<=0){play('beep');beepT=.42-.32*G.lockOn}}else if(H.fuel<24&&H.st=='fly'){beepT-=dt;if(beepT<=0){play('low');beepT=1.6}}
   mood(mode=='end'?0:G.danger*.95,H.st=='dead'?.05:H.st=='landed'?.2:.3,.92+(H.sp||0)*.0007);

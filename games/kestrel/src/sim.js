@@ -156,11 +156,13 @@ function weather(G,dt){const H=G.H,up=H.st=='fly';G.muddle=C.confuse&&!left(G,'r
 }
 // what to do next, for the line at the top and the arrows at the edge of the screen
 function goals(G){const H=G.H,n=(l)=>l.sort((a,b)=>hyp(a.x-H.x,a.y-H.y)-hyp(b.x-H.x,b.y-H.y))[0],o=[];
- const w=n(G.men.filter(m=>m.st=='wait')),fresh=left(G,'radar')==2,near=n(G.en.filter(e=>C.jobs.some(j=>j[0]==e.k)&&(!fresh||e.k=='radar'))),ab=aboard(G),B=G.boss,D=C.boss,home='land on '+C.home;let text='';
- if(B&&!B.dead){o.push({x:B.x,y:B.y,c:'red'});const t=Math.max(0,Math.ceil(B.left||0)),clock=D.type?`Launch in ${t/60|0}:${String(t%60).padStart(2,'0')}. `:'';text=clock+(B.guns?(D.type?'Destroy the ':'Stop '+D.name+': destroy its ')+(B.guns>1?B.guns+' guns':'last gun'):'Hit '+D.weak+'!')}
+ const w=n(G.men.filter(m=>m.st=='wait')),job=C.jobs.find(j=>left(G,j[0])),near=job&&n(G.en.filter(e=>e.k==job[0])),ab=aboard(G),B=G.boss,D=C.boss,home='land on '+C.home;let text='',at=0;
+ if(B&&!B.dead){at=C.jobs.length+2;o.push({x:B.x,y:B.y,c:'goal'});const t=Math.max(0,Math.ceil(B.left||0)),clock=D.type?`Launch in ${t/60|0}:${String(t%60).padStart(2,'0')}. `:'';text=clock+(B.guns?(D.type?'Destroy the ':'Stop '+D.name+': destroy its ')+(B.guns>1?B.guns+' guns':'last gun'):'Hit '+D.weak+'!')}
  else if(ab>=MAX.seats||B&&B.dead&&!w){text=ab?'Fly home and '+home:'L'+home.slice(1);o.push({...PAD,c:'home'})}
- else if(near){const j=C.jobs.find(j=>j[0]==near.k);text=near.k=='radar'&&!fresh?j[4]:j[3];o.push({x:near.x,y:near.y,c:'red'})}
- else if(w)text='Pick up everyone left '+C.place;else if(ab){text='Fly home and '+home;o.push({...PAD,c:'home'})}
+ else if(near){at=C.jobs.indexOf(job)+1;text=job[1]>1&&left(G,job[0])==1?job[4]:job[3];o.push({x:near.x,y:near.y,c:'goal'})}
+ else if(w){at=C.jobs.length+1;text='Pick up everyone left '+C.place}else if(ab){text='Fly home and '+home;o.push({...PAD,c:'home'})}
  if(w&&ab<MAX.seats&&!(B&&!B.dead))o.push({x:w.x,y:w.y,z:20+(w.g||0),c:'man'});
  if((H.fuel<30||H.arm<170)&&!o.some(q=>q.c=='home')){o.push({...PAD,c:'home'});const f=H.fuel<30&&n(G.items.filter(i=>i.k=='drum'));if(f)o.push({x:f.x,y:f.y,c:'fuel'})}
- return{text,o}}
+ return{text,o,at,near}}
+// the whole mission as numbered steps: the same numbers are on both maps, on the pause card and beside the line at the top
+function steps(G){const L=C.jobs.map(([k,of,text])=>({k,of,text,got:of-left(G,k)})),t=tasks(G);L.push({k:'men',of:G.men.length,got:t.saved,text:'Bring everyone home'});if(G.boss)L.push({k:'boss',of:1,got:+t.boss,text:'Stop '+C.boss.name});return L}
