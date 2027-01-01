@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<!-- phone-gate: landscape (made by phone-gate/add.py, change it there) -->
+<style>
+#pgate{position:fixed;inset:0;z-index:2147483647;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4vmin;padding:20px;box-sizing:border-box;background:#0b0a1f;color:#eef0ff;font:600 18px/1.35 system-ui,sans-serif;text-align:center;touch-action:none;-webkit-user-select:none;user-select:none}
+#pgate.pgon{display:flex}
+#pgate>svg{width:min(62vmin,300px);height:auto;flex:none;overflow:visible}
+#pgate .pgph{transform-box:fill-box;transform-origin:center;animation:pgturn 3.6s infinite ease-in-out}
+#pgate .pgok{animation:pgok 3.6s infinite}
+#pgate .pgno{animation:pgno 3.6s infinite}
+#pgate p{margin:0;max-width:22em}
+#pgate small{display:none;font-size:15px;font-weight:500;color:#b9b4ee}
+#pgate button{display:none;align-items:center;gap:12px;min-height:56px;margin:0;padding:8px 20px;border:2px solid #7c5cff;border-radius:16px;background:#1a1850;color:#eef0ff;font:600 15px/1.25 system-ui,sans-serif;text-align:left}
+#pgate button svg{width:34px;height:34px;flex:none;fill:none;stroke:#ffc928}
+#pgate.pglate small,#pgate.pglate.pgapp button{display:flex}#pgate.pglate.pgapp small{display:none}
+@media(orientation:landscape){#pgate{gap:10px}#pgate>svg{width:min(48vh,240px)}}
+@keyframes pgturn{0%,22%{transform:rotate(var(--a))}50%,100%{transform:rotate(var(--b))}}
+@keyframes pgok{0%,48%{opacity:0}56%,100%{opacity:1}}
+@keyframes pgno{0%,24%{opacity:1}36%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#pgate .pgph{animation:none;transform:rotate(var(--b))}#pgate .pgok{animation:none}#pgate .pgno{display:none}}
+</style>
+<script>
+// Phones only: this game is played landscape, so any other way up it is covered and paused until the phone is turned. Tablets and computers never see this.
+{const WAY='landscape',root=document.documentElement,wide=matchMedia('(orientation:landscape)');
+const phone=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
+if(phone){
+ let shut=false,late=0,box=null;
+ const native=Object.getOwnPropertyDescriptor(Document.prototype,'hidden');
+ // every game already pauses and goes quiet when the page is hidden, so a covered game says it is hidden
+ Object.defineProperty(document,'hidden',{configurable:true,get:()=>shut||native.get.call(document)});
+ const build=()=>{box=document.createElement('div');box.id='pgate';box.setAttribute('role','dialog');box.setAttribute('aria-label','Turn your phone');
+  const side=WAY=='landscape';box.style.cssText=side?'--a:0deg;--b:-90deg':'--a:-90deg;--b:0deg';
+  // the picture inside the phone stands the right way up once the phone has turned
+  box.innerHTML=`<svg viewBox="0 0 300 300" aria-hidden="true"><g class="pgph"><rect x="84" y="28" width="132" height="244" rx="24" fill="#17143a" stroke="#eef0ff" stroke-width="8"/><rect x="132" y="40" width="36" height="9" rx="4.500" fill="#eef0ff"/><rect x="98" y="60" width="104" height="184" rx="8" fill="#2a2478"/><g transform="rotate(${side?90:0} 150 152)"><g class="pgok"><circle cx="150" cy="152" r="40" fill="#8250ff"/><path d="M138 131v42l36-21z" fill="#fff"/></g></g><g class="pgno" stroke="#ff5a7a" stroke-width="14" stroke-linecap="round"><path d="M126 128l48 48M174 128l-48 48"/></g></g><g fill="none" stroke="#ffc928" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="${side?'M70 24A150 150 0 0 0 8 92M4 60l4 34 32-10':'M230 24a150 150 0 0 1 62 68M260 84l32 10 4-34'}"/></g></svg><p>${side?'Turn your phone sideways to play':'Hold your phone upright to play'}</p><button><svg viewBox="0 0 24 24" fill="none" stroke="#ffc928" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11a7 7 0 1 1 2 6M5 11l-2-3M5 11l3-2"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10 11V9.500a2 2 0 0 1 4 0V11"/></svg><span>Turned it, but the screen stayed put?<br>Tap here</span></button><small>Screen not turning? Switch off the rotation lock.</small>`;
+  root.append(box)};
+ const check=()=>{const w=wide.matches,bad=WAY=='landscape'?!w:w;if(bad==shut)return;
+  if(!box)build();
+  shut=bad;box.classList.toggle('pgon',bad);box.classList.remove('pglate');clearTimeout(late);
+  if(bad)late=setTimeout(()=>{box.classList.toggle('pgapp',!!self.IN_APP&&parent!==self);box.classList.add('pglate')},4500);
+  document.dispatchEvent(new Event('visibilitychange'));
+  if(!bad){const r=()=>dispatchEvent(new Event('resize'));r();setTimeout(r,120);setTimeout(r,450)}};
+ // nothing reaches the game underneath
+ for(const n of['pointerdown','pointerup','pointermove','pointercancel','touchstart','touchmove','touchend','mousedown','mouseup','mousemove','click','keydown','keyup'])addEventListener(n,e=>{if(!shut||!e.isTrusted)return;
+  e.stopImmediatePropagation();if(n=='touchmove')e.preventDefault();
+  if(n=='click'&&e.target.closest?.('#pgate button'))parent.postMessage('app:sideways',location.origin)},{capture:true,passive:false});
+ check();wide.addEventListener('change',check);addEventListener('resize',check);addEventListener('pageshow',check);
+ try{screen.orientation.lock(WAY).catch(()=>{})}catch(e){}      // Android only; iPhones don't allow it
+}}
+</script>
+<!-- /phone-gate -->
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0b0a1f">
+<title>Beak Street</title>
+<style>
+@font-face{font-family:Andika;font-weight:700;src:url(data:font/woff2;base64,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) format('woff2')}
+@font-face{font-family:Lilita;src:url(data:font/woff2;base64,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) format('woff2')}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;background:#0b0a1f;color:#fff;font:700 18px ui-rounded,"SF Pro Rounded",system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+#city{position:fixed;inset:0;background:#0b0a1f url(art/city.webp) center 72%/cover}#city:after{content:'';position:absolute;inset:0;background:linear-gradient(#0b0a1f55,#0b0a1f00 40%,#0b0a1f44)}
+#stage{position:fixed;opacity:0;transition:opacity .3s}.ready #stage{opacity:1}
+#stage>div{position:absolute}
+#top{left:0;right:0;top:14px;height:var(--top);display:flex;justify-content:center;align-items:center;z-index:3}
+.holo{position:relative;background:linear-gradient(#123a9a99,#0c1c6699),#0b0a1f88;border:3px solid #38b6ff;border-radius:16px;box-shadow:0 0 22px #38b6ff88,inset 0 0 26px #38b6ff44;display:flex;align-items:center;justify-content:center}
+.pic{display:block;flex:none;width:var(--s);height:var(--s);background:url(art/words.webp) 0 0/calc(var(--s)*8) calc(var(--s)*6)}
+.card{width:340px;height:100%;animation:in .4s}.card .pic{zoom:1}
+@keyframes in{from{transform:scale(.7);opacity:0}}
+.ear,.round,.tool{display:grid;place-items:center;border-radius:50%;background:#1a1850;border:4px solid #38b6ff;box-shadow:0 0 18px #38b6ff99}
+.ear{position:absolute;right:-50px;top:50%;margin-top:-44px;width:88px;height:88px}svg{display:block;fill:#fff;width:54%;height:54%}
+.tool{position:absolute;top:16px;width:72px;height:72px;z-index:9;border-width:3px}#map{left:18px}#book{left:104px;border-color:#8250ff;box-shadow:0 0 18px #8250ff99}#book img{height:44px}
+.tool.allg{left:18px}[data-at=title] button.tool,[data-at=play] #book,body:not([data-at=title]) .allg{display:none}
+#prog{right:20px;top:20px;display:flex;gap:8px;z-index:3}#prog img{height:54px;opacity:.32;filter:brightness(.5) saturate(.6)}#prog img.on{opacity:1;filter:drop-shadow(0 0 8px #ffc928aa);animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.5)}}
+#perch{left:0;right:0;top:calc(var(--top) - 4px);height:calc(var(--hen) + 22px);display:flex;justify-content:center;z-index:2}
+#perch:after{content:'';position:absolute;left:-60vw;right:-60vw;bottom:0;height:22px;border-radius:9px;background:linear-gradient(#2a2478,#c79bff 38%,#8250ff 55%,#1a1850);box-shadow:0 0 26px #8250ffbb;z-index:-1}
+.hen{width:var(--gap);height:var(--hen);position:relative;cursor:pointer;top:8px}
+.bob{position:absolute;left:50%;bottom:0;height:100%;aspect-ratio:1.1;margin-left:calc(var(--hen)*-.55);transform-origin:50% 100%;animation:bob 2.6s infinite ease-in-out}
+@keyframes bob{50%{transform:scale(1.015,.975)}}
+.bob i{position:absolute;inset:0;background-size:300% 100%;filter:drop-shadow(0 0 7px #7c5cff66)}.hen[data-pose="1"] i{background-position:50% 0}.hen[data-pose="2"] i{background-position:100% 0}
+.hen b,.egg b,.bigword b,.row b{font-family:Andika,sans-serif;font-weight:700;line-height:1}
+.hen b{position:absolute;left:0;right:0;top:63%;transform:translateY(-54%);text-align:center;font-size:calc(var(--hen)*.36);color:#fff;-webkit-text-stroke:12px #130f3a;paint-order:stroke fill;transition:opacity .2s;pointer-events:none}
+[data-at=play] .hush .hen b{opacity:.42}[data-at=play] .hush .hen{cursor:default}.hen.used b,[data-at=play] .hush .hen.used b{opacity:.28}.hen.used i{filter:brightness(.6)}
+.hen.glow i{animation:gl .8s infinite alternate}@keyframes gl{from{filter:drop-shadow(0 0 6px #ffc928)}to{filter:drop-shadow(0 0 22px #ffc928) brightness(1.25)}}
+#pads{left:0;right:0;bottom:14px;height:calc(var(--egg)*1.02);display:flex;justify-content:center;align-items:flex-end;gap:38px;z-index:1;transition:opacity .2s}#pads.gone{opacity:0;pointer-events:none}
+.pad{width:236px;height:100%;position:relative;cursor:pointer}.pad.off{opacity:0}
+.pad:after{content:'';position:absolute;left:0;right:0;bottom:0;height:62px;border-radius:50%;background:radial-gradient(#0b0a1f 40%,#1b3f9e 62%,#38b6ff 70%,#1a1850 74%);box-shadow:0 7px 0 #17143f,0 0 24px #38b6ff77}
+.pad.nx:after{background:radial-gradient(#2a1470 40%,#5a2fd0 62%,#d9b8ff 70%,#1a1850 74%);box-shadow:0 7px 0 #17143f,0 0 34px #8250ff;animation:pul 1.1s infinite alternate}@keyframes pul{to{filter:brightness(1.35)}}
+#fx{inset:0;z-index:5;pointer-events:none}#fx button{pointer-events:auto}
+.egg{position:absolute;width:calc(var(--egg)*.735);height:var(--egg);margin:calc(var(--egg)*-.5) 0 0 calc(var(--egg)*-.367);background:url(art/egg.webp) center/100% 100%;display:grid;place-items:center}.egg b{font-size:calc(var(--egg)*.56);color:#1a1450;margin-top:6%}
+.big{position:absolute;left:50%;width:340px;height:340px;transform:translate(-50%,-100%)}.big img{position:absolute}.big .whole{height:300px;left:50%;margin-left:-110px;bottom:0;transform-origin:50% 90%;filter:drop-shadow(0 0 26px #38b6ff)}
+.big .shell{width:330px;left:5px;bottom:-26px;filter:drop-shadow(0 0 26px #38b6ff99)}.big .front{filter:none!important}.big.gold img{filter:drop-shadow(0 0 26px #ffc928aa)}.big .front{clip-path:polygon(0 52%,12% 44%,30% 62%,48% 74%,66% 60%,88% 44%,100% 52%,100% 100%,0 100%)}
+.out{position:absolute;left:50%;bottom:20px;width:300px;height:300px;transform:translate(-50%,-10%)}.out .capp{width:220px;left:50%;top:-40px;transform:translate(-50%,0)}
+.bigword{display:flex;gap:44px}.bigword b{font-size:calc(var(--top)*.92);color:#fff;text-shadow:0 0 14px #38b6ff,0 0 40px #38b6ff;animation:in .35s backwards}.bigword b:nth-child(2){animation-delay:.1s}.bigword b:nth-child(3){animation-delay:.2s}
+.bit{position:absolute;border-radius:3px 60% 20% 50%}
+.panels{display:flex;gap:16px;height:100%}[data-at=play] .panels:not(.won){margin-left:80px}.panel{width:212px;flex-direction:column;gap:4px;animation:in .4s backwards;transition:border-color .2s,box-shadow .2s}.won .panel{width:178px}
+.panel.lit{border-color:#ffc928;box-shadow:0 0 34px #ffc928}.panel.done{border-color:#9f7bff;box-shadow:0 0 26px #8250ffcc}.panel.gold{border-color:#ffc928;box-shadow:0 0 22px #ffc92899}
+.row{display:flex;gap:8px}.row span{width:48px;height:65px;background:url(art/egg.webp) center/100% 100%;display:grid;place-items:center;filter:brightness(.55)}.row .on{filter:none;animation:pop .4s}.row b{font-size:38px;color:#1a1450}
+.word,.thing em{font:700 42px/1 Andika,sans-serif;letter-spacing:3px;color:#fff}
+.next{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;align-items:center;gap:34px}.round{width:136px;height:136px;background:#8250ff;border-color:#d9c8ff;box-shadow:0 0 34px #8250ff;animation:beat 1.3s infinite}.round.small{width:88px;height:88px;background:#1a1850;border-color:#38b6ff;animation:none}@keyframes beat{50%{transform:scale(1.06)}}
+h1{font:400 150px/1 Lilita,ui-rounded,sans-serif;letter-spacing:4px;white-space:nowrap;color:#fff}h1 span{text-shadow:0 0 12px #38b6ff,0 0 44px #1e7bff}h1 span+span{text-shadow:0 0 12px #b58cff,0 0 44px #8250ff}
+#over{inset:0;display:none;z-index:6;background:#0b0a1fd0;border-radius:20px}#over.on{display:grid;place-items:center}#over:before{content:'';position:fixed;inset:-50vh -50vw;background:#0b0a1fc0;z-index:-1}
+.tiles{display:grid;grid-template-columns:repeat(6,160px);gap:26px 20px;margin-top:70px}.tile{position:relative;height:190px;border-radius:20px;background:linear-gradient(#1c2f92,#1a1850);border:3px solid #4a43b0;display:grid;place-items:center;padding-top:24px}.tile u{position:absolute;left:12px;top:6px;text-decoration:none;font-size:28px;color:#b9b4ee}
+.tile.done{border-color:#9f7bff}.tile.gold{border-color:#ffc928;box-shadow:0 0 18px #ffc92877}.tile.cur{border-color:#38b6ff;box-shadow:0 0 28px #38b6ff;animation:beat 1.3s infinite}.tile.shut{opacity:.45}.tile.shut svg{width:54px;height:54px;fill:#b9b4ee}.four{display:grid;grid-template-columns:58px 58px;gap:6px}
+.shelf{display:grid;grid-template-columns:repeat(12,90px);gap:8px;margin-top:84px;align-content:center}.thing{height:112px;border-radius:14px;background:#1a1850;border:2px solid #4a43b0;display:flex;flex-direction:column;align-items:center;justify-content:center}.thing.gold{border-color:#ffc928}.thing .pic{zoom:.9}.thing em{font-size:24px;letter-spacing:1px}.none{opacity:.4}.none img{height:58px;filter:brightness(.5)}
+@media(prefers-reduced-motion:reduce){.bob,.round,.tile.cur{animation:none}}
+</style><meta name="robots" content="noindex">
+<style>html,body{overscroll-behavior:none}a[href="#app-home"]{display:none!important}</style>
+<script>
+// Mum and Dad save under their own names; Felix's saves keep the plain ones. See family.js
+{const p=new URLSearchParams(location.search).get('p');if(p=='mum'||p=='dad')for(const[P,fs]of[[Storage.prototype,['getItem','setItem','removeItem']],[IDBFactory.prototype,['open','deleteDatabase']]])
+ for(const f of fs){const o=P[f];P[f]=function(k,...a){return o.call(this,p+':'+k,...a)}}}
+// Praise uses the name of whoever is playing: NAMED swaps in the clips recorded for Mum and Dad (see names() in build.py).
+self.PLAYER={mum:'Mum',dad:'Dad'}[new URLSearchParams(location.search).get('p')]||'Felix';
+self.NAMED=c=>{for(const k of Object.keys(c)){const n=c[k+'~'+PLAYER.toLowerCase()];if(n)c[k]=n}return c};
+self.IN_APP=1;      // the phone-gate offers "draw it sideways" only here, where shell.js can do it
+// The app has its own home button above every game, so the games' own "All games" links are hidden.
+// Going home stops every sound at once: the app sends "pagehide" just before it closes the game.
+{const all=[];for(const k of['AudioContext','webkitAudioContext']){const A=self[k];if(A)self[k]=class extends A{constructor(...a){let g=null;try{g=parent!==self&&parent.giveSound?.()}catch(e){}if(g){all.push(g);return g}super(...a);all.push(this)}}}
+addEventListener('pagehide',()=>{for(const a of all)try{a.close().catch(()=>{})}catch(e){}try{speechSynthesis.cancel()}catch(e){}for(const m of document.querySelectorAll('audio,video'))m.pause()});
+// While the how-to-play film runs over a game (howto/howto.js), the game's sound stops, and then carries on.
+let hushed=[];addEventListener('app:hush',()=>{hushed=all.filter(a=>a.state=='running');for(const a of hushed)a.suspend().catch(()=>{})});addEventListener('app:unhush',()=>{for(const a of hushed)a.resume().catch(()=>{});hushed=[]})}
+// iPhone and iPad allow sound only after a tap, and the tap that opened the game was outside this frame. So shell.js starts
+// a sound player on that tap and hands it over here, and the game's music plays at once instead of after one more tap.
+addEventListener('DOMContentLoaded',()=>{let n=0;const go=()=>{let r=0;try{r=parent!==self&&parent.soundReady?.()}catch(e){}if(r)dispatchEvent(new Event('app:sound'));else if(n++<60)setTimeout(go,50)};go()});
+// Inside the app, "All games" and links to other games go back through the app instead of opening a web page.
+document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#app-"]');if(!a)return;e.preventDefault();
+ if(parent===self)location.href='../../';else parent.postMessage(a.hash.slice(1).replace(/^app-play-/,'app:play:').replace(/^app-home$/,'app:home'),location.origin)},true);
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+</script>
+</head><body data-at="title"><div id="city"></div>
+<div id="stage"><div id="top"></div><div id="prog"></div><div id="perch"></div><div id="pads"></div><div id="fx"></div><div id="over"></div>
+<a class="tool allg" href="#app-home" aria-label="All games"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg></a>
+<button class="tool" id="map" aria-label="Levels"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg></button><button class="tool" id="book" aria-label="Everything you've hatched"><img src="art/gegg.webp" alt=""></button></div>
+<script>
+const DATA={"levels":[
+ {"spell":["cat","dog","hat","sun","pig"]},
+ {"hunt":["cat","hat","mat","ham"],"hens":"hcatm"},
+ {"spell":["bag","van","jam","map","bat"]},
+ {"hunt":["pen","peg","pig","pin"],"hens":"gpeni"},
+ {"spell":["bed","net","leg","zip","lid"]},
+ {"hunt":["top","mop","pot","cot"],"hens":"mtocp"},
+ {"spell":["fox","box","log","hen","bin"]},
+ {"hunt":["mug","bug","tub","tug"],"hens":"tbugm"},
+ {"spell":["cup","bus","rug","jug","nut"]},
+ {"hunt":["nut","hut","net","hen"],"hens":"enuht"},
+ {"spell":["web","wig","fan","jet","rat"]},
+ {"hunt":["cap","cup","pan","can"],"hens":"pacun"}],
+ "bonus":["gum","nap"]}
+,AT={"cat": 0, "dog": 1, "hat": 2, "sun": 3, "pig": 4, "mat": 5, "ham": 6, "bag": 7, "van": 8, "jam": 9, "map": 10, "bat": 11, "pen": 12, "peg": 13, "pin": 14, "bed": 15, "net": 16, "leg": 17, "zip": 18, "lid": 19, "top": 20, "mop": 21, "pot": 22, "cot": 23, "fox": 24, "box": 25, "log": 26, "hen": 27, "bin": 28, "mug": 29, "bug": 30, "tub": 31, "tug": 32, "cup": 33, "bus": 34, "rug": 35, "jug": 36, "nut": 37, "hut": 38, "web": 39, "wig": 40, "fan": 41, "jet": 42, "rat": 43, "cap": 44, "pan": 45, "can": 46},CLIPS={"bonus":[0.0,2.351],"glow":[2.351,2.776],"gold":[5.127,3.052],"golds":[8.18,1.429],"got":[9.609,1.68],"hunt":[11.289,4.954],"huntwin":[16.243,3.261],"intro":[19.504,4.469],"legend":[23.973,4.202],"listen":[28.174,2.528],"not":[30.702,3.714],"one":[34.416,1.646],"p1":[36.062,1.135],"p2":[37.198,1.105],"p3":[38.303,1.449],"p4":[39.752,2.351],"p5":[42.103,1.296],"shelf":[43.399,3.537],"title":[46.936,1.189],"two":[48.125,1.54],"win":[49.665,3.706],"w-bag":[53.371,0.771],"w-bat":[54.141,0.716],"w-bed":[54.857,0.69],"w-bin":[55.547,0.689],"w-box":[56.235,0.846],"w-bug":[57.082,0.764],"w-bus":[57.846,0.9],"w-can":[58.745,0.827],"w-cap":[59.572,0.669],"w-cat":[60.24,0.796],"w-cot":[61.037,0.766],"w-cup":[61.803,0.69],"w-dog":[62.492,0.716],"w-fan":[63.208,0.772],"w-fox":[63.98,0.83],"w-gum":[64.81,0.793],"w-ham":[65.604,0.859],"w-hat":[66.462,0.805],"w-hen":[67.267,0.721],"w-hut":[67.988,0.726],"w-jam":[68.714,0.8],"w-jet":[69.514,0.893],"w-jug":[70.406,0.788],"w-leg":[71.195,0.845],"w-lid":[72.04,0.792],"w-log":[72.832,0.791],"w-map":[73.623,0.742],"w-mat":[74.365,0.848],"w-mop":[75.213,0.818],"w-mug":[76.031,0.819],"w-nap":[76.85,0.794],"w-net":[77.644,0.795],"w-nut":[78.439,0.767],"w-pan":[79.205,1.079],"w-peg":[80.284,0.765],"w-pen":[81.05,0.74],"w-pig":[81.789,0.662],"w-pin":[82.451,0.766],"w-pot":[83.217,0.766],"w-rat":[83.982,0.819],"w-rug":[84.802,0.819],"w-sun":[85.621,0.85],"w-top":[86.471,0.741],"w-tub":[87.212,0.715],"w-tug":[87.927,0.721],"w-van":[88.648,0.847],"w-web":[89.494,0.795],"w-wig":[90.29,0.794],"w-zip":[91.084,0.793],"s-a":[91.876,0.635],"s-b":[92.511,0.35],"s-k":[92.861,0.45],"s-d":[93.311,0.35],"s-e":[93.661,0.475],"s-f":[94.136,0.55],"s-g":[94.686,0.35],"s-h":[95.036,0.335],"s-i":[95.371,0.41],"s-j":[95.781,0.405],"s-l":[96.186,0.82],"s-m":[97.006,0.785],"s-n":[97.791,0.82],"s-o":[98.611,0.495],"s-p":[99.106,0.47],"s-r":[99.576,0.68],"s-s":[100.256,0.82],"s-t":[101.076,0.47],"s-u":[101.546,0.495],"s-v":[102.041,0.82],"s-w":[102.861,0.47],"s-ks":[103.331,0.685],"s-z":[104.017,0.82]};
+const EAR='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9z"/><path d="M15 8.500a5 5 0 0 1 0 7M17.500 5.500a9 9 0 0 1 0 13" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',PLAY='<svg viewBox="0 0 24 24"><path d="M7 4v16l14-8z"/></svg>',AGAIN='<svg viewBox="0 0 24 24"><path d="M12 5V1L6 6l6 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>',LOCK='<svg viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 0 1 12 0v2h1v11H5V10zm3 0h6V8a3 3 0 0 0-6 0z"/></svg>';
+const KEY='beakstreet-v1';let save={w:{},lv:[]};try{save={...save,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+function silentModeFix(getPlayer,dropPlayer,wakePlayer){
+  const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+  const playback=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}};
+  let clip=null,checking=0;
+  function silentClip(){
+    if(!IOS)return;
+    if(!clip){
+      const n=22050,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
+      w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,n,true);v.setUint32(28,n,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+      let t='';for(const x of b)t+=String.fromCharCode(x);
+      clip=document.createElement('audio');clip.setAttribute('playsinline','');clip.setAttribute('x-webkit-airplay','deny');clip.disableRemotePlayback=true;clip.preload='auto';clip.loop=true;clip.src='data:audio/wav;base64,'+btoa(t);
+    }
+    if(clip.paused){const q=clip.play();if(q)q.catch(()=>{})}
+  }
+  function unlock(){
+    playback();silentClip();wakePlayer();
+    const a=getPlayer();if(!a||checking)return;
+    const t0=a.currentTime;
+    checking=setTimeout(()=>{checking=0;       // a player that says it runs but is stuck is swapped for a new one
+      if(a===getPlayer()&&!document.hidden&&a.state=='running'&&a.currentTime==t0){try{a.close()}catch(e){}dropPlayer();wakePlayer()}},900);
+  }
+  playback();
+  for(const k of['touchend','pointerup','click','keydown','app:sound'])addEventListener(k,unlock,true);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clip?.pause()});
+}
+
+// ---------- sound: one player, voice clips from voice.mp3, everything else made here ----------
+let ac=null,out,mus,sfx,noise,voice=null,song=null,songOn=null,talk=[];
+// Fetches and unpacks a sound file as the page opens, before any tap, so it can play the moment sound is allowed.
+const OAC=self.OfflineAudioContext||self.webkitOfflineAudioContext;
+const early={},soundFile=u=>early[u]??=(async()=>{const r=await fetch(u);if(!r.ok)throw 0;const b=await r.arrayBuffer(),o=new OAC(2,1,48000);return new Promise((ok,no)=>{const p=o.decodeAudioData(b,ok,no);if(p?.catch)p.catch(no)})})().catch(e=>{delete early[u];throw e}),soundFiles=(...a)=>a.forEach(u=>soundFile(u).catch(()=>{}));
+soundFiles('tune.mp3','voice.mp3');
+const LOOP=[.2,.2+64*60/88];      // the tune is ours: written in tune.js, made into a file by tune.mjs
+function wake(){if(!ac){const A=self.AudioContext||self.webkitAudioContext;if(!A)return;ac=new A;out=ac.createDynamicsCompressor();out.threshold.value=-10;out.ratio.value=6;out.connect(ac.destination);
+  mus=ac.createGain();mus.gain.value=0;mus.connect(out);sfx=ac.createGain();sfx.gain.value=.8;sfx.connect(out);songOn=null;
+  noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  if(!voice)soundFile('voice.mp3').then(b=>{voice=b}).catch(()=>{});
+  if(song)tune();else soundFile('tune.mp3').then(b=>{song=b;tune()}).catch(()=>{})}
+ if(ac.state!='running')ac.resume().catch(()=>{})}
+silentModeFix(()=>ac,()=>{ac=null},wake);
+let talkEnd=0;setInterval(()=>{if(ac&&song)tune()},250);
+document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else wake();tune()});
+function tune(){if(!ac||!song)return;if(!songOn){songOn=ac.createBufferSource();songOn.buffer=song;songOn.loop=true;[songOn.loopStart,songOn.loopEnd]=LOOP;songOn.connect(mus);songOn.start(0,LOOP[0])}
+ mus.gain.setTargetAtTime(save.mute||document.hidden?0:performance.now()<talkEnd?.06:.2,ac.currentTime,.15)}
+function hush(){for(const s of talk)try{s.stop()}catch(e){}talk=[];talkEnd=0}
+/** Plays clips one after another and returns how long that takes in seconds. `at` waits first; keep:true lets what is playing go on. */
+function say(names,{at=0,keep=false,gap=0}={}){
+ if(!keep)hush();let t=at;for(const n of[].concat(names)){const c=CLIPS[n];if(!c){console.warn('no clip',n);continue}
+  if(ac&&voice&&!save.mute){const s=ac.createBufferSource(),v=ac.createGain();s.buffer=voice;v.gain.value=n.startsWith('s-')?1.7:1.3;s.connect(v);v.connect(out);s.start(ac.currentTime+t,c[0],c[1]);talk.push(s)}t+=c[1]+gap}
+ talkEnd=Math.max(talkEnd,performance.now()+t*1000);tune();return t}
+function tone(f,d,o={}){if(!ac||save.mute)return;const t=ac.currentTime+(o.at||0),k=ac.createOscillator(),v=ac.createGain();k.type=o.type||'triangle';k.frequency.setValueAtTime(f,t);if(o.to)k.frequency.exponentialRampToValueAtTime(o.to,t+d);v.gain.setValueAtTime(o.v||.15,t);v.gain.exponentialRampToValueAtTime(.001,t+d);k.connect(v);v.connect(sfx);k.start(t);k.stop(t+d)}
+function hiss(d,f,v,o={}){if(!ac||save.mute)return;const t=ac.currentTime+(o.at||0),s=ac.createBufferSource(),q=ac.createBiquadFilter(),k=ac.createGain();s.buffer=noise;s.loop=true;q.type=o.type||'lowpass';q.frequency.setValueAtTime(f,t);if(o.to)q.frequency.exponentialRampToValueAtTime(o.to,t+d);k.gain.setValueAtTime(v,t);k.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(q);q.connect(k);k.connect(sfx);s.start(t,Math.random()*.5);s.stop(t+d)}
+const run=(a,o)=>a.forEach((f,i)=>tone(f,.22,{at:i*.07,v:.12,...o}));
+const SND={tap(){tone(620,.06,{to:820,v:.08})},
+ cluck(){const f=420+Math.random()*120;tone(f,.07,{to:f*.7,type:'sawtooth',v:.07});tone(f*1.1,.13,{to:f*1.7,type:'sawtooth',v:.08,at:.1})},
+ lay(){tone(300,.1,{to:900,type:'sine',v:.22});hiss(.05,2500,.12)},land(){tone(190,.12,{to:120,type:'sine',v:.3});hiss(.06,900,.15)},
+ no(){tone(230,.16,{to:170,v:.16});tone(200,.2,{to:140,v:.14,at:.14})},whoosh(){hiss(.35,700,.22,{type:'bandpass',to:3200})},
+ wobble(){for(let i=0;i<4;i++)tone(150+i*25,.07,{type:'sine',v:.25,at:i*.13})},
+ crack(){hiss(.09,5000,.55,{type:'highpass'});hiss(.5,2600,.5,{to:200,at:.03});tone(130,.4,{to:40,type:'sine',v:.5});run([523,698,880,1047],{at:.1})},
+ flip(i=0){tone(660+i*110,.12,{v:.13})},gold(){run([1047,1319,1568,2093],{type:'sine',v:.1})},win(){run([523,659,784,1047,784,1047,1319,1568],{v:.15})}};
+
+// ---------- Beak Street ----------
+const $=q=>document.querySelector(q),el=(c,p,h='')=>{const e=document.createElement('div');e.className=c;e.innerHTML=h;p?.append(e);return e},pick=a=>a[Math.random()*a.length|0],mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const LV=DATA.levels,wordsOf=l=>l.spell||l.hunt,ALL=[...new Set(LV.flatMap(wordsOf))],SOUND={c:'s-k',x:'s-ks'},snd=c=>SOUND[c]||'s-'+c;
+const stage=$('#stage'),top_=$('#top'),perch=$('#perch'),pads=$('#pads'),fx=$('#fx'),prog=$('#prog'),over=$('#over'),hens=[];
+let job=0,locked=true,onHen=null,onPad=null,onPanel=null,lastTap=0,say0=null;
+// ---- time that stands still while the page is hidden, and stops dead when we leave a round ----
+class Left extends Error{}
+const wait=ms=>{const j=job;return new Promise((ok,no)=>{let t=performance.now(),n=0;const k=setInterval(()=>{const q=performance.now();if(!document.hidden)n+=Math.min(q-t,120);t=q;if(j!=job){clearInterval(k);no(new Left)}else if(n>=ms){clearInterval(k);ok()}},30)})};
+/** while locked the hens ignore every tap, and their letters go dim so it shows */
+const lock=v=>{locked=v;perch.classList.toggle('hush',v)};
+const talkOut=(n,o)=>wait(say(n,o)*1000);
+/** says something in the middle of a round: the hens wait until it has finished */
+const aside=async n=>{if(locked)return;lock(true);try{await talkOut(n);lastTap=performance.now();lock(false)}catch(e){if(!(e instanceof Left))throw e}};
+const go=f=>{job++;hush();lock(true);onHen=onPad=onPanel=say0=null;fx.innerHTML='';f().catch(e=>{if(!(e instanceof Left))throw e})};
+// ---- size: everything is drawn on a stage at least 1180 by 664 and scaled to fit ----
+let S=1,VW=1180,VH=664;
+function fit(){const W=innerWidth,H=innerHeight;S=Math.min(W/1180,H/664);VW=W/S;VH=H/S;const h=Math.min(VH,960),x=h-664;stage.style.cssText=`width:${VW}px;height:${h}px;left:${W/2}px;top:${H/2}px;transform:translate(-50%,-50%) scale(${S})`;
+ const v={top:200+x*.42,hen:264+x*.22,egg:148+x*.2};for(const k in v)stage.style.setProperty('--'+k,v[k]+'px');stage.style.setProperty('--gap',Math.min(VW/5.25,258)+'px')}
+addEventListener('resize',fit);fit();
+const at=e=>{const r=e.getBoundingClientRect(),s=stage.getBoundingClientRect();return{x:(r.left+r.width/2-s.left)/S,y:(r.top+r.height/2-s.top)/S,w:r.width/S,h:r.height/S}};
+const pic=(w,size)=>{const n=AT[w];return`<i class="pic" style="--s:${size}px;background-position:${-(n%8)*size}px ${-(n/8|0)*size}px"></i>`};
+// ---- hens ----
+for(let i=0;i<5;i++){const h=el('hen',perch,`<div class="bob" style="animation-delay:${-i*.7}s"><i style="background-image:url(art/hen${i+1}.webp)"></i><b></b></div>`);h.dataset.n=i;hens.push(h);h.addEventListener('pointerdown',()=>{wake();lastTap=performance.now();onHen?onHen(i):locked||0})}
+const pose=(h,n,ms)=>{h.dataset.pose=n;clearTimeout(h.t);if(ms)h.t=setTimeout(()=>h.dataset.pose=0,ms)};
+const letter=(h,c)=>{h.c=c;h.querySelector('b').textContent=c;h.classList.remove('used','glow')};
+const poses=(n,ms)=>hens.forEach(h=>pose(h,n,ms)),glow=h=>{hens.forEach(x=>x.classList.toggle('glow',x==h))};
+const jump=(h,y=34)=>h.firstChild.animate([{transform:'none'},{transform:`translateY(${-y}px) scale(.97,1.04)`,offset:.45},{transform:'scale(1.05,.94)',offset:.85},{transform:'none'}],{duration:420,easing:'ease-out'});
+const shake=h=>h.animate([0,-9,9,-7,7,0].map(x=>({translate:x+'px 0'})),{duration:380});
+const entry=()=>hens.forEach((h,i)=>h.firstChild.animate([{transform:'translateY(-520px)',opacity:0},{transform:'none',opacity:1,offset:.7},{transform:'scale(1.07,.9)',offset:.85},{transform:'none',opacity:1}],{duration:560,delay:i*70,easing:'ease-in',fill:'backwards'}));
+function dance(){const j=job;let k=0;const f=()=>{if(j!=job)return;hens.forEach((h,i)=>{const up=(i+k)%2;pose(h,up?2:1);if(up)jump(h,26)});k++;setTimeout(f,682)};f()}
+function shuffleHens(ls){mix(ls).forEach((c,i)=>letter(hens[i],c));poses(0)}
+// ---- bits that fly ----
+function burst(x,y,gold,n=26){for(let i=0;i<n;i++){const b=el('bit',fx),a=Math.random()*6.28,d=120+Math.random()*330,s=8+Math.random()*16;b.style.cssText=`left:${x}px;top:${y}px;width:${s}px;height:${s*(.5+Math.random()*.7)}px;background:${pick(gold?['#ffc928','#fff0b0','#ff9d2e']:['#8250ff','#38b6ff','#efe4dc','#c9b8ff'])}`;
+ b.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-80}px) rotate(${a*200}deg)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*d*1.15}px,${Math.sin(a)*d+190}px) rotate(${a*400}deg)`,opacity:0}],{duration:900+Math.random()*600,easing:'cubic-bezier(.1,.7,.4,1)'}).onfinish=()=>b.remove()}}
+const padEls=[0,1,2].map(i=>{const p=el('pad',pads);p.addEventListener('pointerdown',()=>{lastTap=performance.now();onPad?.(i)});return p});
+let eggs=[];
+const clearEggs=()=>{eggs.forEach(e=>e?.remove());eggs=[];padEls.forEach(p=>p.classList.remove('full','nx'))};
+const nextPad=()=>padEls.forEach((p,i)=>{p.classList.toggle('full',!!eggs[i]);p.classList.toggle('nx',i==eggs.length)});
+/** the hen lays an egg that hops onto a pad */
+async function lay(h,i){const a=at(h),b=at(padEls[i]),e=el('egg',fx,`<b>${h.c}</b>`);eggs[i]=e;SND.lay();jump(h);h.classList.add('used');const ex=b.x,ey=b.y-b.h*.18;e.style.left=ex+'px';e.style.top=ey+'px';const dx=a.x-ex,dy=a.y+a.h*.3-ey;
+ e.animate([{transform:`translate(${dx}px,${dy}px) scale(.3)`},{transform:`translate(${dx*.6}px,${Math.min(dy,0)-70}px) scale(.9) rotate(${dx>0?-25:25}deg)`,offset:.45},{transform:'translate(0,0) scale(1.08,.9)',offset:.85},{transform:'none'}],{duration:480,easing:'ease-in-out'});nextPad();await wait(400);SND.land()}
+const hop=e=>e.animate([{transform:'none'},{transform:'translateY(-32px) scale(.96,1.06)',offset:.4},{transform:'scale(1.06,.93)',offset:.85},{transform:'none'}],{duration:380});
+/** each egg says its sound, closer and closer together, then the word */
+async function blend(w,slow){await wait(slow?250:80);for(const[i,c]of[...w].entries()){hop(eggs[i]);await talkOut(snd(c),{keep:true})}await wait(60)}
+/** three eggs become one, and out comes the thing */
+async function hatch(w,gold){const cx=VW/2,G=gold?'g':'',b=at(padEls[1]);SND.whoosh();
+ for(const e of eggs)e.animate([{},{left:cx+'px',transform:'scale(1.25)',opacity:0}],{duration:330,fill:'forwards',easing:'ease-in'});await wait(260);padEls.forEach(p=>p.classList.add('off'));
+ const big=el('big'+(gold?' gold':''),fx,`<img class="whole" src="art/${G}egg.webp">`);big.style.top=b.y+b.h*.5-16+'px';big.animate([{transform:'translate(-50%,-100%) scale(.5)'},{transform:'translate(-50%,-100%) scale(1.08)',offset:.7},{transform:'translate(-50%,-100%)'}],{duration:330});await wait(360);
+ SND.wobble();big.firstChild.animate([0,-9,9,-12,12,0].map(r=>({transform:`rotate(${r}deg)`})),{duration:560});await wait(600);
+ SND.crack();big.innerHTML=`<img class="shell" src="art/${G}shell.webp"><div class="out">${pic(w,300)}<img class="capp" src="art/${G}cap.webp"></div><img class="shell front" src="art/${G}shell.webp">`;
+ big.querySelector('.out').animate([{transform:'translate(-50%,40%) scale(.35)'},{transform:'translate(-50%,-34%) scale(1.1) rotate(-5deg)',offset:.5},{transform:'translate(-50%,-6%) scale(1)',offset:.85},{transform:'translate(-50%,-10%)'}],{duration:620,easing:'ease-out'});
+ big.querySelector('.capp').animate([{transform:'translate(-50%,0)',opacity:1},{transform:'translate(60%,-190px) rotate(130deg)',opacity:1,offset:.6},{transform:'translate(190%,200px) rotate(330deg)',opacity:0}],{duration:1000,fill:'forwards'});
+ burst(cx,b.y-90,gold,34);poses(2);hens.forEach(h=>h.classList.remove('used'));perch.classList.remove('hush');hens.forEach((h,i)=>setTimeout(()=>jump(h),i*50));if(gold)setTimeout(()=>SND.gold(),350);
+ top_.innerHTML=`<div class="bigword">${[...w].map(c=>`<b>${c}</b>`).join('')}</div>`}
+const unhatch=()=>{fx.innerHTML='';eggs=[];padEls.forEach(p=>p.classList.remove('off'));poses(0)};
+// ---- saving ----
+const keep=(w,gold)=>{save.w[w]=Math.max(save.w[w]||0,gold?2:1);store()};
+function learn(right){try{const d=new Date,k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,l=JSON.parse(localStorage.getItem('learn-v1')||'{}'),t=((l[k]??={}).build??=[0,0]);t[1]++;if(right)t[0]++;localStorage.setItem('learn-v1',JSON.stringify(l))}catch(e){}}
+// ---- one word ----
+const progress=(n,done)=>{prog.innerHTML=Array.from({length:n},(_,i)=>`<img class="${done[i]?'on':''}" src="art/${done[i]==2?'g':''}egg.webp">`).join('')};
+function spare(w,lv){const pool=[...new Set(LV.slice(0,lv+1).flatMap(wordsOf).join(''))].filter(c=>!w.includes(c)),V='aeiou',v=pool.filter(c=>V.includes(c)),k=pool.filter(c=>!V.includes(c)&&!(c=='x'&&/[sk c]/.test(w)));return lv>1&&v.length?[pick(v),pick(k)]:mix(k).slice(0,2)}
+function nudge(f){const j=job;let n=0;lastTap=performance.now();const k=setInterval(()=>{if(j!=job)return clearInterval(k);if(!locked&&!document.hidden&&performance.now()-lastTap>11000&&n<4){n++;lastTap=performance.now();f()}},500)}
+async function spellOne(w,lv){unhatch();clearEggs();nextPad();top_.innerHTML=`<div class="holo card">${pic(w,190)}<button class="ear" aria-label="Hear the word">${EAR}</button></div>`;shuffleHens([...w,...spare(w,lv)]);entry();
+ let slips=0,here=0,helped=false;say0=()=>aside('w-'+w);$('.card').onpointerdown=()=>{wake();lastTap=performance.now();say0()};
+ await wait(700);await talkOut('w-'+w);lock(false);
+ await new Promise((ok,no)=>{const j=job;let n=0;onHen=async i=>{const h=hens[i];if(locked)return;try{
+   if(h.classList.contains('used')){pose(h,1,500);aside(snd(h.c));return}
+   if(h.c==w[n]){lock(true);pose(h,1,700);glow();here=0;const t=say(snd(h.c))*1000,q=performance.now();await lay(h,n);n++;await wait(Math.max(0,t-(performance.now()-q)));if(n==3){onHen=null;ok()}else lock(false)}
+   else{lock(true);slips++;here++;pose(h,1,500);await talkOut(snd(h.c));SND.no();shake(h);await wait(300);
+    if(here>1){helped=true;glow(hens.find(x=>x.c==w[n]));await talkOut(['glow','w-'+w],{gap:.1})}else await talkOut(['listen','w-'+w],{gap:.1});lastTap=performance.now();lock(false)}
+  }catch(e){j==job?no(e):no(new Left)}}});
+ say0=null;await blend(w,true);const gold=!slips;keep(w,gold);learn(gold);await hatch(w,gold);await talkOut('w-'+w,{at:.12});
+ const first=gold&&!save.sawGold;if(first){save.sawGold=1;store()}await talkOut(first?'gold':gold&&Math.random()<.35?'golds':'p'+(1+(Math.random()*5|0)));await wait(900);return gold?2:1}
+// ---- word hunt ----
+async function hunt(lv){const L=LV[lv],ws=L.hunt,found={};let miss=0,aim=null,clean=true;unhatch();clearEggs();nextPad();prog.innerHTML='';
+ top_.innerHTML=`<div class="panels">${ws.map(w=>`<div class="holo panel">${pic(w,112)}<div class="row">${[...w].map(()=>'<span><b></b></span>').join('')}</div></div>`).join('')}</div>`;const P=[...document.querySelectorAll('.panel')];
+ P.forEach((p,i)=>p.onpointerdown=()=>{wake();lastTap=performance.now();if(!locked){aside('w-'+ws[i]);p.animate([{scale:1},{scale:1.06},{scale:1}],250)}});
+ shuffleHens([...L.hens]);entry();await wait(700);await talkOut('hunt');for(const[i,w]of ws.entries()){P[i].classList.add('lit');await talkOut('w-'+w,{gap:.1});P[i].classList.remove('lit')}lock(false);say0=()=>{const i=ws.findIndex(w=>!found[w]);if(i>=0&&!locked){aside('w-'+ws[i]);P[i].animate([{scale:1},{scale:1.08},{scale:1}],400)}};
+ const sofar=()=>eggs.map(e=>e.c).join(''),guide=()=>{if(!aim)return glow();const s=sofar();glow(aim.startsWith(s)?hens.find(h=>h.c==aim[s.length]):null)};
+ const reset=()=>{hens.forEach(h=>h.classList.remove('used'));nextPad()};
+ onPad=i=>{if(locked||!eggs[i])return;SND.tap();for(const e of eggs.splice(i)){hens.find(h=>h.c==e.c)?.classList.remove('used');e.animate([{},{transform:'translateY(200px)',opacity:0}],{duration:250,fill:'forwards'}).onfinish=()=>e.remove()}nextPad();guide()};
+ await new Promise((ok,no)=>{const j=job;onHen=async i=>{const h=hens[i];if(locked)return;try{if(h.classList.contains('used')){pose(h,1,500);aside(snd(h.c));return}
+  lock(true);pose(h,1,600);const n=eggs.length,q=performance.now(),t=say(snd(h.c))*1000;const p=lay(h,n);eggs[n].c=h.c;await p;await wait(Math.max(0,t-(performance.now()-q)));guide();
+  if(eggs.length<3){lock(false);return}
+  const w=sofar();glow();await blend(w);const k=ws.indexOf(w);
+  if(k>=0&&!found[w]){found[w]=1;miss=0;const help=aim==w;if(help)clean=false;aim=null;keep(w,!help);learn(!help);say('w-'+w);SND.whoosh();const sp=[...P[k].querySelectorAll('span')];
+   eggs.forEach((e,m)=>{const a=at(sp[m]),b=at(e);e.animate([{},{transform:`translate(${a.x-b.x}px,${a.y-b.y}px) scale(${a.h/b.h})`}],{duration:420,delay:m*90,fill:'forwards',easing:'ease-in-out'})});await wait(620);
+   sp.forEach((s,m)=>{s.classList.add('on');s.firstChild.textContent=w[m];SND.flip(m)});P[k].classList.add('done');const a=at(P[k]);burst(a.x,a.y,!help,16);clearEggs();poses(2,900);hens.forEach(x=>jump(x,22));await wait(500);
+   const left=ws.length-Object.keys(found).length;if(!left){onHen=onPad=say0=null;await talkOut('p'+(1+(Math.random()*5|0)));ok();return}await talkOut(['p'+(1+(Math.random()*5|0)),...(left==2?['two']:left==1?['one']:[])],{gap:.1})}
+  else{const extra=DATA.bonus.includes(w);if(extra){poses(2,1200);burst(VW/2,at(padEls[1]).y-60,true,22);SND.gold();await talkOut(['w-'+w,'bonus'],{gap:.15})}else if(found[w])await talkOut(['w-'+w,'got'],{gap:.1});else{miss++;SND.no();hens.forEach(shake);await talkOut('not')}
+   eggs.forEach((e,m)=>e.animate([{},{transform:`translate(${(m-1)*160}px,320px) rotate(${(m-1)*200+90}deg)`,opacity:0}],{duration:420,delay:m*50,fill:'forwards',easing:'ease-in'}));await wait(450);clearEggs();
+   if(miss>1&&!aim){aim=ws.find(x=>!found[x]);miss=0;const z=P[ws.indexOf(aim)];z.classList.add('lit');await talkOut(['glow','w-'+aim],{gap:.1});z.classList.remove('lit')}}
+  reset();guide();lastTap=performance.now();lock(false)}catch(e){j==job?no(e):no(new Left)}}});
+ await wait(300);return clean}
+// ---- levels ----
+const play=lv=>go(async()=>{over.className='';document.body.dataset.at='play';const L=LV[lv],hunting=!!L.hunt;let res=[];nudge(()=>say0?.());
+ if(hunting)res=[await hunt(lv)?2:1];
+ else{progress(5,res);if(!save.intro){unhatch();clearEggs();nextPad();top_.innerHTML='';shuffleHens([...'spell']);hens.forEach(h=>letter(h,''));entry();await wait(500);save.intro=1;store();poses(1,2600);await talkOut('intro')}
+  for(const w of mix(L.spell)){res.push(await spellOne(w,lv));progress(5,res)}}
+ const was=save.lv.filter(Boolean).length;save.lv[lv]=Math.max(save.lv[lv]||0,res.every(r=>r==2)?2:1);store();const all=was<LV.length&&save.lv.filter(Boolean).length==LV.length;
+ unhatch();clearEggs();prog.innerHTML='';pads.classList.add('gone');lock(true);hens.forEach(h=>letter(h,''));const ws=wordsOf(L);
+ top_.innerHTML=`<div class="panels won">${ws.map((w,i)=>`<div class="holo panel done ${save.w[w]==2?'gold':''}" style="animation-delay:${i*.12}s" data-w="${w}">${pic(w,ws.length>4?116:130)}<div class="word">${w}</div></div>`).join('')}</div>`;
+ document.querySelectorAll('.won .panel').forEach(p=>p.onpointerdown=()=>{wake();say('w-'+p.dataset.w)});SND.win();dance();for(let i=0;i<4;i++)setTimeout(()=>burst(VW*(.2+.2*i),200,i%2,14),i*260);
+ const nx=el('next',fx,`<button class="round" aria-label="Next">${PLAY}</button><button class="round small" aria-label="Again">${AGAIN}</button>`),n=(lv+1)%LV.length;nx.children[0].onclick=()=>{SND.tap();play(n)};nx.children[1].onclick=()=>{SND.tap();play(lv)};
+ await wait(600);await talkOut(all?'legend':hunting?'huntwin':'win')});
+const open_=i=>i<2||i<=save.lv.reduce((m,v,k)=>v?k:m,-1)+2;
+const map=()=>go(async()=>{document.body.dataset.at='map';unhatch();clearEggs();prog.innerHTML='';top_.innerHTML='';over.className='on';const cur=LV.findIndex((l,i)=>!save.lv[i]);
+ over.innerHTML=`<div class="tiles">${LV.map((l,i)=>`<button class="tile ${save.lv[i]==2?'gold':save.lv[i]?'done':''} ${i==cur?'cur':''} ${open_(i)?'':'shut'}" data-i="${i}" aria-label="Level ${i+1}"><u>${i+1}</u>${!open_(i)?LOCK:l.hunt?`<div class="four">${l.hunt.map(w=>pic(w,58)).join('')}</div>`:pic(l.spell[0],124)}</button>`).join('')}</div>`;
+ over.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{const i=+t.dataset.i;if(!open_(i)){SND.no();shake(t);return}SND.tap();play(i)})});
+const shelf=()=>go(async()=>{document.body.dataset.at='shelf';over.className='on';over.innerHTML=`<div class="shelf">${ALL.map(w=>save.w[w]?`<button class="thing ${save.w[w]==2?'gold':''}" data-w="${w}">${pic(w,84)}<em>${w}</em></button>`:'<div class="thing none"><img src="art/egg.webp"></div>').join('')}</div>`;
+ over.querySelectorAll('button.thing').forEach(t=>t.onclick=()=>{say('w-'+t.dataset.w);jump2(t)});if(!save.sawShelf){save.sawShelf=1;store();await talkOut('shelf')}});
+const jump2=t=>t.animate([{scale:1},{scale:1.25,rotate:'-5deg'},{scale:1}],{duration:380});
+function home(){job++;document.body.dataset.at='title';over.className='';prog.innerHTML='';pads.classList.add('gone');hens.forEach(h=>letter(h,''));poses(0);top_.innerHTML='<h1><span>Beak</span> <span>Street</span></h1>';fx.innerHTML='';
+ const b=el('next',fx,`<button class="round" id="go" aria-label="Play">${PLAY}</button>`);lock(false);onHen=i=>{SND.cluck();pose(hens[i],1,420);jump(hens[i])};
+ b.firstChild.onclick=()=>{wake();SND.tap();const s=!home.said;home.said=1;if(s)say('title');const c=LV.findIndex((l,i)=>!save.lv[i]);if(save.lv.some(Boolean)||c<0)map();else go(async()=>{poses(2,1300);hens.forEach(h=>jump(h));if(s)await talkOut('title');play(0)})}}
+// play() shows the pads again
+new MutationObserver(()=>{const p=document.body.dataset.at;if(p=='play')pads.classList.remove('gone')}).observe(document.body,{attributes:true});
+$('#map').onclick=()=>{wake();SND.tap();document.body.dataset.at=='map'?(go(async()=>{}),home()):map()};$('#book').onclick=()=>{wake();SND.tap();document.body.dataset.at=='shelf'?map():shelf()};
+Promise.all([...Array(5)].map((_,i)=>`hen${i+1}`).concat('egg','gegg','shell','gshell','cap','gcap','words','city').map(n=>new Promise(ok=>{const i=new Image;i.onload=i.onerror=ok;i.src=`art/${n}.webp`}))).then(()=>{document.body.classList.add('ready')});
+home();
+
+</script></body></html>
