@@ -23,10 +23,14 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=
  if(['KeyP','KeyM','Escape'].includes(k)){if(mode=='play')paused?resume():pause();return}
  if(['Enter','Space'].includes(k)&&(mode!='play'||paused)){if(document.activeElement?.tagName!='BUTTON'){const b=document.querySelector('.card:not([hidden]) .go');if(b){e.preventDefault();b.click()}}return}keys.add(k)});
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();press.gun.clear();press.rk.clear();rest();light()});
-let padOn=0;
+/* a controller: stick or cross to fly and to pick, A or the right trigger gun, B, X or the left trigger rocket, Menu for the map and pause */
+const KEYLINE=$('title').querySelector('.keys'),KEYWORDS=KEYLINE.textContent;Pad.change=on=>{KEYLINE.textContent=on?'Stick flies, A gun, B rocket, Menu button map':KEYWORDS};
+let padAt='';function padStep(dt){Pad.poll();if(Pad.gone)pause();const card=document.querySelector('.card:not([hidden])'),now=card?.id||'';if(now!=padAt){padAt=now;Pad.eat()}if(!Pad.on)return;if(document.body.classList.contains('t')){document.body.classList.remove('t');rest()}if(Pad.hit('a','b','menu')&&!document.hidden)wake();
+ if(!card){if(Pad.hit('menu','view'))pause();return}if(now=='pause'&&Pad.hit('menu','view'))return resume();
+ Pad.menu(card,dt,{first:card.querySelector('.go'),back:now=='pause'?resume:null})}
 function input(){let x=T.x,y=T.y,k=(...a)=>a.some(c=>keys.has(c));const kx=k('ArrowRight','KeyD')-k('ArrowLeft','KeyA'),ky=k('ArrowDown','KeyS')-k('ArrowUp','KeyW');if(kx||ky){const l=hyp(kx,ky);x=kx/l;y=ky/l}
  let gun=press.gun.size>0||k('Space','KeyJ','KeyZ'),rk=press.rk.size>0||k('KeyK','KeyX','ShiftLeft','ShiftRight');
- for(const p of navigator.getGamepads?.()||[]){if(!p)continue;const a=p.axes,l=hyp(a[0],a[1]);if(l>.2){x=a[0]/Math.max(1,l);y=a[1]/Math.max(1,l)}gun=gun||p.buttons[0]?.pressed||p.buttons[7]?.pressed;rk=rk||p.buttons[1]?.pressed||p.buttons[2]?.pressed||p.buttons[6]?.pressed;const st=p.buttons[9]?.pressed;if(st&&!padOn)paused?resume():pause();padOn=st}
+ if(Pad.x||Pad.y){x=Pad.x;y=Pad.y}const b=Pad.now;gun=gun||!!(b.a||b.rt);rk=rk||!!(b.b||b.x||b.lt);
  return{x,y,gun,rk}}
 // --- radio and small notes
 const PRI={missile:3,crash:3,boss:4,near:4,bossguns:3,win:5,ten:4,storm:3,devil:3,mast:2,garage:2,jail:2,radar2:2,radar1:2,depot:2};
@@ -39,7 +43,7 @@ const last={};const put=(i,v)=>{if(last[i]!==v){last[i]=v;$(i).textContent=v}};c
 function hud(){const H=G.H;const n=v=>String(Math.ceil(v)),bar=(i,v)=>{v=Math.round(clamp(v,0,1)*50)*2+'%';const u=$(i).children[1].firstChild;if(u.style.width!=v)u.style.width=v};put('fuel',n(H.fuel));put('arm',n(H.arm));put('rk',n(H.rk|0));put('gun',n(H.gun|0));bar('hfuel',H.fuel/MAX.fuel);bar('harm',H.arm/MAX.arm);bar('hrk',H.rk/MAX.rk);bar('hgun',H.gun/MAX.gun);put('saved',G.saved+'/'+G.men.length);put('seats',aboard(G)+'/'+MAX.seats);put('lives','×'+Math.max(0,G.lives));cls('hfuel','low',H.fuel<24);cls('harm','low',H.arm<170);cls('hrk','low',H.rk<1);cls('hgun','low',H.gun<60);const q=goals(G);put('gt',q.text);put('gn',q.at||'');cls('gn','man',q.at==C.jobs.length+1)}
 let shownHelp='';
 function helpLine(){const H=G.H;let t='';const touch=document.body.classList.contains('t');
- if(!SAVE.taught||G.help){if(H.st=='landed'&&G.t<30&&!G.saved)t=touch?'Push the stick to take off':'Take off with the arrow keys';else if(G.en.length&&H.tg&&!G.fired&&H.st=='fly')t=touch?'Hold GUN. It aims by itself.':'Hold Space to fire. It aims by itself.';else if(H.st=='fly'&&!H.hook&&!aboard(G)&&!G.saved&&G.men.some(m=>m.st=='wait'&&hyp(m.x-H.x,m.y-H.y)<230))t='Slow down above them and the winch works by itself';else if(H.st=='fly'&&aboard(G)&&!G.saved&&hyp(H.x-PAD.x,H.y-PAD.y)<260)t='Let go over the yellow circle to land'}
+ if(!SAVE.taught||G.help){if(H.st=='landed'&&G.t<30&&!G.saved)t=touch||Pad.on?'Push the stick to take off':'Take off with the arrow keys';else if(G.en.length&&H.tg&&!G.fired&&H.st=='fly')t=Pad.on?'Hold A to fire. It aims by itself.':touch?'Hold GUN. It aims by itself.':'Hold Space to fire. It aims by itself.';else if(H.st=='fly'&&!H.hook&&!aboard(G)&&!G.saved&&G.men.some(m=>m.st=='wait'&&hyp(m.x-H.x,m.y-H.y)<230))t='Slow down above them and the winch works by itself';else if(H.st=='fly'&&aboard(G)&&!G.saved&&hyp(H.x-PAD.x,H.y-PAD.y)<260)t='Let go over the yellow circle to land'}
  if(G.hold){const i=input();t=hyp(i.x,i.y)>.25?'Wait for the crew to go back inside':''}
  if(t!=shownHelp){shownHelp=t;$('help').textContent=t;$('help').classList.toggle('on',!!t)}}
 // --- cards
@@ -72,7 +76,7 @@ function events(){const H=G.H;for(const e of G.ev){const[k,a,b,c,d]=e;if(k=='fx'
  G.ev.length=0;for(let i=laters.length;i--;)if(laters[i][0]<G.t){const l=laters.splice(i,1)[0];addFx(l[1],l[2],l[3],l[4]);play('boom')}}
 let flash=0,prev=0,acc=0,beepT=0,demo=null;
 function scene(){demo=newGame();demo.solid=[];demo.H.st='fly';demo.H.z=FLY;demo.H.a=-.5;demo.en=[];demo.items=[];demo.dev=[];const[x,y,z]=C.show;demo.men=demo.men.slice(0,3);demo.men.forEach((m,i)=>{m.x=z?x-24+i*24:x-50+i*32;m.y=z?y-4+i%2*14:y+342+i%2*18;m.z=m.g=z;m.st='wait'});freshGround();puffs=[];cam.jump=1}
-function tick(now){requestAnimationFrame(tick);if(document.hidden||!here)return;let dt=prev?Math.min(.05,(now-prev)/1000):1/60;prev=now;
+function tick(now){requestAnimationFrame(tick);if(document.hidden||!here)return;let dt=prev?Math.min(.05,(now-prev)/1000):1/60;prev=now;padStep(dt);
  if(mode=='title'){demo.t+=dt;const H=demo.H;H.rot+=dt*30;H.x=C.show[0]+70+Math.sin(demo.t*.35)*22;H.y=C.show[1]+255+Math.sin(demo.t*.5)*14;if(C.weather=='storm'&&(demo.bt-=dt)<0){demo.bt=rnd(9,5);demo.flash=1;play('thunder',.5)}H.a=2.5+Math.sin(demo.t*.4)*.25;H.sp=0;H.vx=H.vy=0;draw(demo,dt,{show:1,calm});mood(.0,.1,1);return}
  if(paused){return}
  if(mode=='play'||mode=='end'){acc+=dt;const inp=mode=='play'?input():{x:0,y:0};let n=0;while(acc>=1/60&&n<4){step(G,1/60,inp);events();acc-=1/60;n++}if(n==4)acc=0;
