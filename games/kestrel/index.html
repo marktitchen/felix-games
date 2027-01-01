@@ -87,10 +87,10 @@ addEventListener('DOMContentLoaded',()=>{const tell=()=>parent.postMessage(docum
 <canvas id="view" aria-label="The game"></canvas>
 <div id="flash"></div>
 <div id="hud" aria-hidden="true">
- <div class="l"><p id="hfuel">FUEL <b id="fuel">100</b></p><p id="harm">ARMOUR <b id="arm">600</b></p></div>
+ <div class="l plate"><p id="hfuel"><span>FUEL</span><i><u></u></i><b id="fuel">100</b></p><p id="harm"><span>ARMOUR</span><i><u></u></i><b id="arm">600</b></p></div>
  <div class="m"><button id="map" aria-label="Map and pause"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>MAP</button><p id="goal"><b id="gn"></b><span id="gt"></span></p></div>
- <div class="r"><p id="hrk">ROCKETS <b id="rk">24</b></p><p id="hgun">BULLETS <b id="gun">900</b></p></div>
- <div class="b"><p>HOME <b id="saved">0/8</b></p><p>ON BOARD <b id="seats">0/6</b></p><p class="lv"><svg viewBox="0 0 24 12"><path d="M2 1h18M11 1v3M6 4h9l4 4H8L6 6H1V3zM7 11h11"/></svg><b id="lives">×3</b></p></div>
+ <div class="r plate"><p id="hrk"><span>ROCKETS</span><i><u></u></i><b id="rk">24</b></p><p id="hgun"><span>BULLETS</span><i><u></u></i><b id="gun">900</b></p></div>
+ <div class="b plate"><p>HOME <b id="saved">0/8</b></p><p>ON BOARD <b id="seats">0/6</b></p><p class="lv"><svg viewBox="0 0 24 12"><path d="M2 1h18M11 1v3M6 4h9l4 4H8L6 6H1V3zM7 11h11"/></svg><b id="lives">×3</b></p></div>
 </div>
 <canvas id="mini" width="300" height="180" aria-hidden="true"></canvas>
 <div id="note" role="status"></div>
