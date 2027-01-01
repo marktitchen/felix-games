@@ -40,6 +40,7 @@ function hud(){const H=G.H;const n=v=>String(Math.ceil(v)),bar=(i,v)=>{v=Math.ro
 let shownHelp='';
 function helpLine(){const H=G.H;let t='';const touch=document.body.classList.contains('t');
  if(!SAVE.taught||G.help){if(H.st=='landed'&&G.t<30&&!G.saved)t=touch?'Push the stick to take off':'Take off with the arrow keys';else if(G.en.length&&H.tg&&!G.fired&&H.st=='fly')t=touch?'Hold GUN. It aims by itself.':'Hold Space to fire. It aims by itself.';else if(H.st=='fly'&&!H.hook&&!aboard(G)&&!G.saved&&G.men.some(m=>m.st=='wait'&&hyp(m.x-H.x,m.y-H.y)<230))t='Slow down above them and the winch works by itself';else if(H.st=='fly'&&aboard(G)&&!G.saved&&hyp(H.x-PAD.x,H.y-PAD.y)<260)t='Let go over the yellow circle to land'}
+ if(G.hold){const i=input();t=hyp(i.x,i.y)>.25?'Wait for the crew to go back inside':''}
  if(t!=shownHelp){shownHelp=t;$('help').textContent=t;$('help').classList.toggle('on',!!t)}}
 // --- cards
 const show=id=>{for(const c of document.querySelectorAll('.card'))c.hidden=c.id!=id;document.body.dataset.mode=id||'play'};

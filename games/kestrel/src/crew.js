@@ -1,5 +1,5 @@
-// The deck crew: they come up through a hatch when the helicopter lands, mend it, fill it and load it, then wave it off.
-// Only for show: the repairs themselves are in sim.js, so nothing here can change how a mission goes.
+// The deck crew: they come up through a hatch when the helicopter lands, mend it, fill it and load it, then go back down.
+// The repairs themselves are in sim.js. G.hold keeps the helicopter on the deck until the last of them is in the ship (Mark's wish).
 const HATCH=[-50,24],HOSE=[34,-44],JOBS=['weld','engine','fuel','load'];
 let crew=null,bits=[],hatch=0,close=0,weldT=0,said1=0;
 // what still needs doing, by job
@@ -23,15 +23,17 @@ function crewStep(G,dt){const H=G.H,on=H.st=='landed';
     if(m.j=='weld'){if(Math.random()<dt*34)for(let i=0;i<3;i++)bits.push({x:m.x*.72,y:m.y*.72,z:11,vx:rnd(46,-46),vy:rnd(40,-24),vz:rnd(70,14),t:rnd(.55,.25)});if((weldT-=dt)<0){weldT=.33;snd(G,'weld',H.x,H.y)}}
     if(m.j=='engine'&&(m.k=(m.k||0)-dt)<0){m.k=.42;snd(G,'ratchet',H.x,H.y)}}
    else if(m.st=='fetch'){if(go(HATCH[0]+9,HATCH[1],92)){m.carry=1;m.st='out'}open=1}
-   else if(m.st=='back'){open=1;if(go(...HATCH,95))m.st='down'}
+   else if(m.st=='back'){open=1;if(go(...HATCH,120))m.st='down'}
    else if(m.st=='down'){open=1;m.z-=dt*60;if(m.z<-18)m.st='gone'}
    if(m.st=='wave'&&on)m.a=Math.atan2(-m.y,-m.x)*0+1.2}
-  if(on&&said1&&crew.t>1&&!work&&!JOBS.some(j=>need(H,j))&&crew.men.every(m=>m.st=='wave')){said1=0;if(!G.men.some(m=>m.st=='aboard'||m.st=='out')){G.ev.push(['note','Repaired and ready to fly']);snd(G,'item')}}
+  if(on&&said1&&crew.t>1&&!work&&!JOBS.some(j=>need(H,j))&&crew.men.every(m=>m.st=='wave')){said1=0;if(!G.men.some(m=>m.st=='aboard'||m.st=='out')){G.ev.push(['note','Repaired']);snd(G,'item')}crew.end=crew.t+.8}
+  if(on&&(crew.end&&crew.t>crew.end||crew.busy&&crew.t>20)){crew.end=0;crew.busy=crew.t>20?0:crew.busy;for(const m of crew.men)if(m.st!='gone'&&m.st!='down'){m.st='back';m.carry=0}}
   if(!on&&crew.men.every(m=>m.st=='gone'))crew=null}
+ const held=G.hold;G.hold=!!(on&&crew?.busy&&crew.men.some(m=>m.st!='gone'));if(held&&!G.hold&&on)G.ev.push(['note','Clear to take off']);
  hatch+=clamp(open-hatch,-dt*3,dt*6);
  for(let i=bits.length;i--;){const b=bits[i];b.t-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.vz-=260*dt;if(b.z<0){b.z=0;b.vz*=-.4}if(b.t<0)bits.splice(i,1)}
  // the picture moves in a little while they work, so they can be seen
- close+=((on&&crew?.busy&&(work||crew.t<2.2)?1:0)-close)*Math.min(1,dt*(on?2.6:4.5))}
+ close+=((on&&crew?.busy&&G.hold?1:0)-close)*Math.min(1,dt*(on?2.6:4.5))}
 // places on the deck, on the screen
 const dk=(x,y,z=0)=>[Math.round(PAD.x+x-ox),Math.round((PAD.y+y)*KY-(PAD.z+z)*KZ-oy)];
 // far: what is behind the helicopter. near: what is in front, and the sparks

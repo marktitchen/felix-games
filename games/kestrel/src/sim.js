@@ -53,7 +53,7 @@ function step(G,dt,inp){
  // --- flying
  if(H.st=='fly'||H.st=='landed'){
   const tvx=inp.x*215,tvy=inp.y*172/KY,k=(mag>.1?2:1.9)*(C.duct?.86:1),ovx=H.vx,ovy=H.vy;
-  if(H.st=='landed'){H.vx=H.vy=0;if(mag>.25&&!(G.men.some(m=>m.st=='out'))){H.st='fly';H.up=.5;snd(G,'lift')}}
+  if(H.st=='landed'){H.vx=H.vy=0;if(mag>.25&&!G.hold&&!(G.men.some(m=>m.st=='out'))){H.st='fly';H.up=.5;snd(G,'lift')}}
   else{H.vx+=(tvx-H.vx)*Math.min(1,k*dt);H.vy+=(tvy-H.vy)*Math.min(1,k*dt);if(G.bliz>0&&H.up<=0&&hyp(H.x-PAD.x,H.y-PAD.y)>150)H.vx+=95*G.wind*G.bliz*dt;H.x+=H.vx*dt;H.y+=H.vy*dt;
    for(const[p,v]of[['x','vx'],['y','vy']]){if(H[p]<70){H[p]=70;H[v]=0}if(H[p]>WORLD-70){H[p]=WORLD-70;H[v]=0}}}
   const sp=hyp(H.vx,H.vy);H.sp=sp;H.up=Math.max(0,(H.up||0)-dt);
