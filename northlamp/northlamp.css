@@ -32,5 +32,6 @@
 #nl .small+.txt{margin-top:6px}
 #nl .shots{display:grid;grid-template-columns:1fr 1fr;gap:12px}#nl .shots img{border-radius:10px}
 #nl a:focus-visible,#nl button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(min-width:960px){#nl .two{max-width:1080px;grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){#nl .two,#nl .cols,#nl .shots{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){#nl *,#nlopen{transition:none!important}}

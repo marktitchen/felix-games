@@ -5,6 +5,7 @@
 //   Feedback answers are only a link: Google shows them to nobody but the form's owner.
 // Mum sees all the same games (Mark's ask, 2027-01-01), with Mum's own saves, mumNote in place of note, and no feedback part.
 // Kestrel plays in the app, full screen, and is also first in Dad's own list of games (ONLY in build.py). Mark chose to have it public with no code (2026-12-31).
+// Submerge and Destroy is in everybody's list of games too, Felix's included (Mark's ask to have it here as well, 2027-01-01).
 // To give a game a form: fill in answers and form. To add a game: one more entry in LIST and its pictures in this folder.
 // Tomorrow Called plays in the app: it is Mum's game (ONLY in build.py), marked side:'dad' so it opens from here too, with Dad's own saves. Kestrel is the other way round, side:'mum'.
 {
@@ -29,6 +30,10 @@ const LIST=[
   line:'Somebody is stealing the sea.',about:'Fly a rescue helicopter through four chapters: a dried-up sea, a drowned town, a frozen station and the red planet.',
   play:'kestrel',note:'Fills the whole screen, and works without the internet.',
   shots:[['ks-1.webp','The helicopter on its ship at night in the rain over a flooded town.'],['ks-2.webp','A four-rotor craft on its landing deck on the red planet.']]},
+ {id:'sd',name:'Submerge and Destroy',title:'art',pic:'submerge.webp',alt:'Submerge and Destroy. A purple submarine with a shark’s grin swims under a sunset sea.',
+  line:'Dive deep, aim up, sink the robot fleet.',about:'Steer an armed submarine through eight missions in four seas. Torpedoes go forwards, missiles go up, and two giant bosses are waiting.',
+  play:'submerge',note:'This is the same game as in the main list, with the same progress.',
+  shots:[['sd-1.webp','The submarine fires torpedoes at red robot submarines under a battleship.'],['sd-2.webp','The submarine fires at a giant robot anglerfish in dark water.']]},
 ];
 const out=(url,text,cls,extra='')=>`<a class="${cls}" href="${url}" target="_blank" rel="noopener"${extra}>${text}</a>`;
 const tri='<svg viewBox="0 0 18 20" aria-hidden="true"><path d="M0 0l18 10L0 20z"/></svg>';
