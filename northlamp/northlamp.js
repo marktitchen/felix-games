@@ -5,7 +5,7 @@
 //   Feedback answers are only a link: Google shows them to nobody but the form's owner.
 // Mum sees all the same games (Mark's ask, 2027-01-01), with Mum's own saves, mumNote in place of note, and no feedback part.
 // Kestrel plays in the app, full screen, and is also first in Dad's own list of games (ONLY in build.py). Mark chose to have it public with no code (2026-12-31).
-//   Subquake (Mark's ask, 2027-01-01) is a link to Mark's private copy too. Mark hasn't been asked about making it public.
+// Subquake plays in the app too, from here only (only:'northlamp' in ONLY). Mark chose to have it public (decision card, 2027-01-01).
 // To give a game a form: fill in answers and form. To add a game: one more entry in LIST and its pictures in this folder.
 // Tomorrow Called plays in the app: it is Mum's game (ONLY in build.py), marked side:'dad' so it opens from here too, with Dad's own saves. Kestrel is the other way round, side:'mum'.
 {
@@ -32,7 +32,7 @@ const LIST=[
   shots:[['ks-1.webp','The helicopter on its ship at night in the rain over a flooded town.'],['ks-2.webp','A four-rotor craft on its landing deck on the red planet.']]},
  {id:'sq',name:'Subquake',title:'art',pic:'subquake.webp',alt:'Subquake. Dive, hide, strike. A pixel art submarine glides over a sunken city at sunset.',
   line:'Dive. Hide. Strike.',about:'A 16-bit style submarine game. Hide in the deep, go silent, then burst up through the enemy. Eight stages and four bosses.',
-  link:'https://claude.ai/artifact/U3odD7XjiLvYBEsRmMzt3K',note:'Opens your private copy in Claude, so it needs the internet and your sign-in.',mumNote:'Opens in Claude, so it needs the internet and Dad’s Claude sign-in on this device.',
+  play:'subquake',note:'Plays right here with your own save, and works without the internet.',
   shots:[['sq-1.webp','The submarine fires torpedoes under a huge battleship dropping depth charges.'],['sq-2.webp','The submarine faces a purple mechanical kraken with snapping claws.']]},
 ];
 const out=(url,text,cls,extra='')=>`<a class="${cls}" href="${url}" target="_blank" rel="noopener"${extra}>${text}</a>`;

@@ -22,8 +22,9 @@ const open=e=>{e.hidden=false;e.scrollTop=0;window.clips?.stop()},shut=e=>{e.hid
 // ---------- games for one person only ----------
 // An entry with only:'mum' (ONLY in build.py) is taken out of GAMES while anyone else plays, so no part of the app can show or
 // open it for them. For its own person it comes before everything else.
-// side:'dad' lets one more person open it, but only from a page of its own (northlamp/), never from the lists.
-const ALL=[...GAMES],find=id=>GAMES.find(g=>g.id==id)||ALL.find(g=>g.id==id&&g.side==read().who);
+// side:'dad' (or 'dad mum') lets others open it, but only from a page of its own (northlamp/), never from the lists.
+// only:'northlamp' is nobody's name, so that game is in no list at all.
+const ALL=[...GAMES],find=id=>GAMES.find(g=>g.id==id)||ALL.find(g=>g.id==id&&g.side?.split(' ').includes(read().who));
 function roster(){
  const w=read().who,l=ALL.filter(g=>!g.only||g.only==w);
  if(l.length==GAMES.length&&l.every((g,i)=>g==GAMES[i]))return;
