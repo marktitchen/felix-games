@@ -488,11 +488,13 @@ acts.grow={async enter({to}){const my=flow;this.k=0;this.to=to;P.happy=9;await p
   for(let i=0;i<10;i++){c.save();c.translate(P.x,P.y);c.rotate(t*.4+i*TAU/10);c.fillStyle='#ffffff14';c.beginPath();c.moveTo(0,0);c.lineTo(U*90,-U*9);c.lineTo(U*90,U*9);c.fill();c.restore()}drawMe(t,{})}};
 
 // ---------- dinner: count the shrimps into the dish ----------
+// ---- something new every time: makes a few dozen questions and asks the one that has not come up for longest (m: when each last came up) ----
+const anew=(m,make,key,tries=40)=>{let q,w=1/0;for(let i=0;i<tries&&w;i++){const x=make(),t=m[key(x)]||0;if(t<w||!q){q=x;w=t}}m._=(m._||0)+1;m[key(q)]=m._;if(Object.keys(m).length>600)for(const k in m)if(m[k]<m._-400)delete m[k];return q};
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 acts.feed={
  enter(){this.size();this.course=0;this.goal=this.order();this.next(true)},
  /** kinds of order, easiest first: count to 10, count past 10, fill up to a number, two numbers together, doubles */
- order(){const s=save.skill.feed,L=s<1?0:s<2.2?rnd(0,1):s<3.4?rnd(1,2):s<4.6?rnd(2,3):rnd(2,4);let o;do{o=L==0?{n:rnd(4,9)}:L==1?{n:rnd(10,14)}:L==2?(q=>({n:q,has:rnd(3,q-3),say:['make','n'+q]}))(rnd(8,14)):L==3?((a,b)=>({n:a+b,sum:[a,b],say:['how','n'+a,'add','n'+b]}))(rnd(3,8),rnd(2,6)):(a=>({n:a*2,sum:[a,a],say:['double','n'+a]}))(rnd(3,7))}while(o.n==this.goal?.n);
+ order(){const s=save.skill.feed,L=s<1?0:s<2.2?rnd(0,1):s<3.4?rnd(1,2):s<4.6?rnd(2,3):rnd(2,4);const one=()=>{let o;do{o=L==0?{n:rnd(4,9)}:L==1?{n:rnd(10,14)}:L==2?(q=>({n:q,has:rnd(3,q-3),say:['make','n'+q]}))(rnd(8,14)):L==3?((a,b)=>({n:a+b,sum:[a,b],say:['how','n'+a,'add','n'+b]}))(rnd(3,8),rnd(2,6)):(a=>({n:a*2,sum:[a,a],say:['double','n'+a]}))(rnd(3,7))}while(o.n==this.goal?.n);return o};const o=anew((save.met??={}).feed??={},one,o=>[o.n,o.has,o.sum].join());
   o.say??=['o'+o.n];o.topic=L<2?'count':'adding';return o},
  async next(first){const my=flow,g=first?this.goal:this.goal=this.order();this.miss=0;this.busy=0;this.count=-1;this.ghost=0;this.dish=[];this.swim=[];$('tick').disabled=true;for(let i=0;i<(g.has||0);i++)this.dish.push({lock:1,x:0,y:0,s:1});
   for(let i=0;i<Math.min(20,g.n+5);i++)this.swim.push(this.fresh());this.size();if(first&&!save.seen.feed){await say('feed');if(my!=flow)return;hint(()=>{const s=this.swim[0];return this.dish.length<2&&s?[s.x,s.y]:null},.3)}if(first)P.happy=1;await say(g.say)},
@@ -563,7 +565,7 @@ acts.wash={enter(){this.size();this.end=0;this.f=null;this.gems=Array.from({leng
 // ---------- nap time, part one: turn the clock ----------
 acts.clock={
  async enter(){const my=flow,live=()=>my==flow;this.size();this.L=Math.min(3,Math.floor(save.skill.clock/1.5));this.miss=0;this.ghost=0;this.busy=1;$('tick').disabled=true;
-  const L=save.seen['clock'+this.L]?rnd(Math.max(0,this.L-1),this.L):this.L;this.kind=L;const m=[0,30,15,45][L];let h=rnd(1,12);
+  const L=save.seen['clock'+this.L]?rnd(Math.max(0,this.L-1),this.L):this.L;this.kind=L;const m=[0,30,15,45][L];let h=anew((save.met??={})['clock'+L]??={},()=>rnd(1,12),h=>h);
   if(!save.seen['clock'+L]){      // the first time, the game shows one whole go
    const e=[3,4,2,6][L];this.goal=e*60+m;this.set(L?e*60:12*60);await say('clock'+L);if(!live())return;await say('nap',this.word(this.goal));if(!live())return;const a=this.t,b=L?this.goal:15*60;for(let k=0;k<1&&live();){k=Math.min(1,k+.012);this.set(mix(a,b,ease(k)));this.demo=1;await pause(26)}if(!live())return;SND.yes();await pause(900);if(!live())return;this.demo=0;save.seen['clock'+L]=1;keep();h=e%12+rnd(2,5);await say('you');if(!live())return}
   h=(h-1)%12+1;this.goal=h*60+m;this.set(L==0?((h+rnd(3,8))%12)*60:h*60+m-[0,60,45,75][L]);this.busy=0;$('tick').disabled=true;if(L<1||!save.skill.clock)hint(()=>this.moved?null:this.tip(this.kind?1:0),1);this.moved=0;await say('nap',this.word(this.goal))},
@@ -591,10 +593,11 @@ acts.clock={
  leave(){this.g=null;this.demo=0;hint(null)}};
 
 // ---------- nap time, part two: play the lullaby back ----------
-const LULL=[[4,2,0],[0,2,4,2],[4,4,3,2],[0,1,2,3,2],[4,2,3,1,0],[2,4,3,2,1,0],[0,2,4,4,3,2],[4,3,2,4,3,2,0]],NOTE=[0,2,4,7,9],JCOL=[['#ffb3e0','#e0408f'],['#ffd98a','#f07a14'],['#a6f7dc','#1fae86'],['#9fd8ff','#2f7bff'],['#d3b4ff','#7a3dff']];
+/** A new little tune of n notes: small steps, never one note three times, coming home at the end */
+const lullaby=n=>{const l=[rnd(0,2)*2];while(l.length<n-1){const x=l.at(-1)+rnd(-2,2);if(x<0||x>4||x==l.at(-1)&&x==l.at(-2))continue;l.push(x)}const e=l.at(-1);l.push(e>2?2:e==0?(l.at(-2)==0?1:2):0);return l},NOTE=[0,2,4,7,9],JCOL=[['#ffb3e0','#e0408f'],['#ffd98a','#f07a14'],['#a6f7dc','#1fae86'],['#9fd8ff','#2f7bff'],['#d3b4ff','#7a3dff']];
 acts.tune={
  async enter(){this.part=0;this.lit=[0,0,0,0,0];this.dark=0;this.clean=1;this.go(true)},size(){},
- async go(first){const my=flow,s=Math.floor(save.skill.tune),len=clamp(3+s+this.part,3,7),L=LULL.filter(l=>l.length==len);this.song=L[rnd(0,L.length-1)];this.at=0;this.miss=0;this.busy=1;await say(first?'tune':'tunenext');if(my==flow)this.play()},
+ async go(first){const my=flow,s=Math.floor(save.skill.tune),len=clamp(3+s+this.part,3,7),met=(save.met??={}).tune??={};this.song=anew(met,()=>lullaby(len),l=>l.join(''));this.at=0;this.miss=0;this.busy=1;await say(first?'tune':'tunenext');if(my==flow)this.play()},
  async play(){const my=flow;this.busy=1;this.at=0;await pause(350);for(const n of this.song){if(my!=flow)return;this.ring(n);P.open=1;await pause(560)}if(my!=flow)return;await pause(200);this.busy=0;if(this.miss>1||!save.seen.tune)hint(()=>this.busy?null:this.pos(this.song[this.at]),this.miss>1?0:.6)},
  ring(n){this.lit[n]=1;bell(NOTE[n]);const[x,y]=this.pos(n);add('text',x,y-U*12,{s:'♪',r:U*8,vy:-U*18,life:.8,col:JCOL[n][0]})},
  pos(n){const w=Math.min(W/5,U*24);return[W/2+(n-2)*w,H-Math.max(110,U*24)-n*U*2.4]},

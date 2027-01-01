@@ -247,6 +247,12 @@ const STAGES=[
  {who:'trumpet',learn:['A4'],pool:'C4 D4 E4 F4 G4 A4 A4',bpm:108,tune:'C C G G | A A G:2 | F F E E | D D C:2 | G G F F | E E D:2 | G G F F | E E D:2 | C C G G | A A G:2 | F F E E | D D C:2',ch:'C C F C F C G C C F C G C F C G C C F C F C G C'},   // Twinkle Twinkle Little Star
  {who:'whale',learn:['B4','C5'],pool:'C4 D4 E4 F4 G4 A4 B4 B4 C5 C5',bpm:126,tune:'C5:2 B A | G:3 F | E:2 D:2 | C:3 G | A:3 A | B:3 B | C5:4 | C5 C5 B A | G G:2 F | C5 C5 B A | G G:2 F | E E E E | E:2 F:2 | G:4 | C5 A:2 G | F:2 E:2 | D:2 D:2 | C:4',ch:'C C C C C G C C F F G G C C C C C C C C C C C C C C C C F F C C G G C C'}   // Joy to the World, 1839, evened out
 ];
+// ---- something new every time: makes a few dozen questions and asks the one that has not come up for longest (m: when each last came up) ----
+const anew=(m,make,key,tries=40)=>{let q,w=1/0;for(let i=0;i<tries&&w;i++){const x=make(),t=m[key(x)]||0;if(t<w||!q){q=x;w=t}}m._=(m._||0)+1;m[key(q)]=m._;if(Object.keys(m).length>600)for(const k in m)if(m[k]<m._-400)delete m[k];return q};
+/** New bars of rhythm for a stage, from the beats it teaches. The first time through, a stage keeps its own bars, which go from easy to hard. */
+function newBars(s,m){const one=s.rhythm[0]=='one',beat=()=>one?(Math.random()<.5?['x',1]:['x:2',2]):[['x',1],['x',1],['x:.5 x:.5',1],['x:.5 x:.5',1],['-',1],['x:2',2]][Math.random()*6|0];
+ const bar=()=>{for(;;){const b=[];let t=0;while(t<4){const[x,d]=beat();if(t+d>4||x=='-'&&(!b.length||b.at(-1)=='-'))continue;b.push(x);t+=d}const s=b.join(' ');if(one||/- |-$|\.5/.test(s)&&(s.match(/x/g).length>1))return s}};
+ let last='';return s.rounds.map(([demo])=>{last=anew(m,()=>{let b;do b=bar();while(b==last);return b},b=>b);return[demo,last]})}
 const BAND=STAGES.map(s=>s.who);
 const CH={C:[60,64,67],F:[60,65,69],G:[59,62,67],Am:[60,64,69],Dm:[62,65,69],Em:[59,64,67]},ROOT={C:36,F:41,G:43,Am:45,Dm:38,Em:40};
 const LOOP='Am F C G Am F G G Am F C G Dm F G C'.split(' ');   // the band's own piece, a bar each
@@ -450,8 +456,8 @@ function drawFx(dt){
  fx.globalAlpha=1;bits=bits.filter(b=>b.t<b.l)}
 
 /* ================= Game ================= */
-const KEY='nori-v1',save={st:{},bolt:0,cal:0};       // st: {'stage number@bolt': stars}
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s){for(const[k,v]of Object.entries(s.st||{}))if(/^[0-7]@[0-2]$/.test(k))save.st[k]=clamp(v|0,0,3);save.bolt=clamp(s.bolt|0,0,2);save.cal=clamp(+s.cal||0,-.06,.06)}}catch(e){}
+const KEY='nori-v1',save={st:{},bolt:0,cal:0,met:{}};       // st: {'stage number@bolt': stars}
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){for(const[k,v]of Object.entries(s.st||{}))if(/^[0-7]@[0-2]$/.test(k))save.st[k]=clamp(v|0,0,3);save.bolt=clamp(s.bolt|0,0,2);save.cal=clamp(+s.cal||0,-.06,.06);for(const k in s.met||{})save.met[k]=s.met[k]|0}}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 // the week page in the app reads this: per day, [right first time, answered]
 function learned(ok){try{const L=JSON.parse(localStorage.getItem('learn-v1'))||{},d=new Date,k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,r=((L[k]??={}).music??=[0,0]);r[0]+=ok?1:0;r[1]++;localStorage.setItem('learn-v1',JSON.stringify(L))}catch(e){}}
@@ -594,7 +600,7 @@ function teachBeat(k,ok){return new Promise(async done=>{
  await speak(k);if(ok()&&!told){told=true;next()}})}
 async function beats(b,ok){
  await speak('copy');if(!ok())return 0;
- const sp=60/S.bpm/[.9,1.050,1.200][b],l=[],R=S.rounds;R.forEach(([demo,p],i)=>{const o=i*8;if(demo&&b<2)for(const e of beam(read(p)))l.push({...e,t:e.t+o,demo:1});for(const e of beam(read(p)))l.push({...e,t:e.t+o+4,round:i})});
+ const sp=60/S.bpm/[.9,1.050,1.200][b],l=[],R=best(at)>0?newBars(S,save.met):S.rounds;store();R.forEach(([demo,p],i)=>{const o=i*8;if(demo&&b<2)for(const e of beam(read(p)))l.push({...e,t:e.t+o,demo:1});for(const e of beam(read(p)))l.push({...e,t:e.t+o+4,round:i})});
  l.bars=R.length*2;let good=0,spoke=false;const chs=['Am','F','C','G'],drums=new Set([...awake(),'puff',S.who]);drums.delete('clams');
  const at16=new Map(l.filter(e=>e.demo&&!e.rest).map(e=>[Math.round(e.t*4),e]));
  return perform(l,sp,R.length*8,(n,t)=>{

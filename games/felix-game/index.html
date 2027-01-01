@@ -335,6 +335,8 @@ const rnd = n => Math.floor(Math.random()*n);
 const pick = a => a[rnd(a.length)];
 const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 const options = (right, pool, n) => shuffle([right, ...shuffle(pool.filter(x=>x!==right)).slice(0,n-1)]);
+// ---- something new every time: makes a few dozen questions and asks the one that has not come up for longest (m: when each last came up) ----
+const anew=(m,make,key,tries=40)=>{let q,w=1/0;for(let i=0;i<tries&&w;i++){const x=make(),t=m[key(x)]||0;if(t<w||!q){q=x;w=t}}m._=(m._||0)+1;m[key(q)]=m._;if(Object.keys(m).length>600)for(const k in m)if(m[k]<m._-400)delete m[k];return q};
 const pro = () => state.level==='pro';   // harder: up to 20, sums with no counters, and six answers to pick from
 
 /* ---------- games ---------- */
@@ -390,7 +392,7 @@ const showHome = () => {
     </div>${guide}`;
 };
 const showQuestion = () => {
-  busy=false; q = GAMES[game].make();
+  busy=false; const met=((state.fresh??={})[game+(pro()?'-pro':'')]??={}); q = anew(met, GAMES[game].make, x=>game==='adding'?x.text:x.answer); save();
   main.innerHTML = `
     <div class="progress">${Array.from({length:ROUND},(_, i)=>`<span class="${i<done?'on':''}"></span>`).join('')}</div>
     <div class="bubble"><span>${q.text}</span>

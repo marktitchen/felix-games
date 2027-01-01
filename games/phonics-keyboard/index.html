@@ -461,9 +461,12 @@ const ALIEN=[1,1,1,0,0,1,1,0,0,0];
 const WARM=[{warm:true,alien:false,words:['in','at','beg','sum']},{warm:true,alien:true,words:['ot','vap','osk','ect']}];
 const pagesOf=y=>{const w=PAPERS[y][1].split(' ');return ALIEN.map((a,i)=>({alien:!!a,words:w.slice(i*4,i*4+4)}))};
 const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-function quick(){ // 12 words from any of the three checks: easier alien, harder alien, then real words of both kinds
-  const all=Object.keys(PAPERS).flatMap(y=>pagesOf(y).map((p,i)=>({...p,i}))),from=(f,n)=>mix(all.filter(f).flatMap(p=>p.words)).slice(0,n);
-  return[{alien:true,words:from(p=>p.i<3,4)},{alien:true,words:from(p=>p.i==5||p.i==6,4)},{alien:false,words:[...from(p=>p.i==3||p.i==4,2),...from(p=>p.i>6,2)]}];
+// ---- something new every time: whatever has not come up for longest, in a random order. m remembers when each thing last came up ----
+const fresh=(m,pool,n,key=x=>x)=>{const when=x=>m[key(x)]||0,o=mix(pool).sort((a,b)=>when(a)-when(b)),isNew=o.filter(x=>!when(x)),k=n-isNew.length;return k<=0?isNew.slice(0,n):[...isNew,...mix(o.slice(isNew.length,isNew.length+Math.max(k,Math.ceil(o.length/2)))).slice(0,k)]},met=(m,k)=>{m[k]=m._=(m._||1)+1};
+function quick(){ // 12 words from any of the three checks, the ones that have not come up for longest: easier alien, harder alien, then real words of both kinds
+  const all=Object.keys(PAPERS).flatMap(y=>pagesOf(y).map((p,i)=>({...p,i}))),from=(f,n)=>fresh(met_,all.filter(f).flatMap(p=>p.words),n),met_=last.met??={};
+  const q=[{alien:true,words:from(p=>p.i<3,4)},{alien:true,words:from(p=>p.i==5||p.i==6,4)},{alien:false,words:[...from(p=>p.i==3||p.i==4,2),...from(p=>p.i>6,2)]}];
+  for(const p of q)for(const w of p.words)met(met_,w);try{localStorage.setItem('phonics-check',JSON.stringify(last))}catch(e){}return q;
 }
 // an eye with a flat, slanted lid: s is 1 for a left eye, -1 for a right eye, 0 for level
 const lidEye=(x,y,r,s)=>{const h=-.3*r,m=.3*s,A=1+m*m,B=m*h,D=Math.sqrt(B*B-A*(h*h-r*r)),[p,q]=[(-B-D)/A,(-B+D)/A].map(v=>`${(x+v).toFixed(1)} ${(y+h+m*v).toFixed(1)}`);

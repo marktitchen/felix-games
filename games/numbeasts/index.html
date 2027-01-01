@@ -636,6 +636,8 @@ function buildThings(){const T={},w=H('#e8ecff'),v=H('#8250ff'),g=H('#ffc928'),b
 
 // Numbeasts: screens, sums, camera and drawing. The rules are in core.js and the sums in sums.js.
 const C=Core,PI=Math.PI,$=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// ---- something new every time: makes a few dozen questions and asks the one that has not come up for longest (m: when each last came up) ----
+const anew=(m,make,key,tries=40)=>{let q,w=1/0;for(let i=0;i<tries&&w;i++){const x=make(),t=m[key(x)]||0;if(t<w||!q){q=x;w=t}}m._=(m._||0)+1;m[key(q)]=m._;if(Object.keys(m).length>600)for(const k in m)if(m[k]<m._-400)delete m[k];return q};
 const fresh=()=>({v:1,own:{},pal:null,book:{},pearls:0,hard:1,sk:[0,0,0,0,0,0],got:{},round:0,z:0,told:{},mute:0,won:0,run:0,runDay:'',winDay:'',egg:0,gold:{}});
 let save=fresh();try{const s=JSON.parse(localStorage.getItem('numbeasts'));if(s&&s.own&&Array.isArray(s.sk))save={...save,...s}}catch(e){}
 const store=()=>{try{localStorage.setItem('numbeasts',JSON.stringify(save))}catch(e){}};
@@ -852,7 +854,7 @@ const HOW={two:'count',rods:'count',cut:'away',gap:'fill',tens:'fill',half:'half
 const KEYS=[1,2,3,4,5,'del',6,7,8,9,0,'go'],KEYART={del:'<svg viewBox="0 0 32 24"><path d="M10 2h20v20H10L1 12z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M15 8l8 8M23 8l-8 8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',go:'<svg viewBox="0 0 24 24"><path d="M4 13l6 6L20 6" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
 $('ans').innerHTML=KEYS.map(k=>`<button data-k="${k}" ${KEYART[k]?`class="${k}" aria-label="${k=='go'?'Done':'Rub out'}"`:''}>${KEYART[k]||k}</button>`).join('');for(const b of $('ans').children)b.onclick=()=>key(b.dataset.k);
 let firstEgg=0,missed={};  // a sum that went wrong comes back once, a little later
-function nextSum(){const A=G.ask;if(!A||G.open!='ask')return;const k=A.kind=='feed'?A.fam:A.kind=='boss'?R()*6|0:A.f.fam,l=level(k),m=missed[k];let q;if(m&&m.key!=A.last&&Math.abs(m.level-l)<2){q=m;delete missed[k]}else q=Sums.make(k,l,R,A.last);
+function nextSum(){const A=G.ask;if(!A||G.open!='ask')return;const k=A.kind=='feed'?A.fam:A.kind=='boss'?R()*6|0:A.f.fam,l=level(k),m=missed[k];let q;if(m&&m.key!=A.last&&Math.abs(m.level-l)<2){q=m;delete missed[k]}else q=anew(save.met??={},()=>Sums.make(k,l,R,A.last),x=>k+':'+x.key);
  Object.assign(A,{q,last:q.key,tries:0,lock:0,must:0,lamp:0,typed:'',at:G.now});
  $('sum').innerHTML=q.show.map(x=>x===null?'<i class="box"></i>':typeof x=='number'?`<b>${x}</b>`:x==','?'':`<u>${x}</u>`).join('');$('sum').classList.toggle('long',q.show.length>5);
  fill();picture(l<2);$('ask').classList.remove('wait');say(q.say,1);if(!save.told.type){save.told.type=1;say('type')}}
