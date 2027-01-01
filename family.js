@@ -52,7 +52,9 @@ function sort(fresh,glide){
   day[id]=weight(before?since(before):30,r,chance(today+d.who+id));
   if(fresh)turn[id]=weight(r?.last?(now-r.last)/864e5:30,r,Math.random());
  }
- const news=GAMES.filter(x=>now-new Date(x.added)<FRESH*864e5&&!g[x.id]?.n).slice(0,NEW).map(x=>x.id);      // GAMES has the newest first
+ // GAMES has the newest first. Each tab (Games, Learning) shows its own newest, and the other tab gets a star if something new is in it.
+ const unplayed=GAMES.filter(x=>now-new Date(x.added)<FRESH*864e5&&!g[x.id]?.n),here=new Set([...$('icons').querySelectorAll('[data-play]')].map(e=>e.dataset.play));
+ const news=unplayed.filter(x=>here.has(x.id)).slice(0,NEW).map(x=>x.id);window.starTabs?.(unplayed);
  put($('icons'),pts,TOP,day,news,glide);put($('big'),pts,FRONT,turn,news);
  if(fresh){$('big').scrollLeft=0;$('hall').scrollTop=0;$('big').dispatchEvent(new Event('scroll'))}
 }

@@ -108,3 +108,6 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 /* This person's three most played games: family.js */
 #hall [data-rank]::before{content:attr(data-rank);position:absolute;left:5%;top:5px;z-index:2;width:32%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#ffc928;color:#0b0a1f;font-size:clamp(17px,2.4vw,26px);font-weight:800;line-height:1;box-shadow:0 0 0 2px #0b0a1f,0 2px 8px #0006}
 #hall #big [data-rank]::before{left:14px;top:14px;width:62px;font-size:36px}
+/* The Games and Learning tabs (games-dashboard/index.html): room for them at the end of the page, and only learning games in Learning */
+#hall{padding-bottom:calc(var(--bar) + 20px + env(safe-area-inset-bottom))}
+body.learning :is(#daily,#duels,#northlamp){display:none!important}
