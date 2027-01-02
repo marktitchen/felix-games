@@ -24,7 +24,7 @@ function spawn(k,x,y,o={}){
  if(k=='eel'){e.path=Array.from({length:240},()=>[x,170]);e.a=Math.PI;e.y=170}if(k=='kraken'){e.y=150}if(PLAIN(k)&&!K.boss)S.total++;S.foes.push(e);return e}
 const bullet=(x,y,a,v,o={})=>{v*=LEVEL[S.level].shot;S.bul.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,r:3,...o})};
 const aim=(x,y)=>Math.atan2(S.ty-y,S.tx-x); // at you, or at the last place they heard you
-function boom(x,y,s,blast=0){E('boom',{x,y,s});if(blast&&!S.dead&&Math.hypot(Math.max(0,Math.abs(S.x-x)-22),S.y-y)<blast)hurt()}
+function boom(x,y,s,blast=0){E('boom',{x,y,s});if(blast&&!S.dead&&Math.hypot(Math.max(0,Math.abs(S.x-x)-15),S.y-y)<blast)hurt()}
 function hurt(){if(S.inv>0||S.dead||S.win)return;S.hull--;S.hits++;S.inv=1.4;S.chain=0;heard(1);E('hurt',{x:S.x,y:S.y});if(S.hull<=0){S.dead=.01;S.lives--;E('boom',{x:S.x,y:S.y,s:3});E('die',{})}}
 function points(n){S.score+=n;if(S.score>=S.nextLife){S.nextLife+=150000;S.lives++;E('life',{})}}
 function drop(x,y,c){const pool=c||(rnd()<.30?'P':rnd()<.40?'S':rnd()<.55?'H':rnd()<.72?'+':'B');S.caps.push({x,y:Math.max(y,SEA+18),c:!c&&pool==S.wpn&&rnd()<.5?'T':pool,t:0})}
@@ -34,8 +34,8 @@ function kill(e){if(e.gone)return;const K=KIND[e.k];e.gone=1;S.chain++;S.ct=2.5;
  if(e.k=='freight')drop(e.x,SEA+20,S.hull<S.max?'+':'P');else if(e.k=='hunter'||e.k=='ship')rnd()<.6&&drop(e.x,e.y);if(e.k=='mine')boom(e.x,e.y,1,20);if(S.level==2&&e.k=='jelly')for(let i=0;i<6;i++)bullet(e.x,e.y,i*1.047,55)}
 function hit(e,d,x,y){if(e.gone||e.die)return;if(e.k=='kraken'&&!e.open){E('clink',{x,y});return}e.hp-=d*(e.k=='dread'?(e.stun>0?2.2:.6):e.k=='eel'||e.k=='drill'?(e.stun>0?2.3:.65):1);e.hit=.07;E('hit',{x,y});if(e.hp<=0)kill(e)}
 function bomb(){if(S.bombs<=0||S.bcool>0||S.dead||S.win)return;S.bombs--;S.bcool=1.2;S.inv=Math.max(S.inv,1.2);S.bul.length=0;S.kegs.length=0;E('bomb',{x:S.x,y:S.y});for(const e of[...S.foes])if(e.x>S.cam-30&&e.x<S.cam+S.vw+40)hit(e,KIND[e.k].boss?18:14,e.x,e.y)}
-function fire(){const f=S.f,x=S.x+f*46,y=S.y+2,q=(dy,a,o={})=>S.shots.push({x,y:y+dy,vx:Math.cos(a)*330*f,vy:Math.sin(a)*330,t:0,...o,d:(o.d||1)*(S.strike>0?1.8:1),gold:S.strike>0});if(S.hid){q(0,0,{d:4+12*S.charge,h:1,big:1});S.cool=.34;S.charge=0;E('silent',{});return}if(S.shots.filter(s=>!s.m).length>16)return;
- if(S.wpn=='T'){S.cool=.17;if(S.pow==1)q(0,0,{d:1.35});else if(S.pow==2){q(-4,0,{d:1});q(5,0,{d:1})}else{q(-8,0,{d:1});q(1,0,{d:1});q(10,0,{d:1})}}
+function fire(){const f=S.f,x=S.x+f*31,y=S.y+1,q=(dy,a,o={})=>S.shots.push({x,y:y+dy,vx:Math.cos(a)*330*f,vy:Math.sin(a)*330,t:0,...o,d:(o.d||1)*(S.strike>0?1.8:1),gold:S.strike>0});if(S.hid){q(0,0,{d:4+12*S.charge,h:1,big:1});S.cool=.34;S.charge=0;E('silent',{});return}if(S.shots.filter(s=>!s.m).length>16)return;
+ if(S.wpn=='T'){S.cool=.17;if(S.pow==1)q(0,0,{d:1.35});else if(S.pow==2){q(-3,0,{d:1});q(4,0,{d:1})}else{q(-6,0,{d:1});q(1,0,{d:1});q(8,0,{d:1})}}
  else if(S.wpn=='S'){S.cool=.2;const n=S.pow+2;for(let i=0;i<n;i++)q(0,(i-(n-1)/2)*.17,{d:.85})}
  else{S.cool=.24;for(let i=0;i<S.pow;i++)q((i-(S.pow-1)/2)*8,(i-(S.pow-1)/2)*.35,{h:1,d:1.25})}E('fire',{})}
 const TURN=.16; // seconds to swing round
@@ -44,16 +44,16 @@ const LAYER=190,QUIET=48; // depth of the cold layer; how fast you may drift whi
 function heard(t=.7){if(S.hid){S.echo=null;E('heard',{x:S.x,y:S.y});for(const e of S.foes)e.fire=Math.max(e.fire,.35)}S.hid=false;S.hidT=0;S.hush=-t;S.charge=0}
 function ping(x,y,mx=460){if(S.pcd>0)return false;S.pcd=1;S.pings.push({x,y,r:6,mx});E('ping',{});return true}
 function quiet(d,inp){const v=Math.hypot(S.vx,S.vy);S.strike-=d;S.pcd-=d;S.deep=S.y>LAYER;
- for(const p of S.pings){const was=p.r,q=Math.hypot(p.x-S.x,p.y-S.y);p.r+=165*d;if(p.r>p.mx)p.gone=1;if(was<q&&p.r>=q&&S.hid){if(v>QUIET)heard(1);else{S.slips++;points(200);S.charge=Math.min(1,S.charge+.25);E('slip',{x:S.x,y:S.y-26})}}}S.pings=S.pings.filter(p=>!p.gone);
+ for(const p of S.pings){const was=p.r,q=Math.hypot(p.x-S.x,p.y-S.y);p.r+=165*d;if(p.r>p.mx)p.gone=1;if(was<q&&p.r>=q&&S.hid){if(v>QUIET)heard(1);else{S.slips++;points(200);S.charge=Math.min(1,S.charge+.25);E('slip',{x:S.x,y:S.y-20})}}}S.pings=S.pings.filter(p=>!p.gone);
  if(S.dead||S.win||S.br){S.hid=false;S.charge=0;S.hush=Math.min(S.hush,0)}
  else if(!S.deep||inp.fire||inp.mis||S.cool>0||S.mcool>0){if(S.hid){S.hid=false;S.hidT=0}S.hush=Math.min(0,S.hush+d);S.charge=0}
  else{S.hush=Math.min(1,S.hush+d*2.4);if(S.hush>=1&&!S.hid){S.hid=true;S.hidT=0;S.echo={x:S.x,y:S.y,f:S.f};E('hide',{})}if(S.hid){S.hidT+=d;const c=S.charge;S.charge=Math.min(1,c+d*.62);if(c<1&&S.charge>=1)E('ready',{});if(inp.y<-.55&&S.charge>=.35){S.br={t:0,pw:S.charge,n:0,seen:[],air:0};S.hid=false;S.charge=0;S.f=Math.abs(inp.x)>.25?Math.sign(inp.x):S.f;S.turn=0;E('launch',{x:S.x,y:S.y})}}}
  if(S.hid&&S.echo){S.tx=S.echo.x;S.ty=S.echo.y}else{S.tx=S.x;S.ty=S.y;S.echo=null}}
 /** The strike: straight up through whatever is above, and out of the water. Under a roof it brings the roof down instead. */
-function breach(d,inp){const b=S.br,top=STAGES[S.stage].ceil?Math.max(SEA+22,roofY(S.stage,S.x)+30):null;b.t+=d;S.inv=Math.max(S.inv,.12);S.vx+=(clamp(inp.x,-1,1)*150-S.vx)*Math.min(1,d*9);
+function breach(d,inp){const b=S.br,top=STAGES[S.stage].ceil?Math.max(SEA+15,roofY(S.stage,S.x)+21):null;b.t+=d;S.inv=Math.max(S.inv,.12);S.vx+=(clamp(inp.x,-1,1)*150-S.vx)*Math.min(1,d*9);
  if(!b.air){S.vy=-(350+110*b.pw);if(top==null&&S.y<SEA+4){b.air=1;S.vy=-(265+55*b.pw);E('breach',{x:S.x,y:SEA})}}else S.vy+=920*d;S.x+=S.vx*d;S.y+=S.vy*d;
  S.bul=S.bul.filter(q=>Math.hypot(q.x-S.x,q.y-S.y)>40);S.kegs=S.kegs.filter(q=>Math.hypot(q.x-S.x,q.y-S.y)>40);
- for(const e of S.foes){if(e.gone||e.die||e.k=='berg'||b.seen.includes(e))continue;const K=KIND[e.k];if(Math.abs(e.x-S.x)>K.w*.9+24||Math.abs(e.y-S.y)>K.h+18)continue;b.seen.push(e);
+ for(const e of S.foes){if(e.gone||e.die||e.k=='berg'||b.seen.includes(e))continue;const K=KIND[e.k];if(Math.abs(e.x-S.x)>K.w*.9+17||Math.abs(e.y-S.y)>K.h+13)continue;b.seen.push(e);
   if(e.k!='mine'){b.n++;S.strikes++;S.big=Math.max(S.big,b.n);const p=500*b.n;points(p);E('ram',{x:e.x,y:e.y,n:b.n,p})}
   if(K.boss){if(e.k=='kraken'&&!e.open){e.look=3;E('clink',{x:S.x,y:S.y})}else{if(e.k!='kraken')e.stun=Math.max(e.stun||0,4);hit(e,(e.k=='kraken'?20:11)+(e.k=='kraken'?14:5)*b.pw,S.x,S.y)}}else hit(e,60,e.x,e.y)}
  const land=b.air&&S.vy>0&&S.y>SEA+26,roof=top!=null&&S.y<=top;if(!land&&!roof)return;
@@ -62,11 +62,11 @@ function breach(d,inp){const b=S.br,top=STAGES[S.stage].ceil?Math.max(SEA+22,roo
  S.bul=S.bul.filter(q=>Math.hypot(q.x-S.x,q.y-S.y)>120);S.br=null;S.vy=roof?70:120;S.strike=3;S.inv=Math.max(S.inv,.9);S.hush=-.5}
 function step(d,inp){const L=STAGES[S.stage],D=LEVEL[S.level];S.t+=d;S.inv-=d;S.cool-=d;S.mcool-=d;S.bcool-=d;if((S.ct-=d)<0&&S.chain){S.chain=0}
  if(S.dead){S.dead+=d;if(S.dead>2.2){if(S.lives<=0)S.over=1;else{S.dead=0;S.hull=S.max;S.inv=3;S.pow=Math.max(1,S.pow-1);S.bombs=Math.max(S.bombs,2);S.x=S.cam+50;S.y=150;S.vx=S.vy=0;E('back',{})}}}
- else if(S.br){breach(d,inp);S.turn=0;S.x=clamp(S.x,S.cam+40,S.cam+S.vw-56);if(inp.bomb)bomb()}
+ else if(S.br){breach(d,inp);S.turn=0;S.x=clamp(S.x,S.cam+28,S.cam+S.vw-40);if(inp.bomb)bomb()}
  else{let{x,y}=inp;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}const v=158,q=Math.min(1,d*26);S.vx+=(x*v-S.vx)*q;S.vy+=(y*v*.86-S.vy)*q;S.x+=S.vx*d;S.y+=S.vy*d;if(S.hid&&y>-.55)S.y=Math.max(S.y,LAYER+4); // the layer holds you under until you push hard
   if(!inp.fire&&Math.abs(x)>.25&&Math.sign(x)!=S.f&&S.turn<=0){S.f=Math.sign(x);S.turn=TURN}S.turn-=d;
-  S.x=clamp(S.x,S.t<1.500&&!S.win?S.cam-60:S.cam+40,S.win?9e9:S.cam+S.vw-56);S.y=clamp(S.y,Math.max(SEA+22,roofY(S.stage,S.x)+30),Math.min(floorY(S.stage,S.x-24),floorY(S.stage,S.x+24))-16);if(S.t<1.4&&S.x<S.cam+90)S.x+=90*d;
-  if(inp.fire&&S.cool<=0&&S.turn<=0&&!S.win)fire();if(inp.mis&&S.mcool<=0&&!S.win){S.mcool=.32;S.shots.push({x:S.x+S.f*6,y:S.y-18,vx:S.vx*.3,vy:-120,d:2.5,t:0,m:1});E('mis',{})}if(inp.bomb)bomb()}
+  S.x=clamp(S.x,S.t<1.500&&!S.win?S.cam-60:S.cam+28,S.win?9e9:S.cam+S.vw-40);S.y=clamp(S.y,Math.max(SEA+15,roofY(S.stage,S.x)+21),Math.min(floorY(S.stage,S.x-16),floorY(S.stage,S.x+16))-11);if(S.t<1.4&&S.x<S.cam+90)S.x+=90*d;
+  if(inp.fire&&S.cool<=0&&S.turn<=0&&!S.win)fire();if(inp.mis&&S.mcool<=0&&!S.win){S.mcool=.32;S.shots.push({x:S.x+S.f*4,y:S.y-12,vx:S.vx*.3,vy:-120,d:2.5,t:0,m:1});E('mis',{})}if(inp.bomb)bomb()}
  quiet(d,inp);
  // the screen follows you, and holds still for a wave or a boss
  if(!S.win){const want=S.x-S.vw*(S.f>0?.34:.52),end=L.len-S.vw,lo=S.lock?S.lock:S.check,hi=S.lock?S.lock:end;S.cam+=clamp((clamp(want,lo,Math.max(lo,hi))-S.cam)*Math.min(1,d*4.5),-230*d,230*d);if(Math.abs(clamp(want,lo,Math.max(lo,hi))-S.cam)<.5)S.cam=clamp(want,lo,Math.max(lo,hi))}
@@ -86,9 +86,9 @@ function step(d,inp){const L=STAGES[S.stage],D=LEVEL[S.level];S.t+=d;S.inv-=d;S.
   if(!s.gone)for(const k of S.bul)if(k.hp&&Math.abs(k.x-s.x)<9&&Math.abs(k.y-s.y)<8){s.gone=k.gone=1;points(50);boom(k.x,k.y,0);break}}
  // theirs
  for(const b of S.bul){b.t+=d;if(b.g)b.vy+=b.g*d;if(b.home&&b.t<3){const a=aim(b.x,b.y),c=Math.atan2(b.vy,b.vx),v=Math.hypot(b.vx,b.vy);let k=((a-c+9.42478)%6.28319)-3.14159;const n=c+clamp(k,-1.5*d,1.5*d);b.vx=Math.cos(n)*v;b.vy=Math.sin(n)*v}b.x+=b.vx*d;b.y+=b.vy*d;
-  if(b.x<S.cam-30||b.x>edge+60||b.y<-20||b.t>9||b.y>floorY(S.stage,b.x)||(b.t>.4&&b.y<roofY(S.stage,b.x)))b.gone=1;if(!S.dead&&Math.abs(b.x-S.x)<30+b.r&&Math.abs(b.y-S.y-3)<6+b.r&&S.inv<=0){b.gone=1;boom(b.x,b.y,0);hurt()}}
- for(const k of S.kegs){k.t+=d;k.vy=Math.min(k.v||46,k.vy+90*d);k.y+=k.vy*d*(k.y<SEA?2.4:1);k.x+=Math.sin(k.t*3)*4*d;if(!S.dead&&Math.abs(k.x-S.x)<34&&Math.abs(k.y-S.y)<14||k.y>Math.min(k.to,floorY(S.stage,k.x)-4)){k.gone=1;boom(k.x,k.y,2,26)}}
- for(const c of S.caps){c.t+=d;c.x-=12*d;c.y=clamp(c.y+Math.sin(c.t*3)*10*d,SEA+18,floorY(S.stage,c.x)-14);if(c.t>14||c.x<S.cam-20)c.gone=1;if(!S.dead&&Math.abs(c.x-S.x)<48&&Math.abs(c.y-S.y)<20){c.gone=1;take(c.c,c)}}
+  if(b.x<S.cam-30||b.x>edge+60||b.y<-20||b.t>9||b.y>floorY(S.stage,b.x)||(b.t>.4&&b.y<roofY(S.stage,b.x)))b.gone=1;if(!S.dead&&Math.abs(b.x-S.x)<21+b.r&&Math.abs(b.y-S.y-2)<4+b.r&&S.inv<=0){b.gone=1;boom(b.x,b.y,0);hurt()}}
+ for(const k of S.kegs){k.t+=d;k.vy=Math.min(k.v||46,k.vy+90*d);k.y+=k.vy*d*(k.y<SEA?2.4:1);k.x+=Math.sin(k.t*3)*4*d;if(!S.dead&&Math.abs(k.x-S.x)<24&&Math.abs(k.y-S.y)<11||k.y>Math.min(k.to,floorY(S.stage,k.x)-4)){k.gone=1;boom(k.x,k.y,2,26)}}
+ for(const c of S.caps){c.t+=d;c.x-=12*d;c.y=clamp(c.y+Math.sin(c.t*3)*10*d,SEA+18,floorY(S.stage,c.x)-14);if(c.t>14||c.x<S.cam-20)c.gone=1;if(!S.dead&&Math.abs(c.x-S.x)<38&&Math.abs(c.y-S.y)<18){c.gone=1;take(c.c,c)}}
  for(const k of['foes','shots','bul','kegs','caps'])S[k]=S[k].filter(o=>!o.gone)}
 function take(c,at){points(500);if(c=='P')S.pow=Math.min(3,S.pow+1);else if(c=='+')S.hull=Math.min(S.max,S.hull+3);else if(c=='B')S.bombs=Math.min(5,S.bombs+1);else if(S.wpn==c)S.pow=Math.min(3,S.pow+1);else S.wpn=c;E('cap',{c,x:at.x,y:at.y})}
 function win(){S.win=.01;S.br=null;S.lock=null;S.pings.length=0;S.bul.length=S.kegs.length=0;E('win',{})}
@@ -111,7 +111,7 @@ function foes(d,D,edge){for(const e of S.foes){if(e.gone)continue;const K=KIND[e
  case'berg':if(!e.fall&&Math.abs(e.x-S.x)<46&&!S.dead){e.fall=.01;E('crack',{x:e.x})}if(e.fall){e.fall+=d;if(e.fall>.45){e.vy+=230*d;e.y+=e.vy*d;for(const o of S.foes)if(o!=e&&!o.gone&&o.k!='berg'&&o.k!='mine'&&Math.abs(o.x-e.x)<KIND[o.k].w+6&&Math.abs(o.y-e.y)<KIND[o.k].h+12){e.gone=1;hit(o,KIND[o.k].boss?5:9,e.x,e.y);boom(e.x,e.y,1);break}}if(e.y>floorY(S.stage,e.x)-12){e.gone=1;boom(e.x,e.y,1)}}break;
  case'dread':dread(e,d,edge,shoot,re);break;case'eel':eel(e,d,edge,shoot,re);break;case'drill':drill(e,d,edge,shoot,re);break;case'kraken':kraken(e,d,edge,shoot,re);break;case'claw':claw(e,d);break}
  if(e.x<S.cam-K.w-60&&!K.boss&&e.k!='claw')e.gone=1;
- if(!S.dead&&S.inv<=0&&on&&!(e.stun>0)&&!(e.k=='berg'&&e.mine)&&e.k!='buoy'&&Math.abs(e.x-S.x)<K.w*.85+28&&Math.abs(e.y-S.y)<K.h*.85+8){hurt();if(!K.boss&&e.k!='claw')hit(e,4,e.x,e.y)}}}
+ if(!S.dead&&S.inv<=0&&on&&!(e.stun>0)&&!(e.k=='berg'&&e.mine)&&e.k!='buoy'&&Math.abs(e.x-S.x)<K.w*.85+19&&Math.abs(e.y-S.y)<K.h*.85+5){hurt();if(!K.boss&&e.k!='claw')hit(e,4,e.x,e.y)}}}
 // ---------- bosses
 const rage=e=>e.hp<e.full*.4?1:0;
 function dread(e,d,edge,shoot,re){if(e.stun>0)shoot=false;const mid=S.cam+S.vw*.56;e.x+=clamp(mid+Math.sin(e.t*.42)*S.vw*.17-e.x,-44,44)*d;if(!shoot)return;const r=rage(e),n=e.n=((e.n||0)+1)%4;
@@ -119,7 +119,7 @@ function dread(e,d,edge,shoot,re){if(e.stun>0)shoot=false;const mid=S.cam+S.vw*.
  else if(n==1){for(const x of[-96,-60,60,96])for(let i=-1;i<=1;i++)bullet(e.x+x,SEA+10,aim(e.x+x,SEA+10)+i*.26,78+r*16);E('efire',{x:e.x});re(1.800)}else{spawn('mini',edge+24,rnd(130,210));if(r)spawn('mini',edge+70,rnd(130,210));re(1.600)}}
 function eel(e,d,edge,shoot,re){const r=rage(e),q=e.t*.62*(1+r*.35),hunt=S.hid&&S.hidT>.5&&S.echo&&!(e.stun>0)&&!(e.rest>0);let tx=S.cam+S.vw*(.56+.36*Math.sin(q)),ty=clamp(150+Math.sin(q*1.700+1)*54,SEA+34,206);e.rest=(e.rest||0)-d;if(e.stun>0){shoot=false;e.open=1;e.y+=Math.sin(e.t*9)*20*d;e.x+=Math.cos(e.a)*14*d;e.path.unshift([e.x,e.y,e.a]);e.path.length=240;return}if(hunt){tx=S.echo.x;ty=S.echo.y;if(Math.hypot(tx-e.x,ty-e.y)<26){e.stun=3.4;e.rest=8;S.echo={...S.echo};E('bite',{x:e.x,y:e.y});boom(e.x,e.y+8,1);return}}let a=Math.atan2(ty-e.y,tx-e.x),k=((a-e.a+9.42478)%6.28319)-3.14159;e.a+=clamp(k,-2.600*d,2.600*d);const v=(108+r*34)*(hunt?1.55:1);e.x+=Math.cos(e.a)*v*d;e.y+=Math.sin(e.a)*v*d;e.y=clamp(e.y,SEA+32,244);
  e.path.unshift([e.x,e.y,e.a]);e.path.length=240;e.open=e.fire<.45;if(shoot){const b=aim(e.x,e.y);for(let i=-2-r;i<=2+r;i++)bullet(e.x+Math.cos(e.a)*22,e.y+Math.sin(e.a)*22,b+i*.2,86);E('efire',{x:e.x});re(r?1.500:2.200)}
- if(S.inv<=0&&!S.dead&&!(e.rest>7))for(let i=1;i<13;i++){const p=e.path[i*15];if(p&&Math.abs(p[0]-S.x)<36&&Math.abs(p[1]-S.y)<15){hurt();break}}}
+ if(S.inv<=0&&!S.dead&&!(e.rest>7))for(let i=1;i<13;i++){const p=e.path[i*15];if(p&&Math.abs(p[0]-S.x)<27&&Math.abs(p[1]-S.y)<12){hurt();break}}}
 function drill(e,d,edge,shoot,re){const r=rage(e);e.st=e.st||'in';e.q=(e.q||0)+d;const home=S.cam+S.vw-72;
  if(e.st=='in'){e.f=-1;e.x+=clamp(home-e.x,-90,90)*d*1.500;e.y+=clamp(Math.min(S.ty,200)-e.y,-44,44)*d;if(shoot){for(const q of[-.4,-.13,.13,.4])bullet(e.x-30,e.y,Math.PI+q,88);E('efire',{x:e.x});re(1.300)}if(e.q>(r?3:4.200)){e.st='aim';e.q=0;e.ty=clamp(S.ty,116,214);E('line',{y:e.ty})}}
  else if(e.st=='jam'){e.x+=Math.sin(e.t*50)*20*d;if(!(e.stun>0)){e.st='go';e.q=0;E('dash',{})}}

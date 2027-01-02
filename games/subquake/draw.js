@@ -47,19 +47,19 @@ function foe(e,cx,cy,t){const x=e.x-cx,y=e.y-cy,lit=e.hit>0||(e.die&&Math.floor(
 function boatAt(x,y,f,vy,turn,lit,dark,leap){let n,fx=f<0;if(leap){const a=Math.atan2(-vy,190),A=[-.8,-.45,.45,.8,1.1];let i=2;for(let j=0;j<5;j++)if(Math.abs(A[j]-a)<Math.abs(A[i]-a))i=j;return spr('subb'+i,x,y,{fx})}const tilt=clamp(Math.round(vy/52),-2,2);n=(dark?'subd':'sub')+(2-tilt);if(turn>0){const p=1-turn/TURN;if(p<.5)fx=!fx;n='subt'+(p>.25&&p<.75?1:0)}
  if(turn>0||lit)return spr(n,x,y,{fx,lit});
  // the lamp shines ahead and the screw spins behind, so front and back are never in doubt
- const s=fx?-1:1,a=tilt*.12,at=(u,v)=>[Math.round(x+s*(u*Math.cos(a)-v*Math.sin(a))),Math.round(y+u*Math.sin(a)+v*Math.cos(a))],[lx,ly]=at(46,0);
- if(!dark&&(y>SEA-(S?.camy||0)+6||!S))kept('lamp'+tilt+s,140,80,(cx,cy=40)=>{for(let u=0;u<50;u++)for(let v=-3-u*.2;v<=3+u*.2;v++){const X=Math.round(cx+s*(u*Math.cos(a)-v*Math.sin(a))),Y=Math.round(cy+u*Math.sin(a)+v*Math.cos(a));if([0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5][(Y&3)*4+(X&3)]<9*(1-u/50))box(X,Y,1,1,u<16?'776':'576')}},lx,ly);
- spr(n,x,y,{fx});const[px,py]=at(-50,0),h=[6,4,1,4][Math.floor(performance.now()/45)%4];box(px-1,py-h-1,3,h*2+3,'001');box(px,py-h,1,h*2+1,h>3?'763':'740')}
+ const s=fx?-1:1,a=tilt*.12,at=(u,v)=>[Math.round(x+s*(u*Math.cos(a)-v*Math.sin(a))),Math.round(y+u*Math.sin(a)+v*Math.cos(a))],[lx,ly]=at(31,0);
+ if(!dark&&(y>SEA-(S?.camy||0)+6||!S))kept('lamp'+tilt+s,140,80,(cx,cy=40)=>{for(let u=0;u<42;u++)for(let v=-2-u*.18;v<=2+u*.18;v++){const X=Math.round(cx+s*(u*Math.cos(a)-v*Math.sin(a))),Y=Math.round(cy+u*Math.sin(a)+v*Math.cos(a));if([0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5][(Y&3)*4+(X&3)]<9*(1-u/42))box(X,Y,1,1,u<16?'776':'576')}},lx,ly);
+ spr(n,x,y,{fx});const[px,py]=at(-34,0),h=[4,3,1,3][Math.floor(performance.now()/45)%4];box(px-1,py-h-1,3,h*2+3,'001');box(px,py-h,1,h*2+1,h>2?'763':'740')}
 let hint='';
 const CAPS={P:0,S:1,'+':2,H:3,B:4,T:5};
 // ---------- hiding: colder light below the layer, lights out, rings of sound, and what the enemy thinks it can hear
 let tint=0;const shine=v=>{tint+=clamp(v-tint,-.06,.06)};
 let cold=null;function gloom(cx,cy,t){cold=cold||coldLine();const y=LAYER-cy;tile(cold[Math.floor(t*4)%4],cx*.9,y-6);g.fillStyle='rgba(0,16,60,.22)';if(y<VH)g.fillRect(0,Math.max(0,y),VW,VH);shine(S.hid?1:0);if(tint>0){g.fillStyle=`rgba(0,8,52,${Math.round(tint*4)/4*.42})`;g.fillRect(0,0,VW,VH)}
  for(const p of S.pings){const n=Math.min(420,Math.round(p.r*1.3)+16),near=S.hid&&Math.abs(Math.hypot(p.x-S.x,p.y-S.y)-p.r)<70,c=near?'773':'577';for(let i=0;i<n;i++){const a=i/n*6.2832,X=p.x-cx+Math.cos(a)*p.r,Y=p.y-cy+Math.sin(a)*p.r;if(Y>SEA-cy&&X>-3&&X<VW&&Y<VH){box(X,Y,near?3:2,near?3:2,c);if(p.r>14&&i%2)box(X-Math.cos(a)*6,Y-Math.sin(a)*6,2,2,'356')}}}
- if(S.hid&&S.echo&&S.hidT>.25){const x=S.echo.x-cx,q=S.echo.y-cy;g.globalAlpha=Math.floor(t*6)&1?.16:.26;spr('sub2',x,q,{fx:S.echo.f<0,lit:1});g.globalAlpha=1;words(g,'?',x-4,q-30,{big:1,k:3,a:'773',b:'740'})}
+ if(S.hid&&S.echo&&S.hidT>.25){const x=S.echo.x-cx,q=S.echo.y-cy;g.globalAlpha=Math.floor(t*6)&1?.16:.26;spr('sub2',x,q,{fx:S.echo.f<0,lit:1});g.globalAlpha=1;words(g,'?',x-4,q-25,{big:1,k:3,a:'773',b:'740'})}
  for(const e of S.foes)if(e.lost&&PINGS[e.k]&&!e.die)words(g,'?',e.x-cx-3,Math.max(26,e.y-cy-KIND[e.k].h-(e.y<=SEA?34:22)),{big:1,a:'773',b:'740'})}
 /** Three lamps that fill while you wait, then an arrow. */
-function ready(x,y,t){const n=Math.floor(S.charge*3+.01);for(let i=0;i<3;i++){box(x-14+i*10,y+15,8,4,'000');box(x-13+i*10,y+16,6,2,i<n?'773':'235')}if(S.charge>=.35){const b=Math.floor(t*(S.charge>=1?9:4))%2*3,c=S.charge>=1?'773':'577';for(let k=0;k<2;k++)for(let i=0;i<6;i++){box(x-i-1,y-34-b-k*7+i,3,2,'000');box(x+i-1,y-34-b-k*7+i,3,2,'000')}for(let k=0;k<2;k++)for(let i=0;i<6;i++){box(x-i,y-34-b-k*7+i,2,1,c);box(x+i-1,y-34-b-k*7+i,2,1,c)}}}
+function ready(x,y,t){const n=Math.floor(S.charge*3+.01);for(let i=0;i<3;i++){box(x-14+i*10,y+12,8,4,'000');box(x-13+i*10,y+13,6,2,i<n?'773':'235')}if(S.charge>=.35){const b=Math.floor(t*(S.charge>=1?9:4))%2*3,c=S.charge>=1?'773':'577';for(let k=0;k<2;k++)for(let i=0;i<6;i++){box(x-i-1,y-25-b-k*7+i,3,2,'000');box(x+i-1,y-25-b-k*7+i,3,2,'000')}for(let k=0;k<2;k++)for(let i=0;i<6;i++){box(x-i,y-25-b-k*7+i,2,1,c);box(x+i-1,y-25-b-k*7+i,2,1,c)}}}
 /** The whole playing screen, without the numbers on top. */
 function scene(t){const sx=calm?0:Math.round((Math.random()-.5)*shake),sy=calm?0:Math.round((Math.random()-.5)*shake),cx=Math.round(S.cam)+sx,cy=Math.round(S.camy)+sy;back(S.stage,cx,cy,t);
  drawFx(cx,cy,false);const order=e=>e.k=='mine'||e.k=='berg'?0:KIND[e.k].boss?1:2;
@@ -69,8 +69,8 @@ function scene(t){const sx=calm?0:Math.round((Math.random()-.5)*shake),sy=calm?0
  const b=S.boss;if(b&&b.k=='drill'&&!b.die&&(b.st=='aim'||(b.st=='back'&&b.q<1))&&Math.floor(t*14)&1){for(let x=-(t*160%24);x<VW;x+=24){box(x,b.ty-cy-1,14,3,'700');box(x,b.ty-cy,14,1,'763')}}
  for(const k of S.kegs){spr('keg'+(Math.floor(k.t*7)%4),k.x-cx,k.y-cy);if(Math.random()<.15)bub(k.x,k.y-6,1,4)}
  for(const c of S.caps){if(c.t>11&&Math.floor(t*10)&1)continue;const x=c.x-cx,y=c.y-cy;spr('cap'+CAPS[c.c],x,y);words(g,c.c,x-2,y-3,{b:'777'})}
- for(const s of S.shots){if(s.m)spr('miss',s.x-cx,s.y-cy);else{if(s.big||s.gold){const r=s.big?7+(Math.floor(t*20)&1)*2:4;kept('glow'+r,r*2+3,r*2+3,c=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if((i+j)&1&&i*i+j*j<=r*r)box(c+i,c+j,1,1,r>5?'776':'763')},s.x-cx,s.y-cy)}spr('tor'+frame16(Math.atan2(s.vy,s.vx)),s.x-cx,s.y-cy)}if(s.y>SEA&&Math.random()<.4)bub(s.x-Math.sign(s.vx||1)*(s.m?0:8),s.y+(s.m?12:0),1,3)}
- if(!S.dead&&!(S.inv>0&&!S.br&&!(S.strike>2)&&Math.floor(t*16)&1&&!S.win)){boatAt(S.x-cx,S.y-cy,S.f,S.vy,S.turn,S.inv>1.28&&S.t>3&&S.hits>0&&!S.br,S.hid,S.br);if(S.charge>0&&S.hid)ready(S.x-cx,S.y-cy,t);if(Math.random()<.25)bub(S.x-S.f*52,S.y,1,6)}
+ for(const s of S.shots){if(s.m)spr('miss',s.x-cx,s.y-cy);else{if(s.big||s.gold){const r=s.big?6+(Math.floor(t*20)&1)*2:3;kept('glow'+r,r*2+3,r*2+3,c=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if((i+j)&1&&i*i+j*j<=r*r)box(c+i,c+j,1,1,r>4?'776':'763')},s.x-cx,s.y-cy)}spr('tor'+frame16(Math.atan2(s.vy,s.vx)),s.x-cx,s.y-cy)}if(s.y>SEA&&Math.random()<.4)bub(s.x-Math.sign(s.vx||1)*(s.m?0:8),s.y+(s.m?12:0),1,3)}
+ if(!S.dead&&!(S.inv>0&&!S.br&&!(S.strike>2)&&Math.floor(t*16)&1&&!S.win)){boatAt(S.x-cx,S.y-cy,S.f,S.vy,S.turn,S.inv>1.28&&S.t>3&&S.hits>0&&!S.br,S.hid,S.br);if(S.charge>0&&S.hid)ready(S.x-cx,S.y-cy,t);if(Math.random()<.25)bub(S.x-S.f*36,S.y,1,6)}
  for(const b of S.bul){const x=b.x-cx,y=b.y-cy;if(b.tor){spr('etor'+frame16(Math.atan2(b.vy,b.vx)),x,y);if(Math.random()<.3)bub(b.x+8,b.y,1,3)}else{const k=Math.floor(t*12)&1;kept('shot'+k,11,11,c=>{disc(c,c,4,'301');disc(c,c,3,k?'704':'726');disc(c,c,1,'777')},x,y)}}
  drawFx(cx,cy,true);if(S.br&&!S.dead)boatAt(S.x-cx,S.y-cy,S.f,S.vy,0,0,0,S.br);
  if(ring){const r=ring.t*VW*1.1;for(let i=0;i<150;i++){const a=i/150*6.2832;for(const[o,c]of[[0,'777'],[-7,'773'],[-14,'740']])box(ring.x-cx+Math.cos(a)*(r+o)-2,ring.y-cy+Math.sin(a)*(r+o)*.8-2,5,5,c)}}
