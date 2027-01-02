@@ -25,7 +25,7 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();press.gun.clear();press.rk.clear();rest();light()});
 /* a controller: stick or cross to fly and to pick, A or the right trigger gun, B, X or the left trigger rocket, Menu for the map and pause */
 const KEYLINE=$('title').querySelector('.keys'),KEYWORDS=KEYLINE.textContent;Pad.change=on=>{KEYLINE.textContent=on?'Stick flies, A gun, B rocket, Menu button map':KEYWORDS};
-let padAt='';function padStep(dt){Pad.poll();if(Pad.gone)pause();const card=document.querySelector('.card:not([hidden])'),now=card?.id||'';if(now!=padAt){padAt=now;Pad.eat()}if(!Pad.on)return;if(document.body.classList.contains('t')){document.body.classList.remove('t');rest()}if(Pad.hit('a','b','menu')&&!document.hidden)wake();
+let padAt='';let padSeen=-1;function padStep(dt){Pad.poll();if(Pad.seen!=padSeen){padSeen=Pad.seen;$('padline').textContent=padSeen?'Controller: connected':'Controller: press any button on it'}if(Pad.gone)pause();const card=document.querySelector('.card:not([hidden])'),now=card?.id||'';if(now!=padAt){padAt=now;Pad.eat()}if(!Pad.on)return;if(document.body.classList.contains('t')){document.body.classList.remove('t');rest()}if(Pad.hit('a','b','menu')&&!document.hidden)wake();
  if(!card){if(Pad.hit('menu','view'))pause();return}if(now=='pause'&&Pad.hit('menu','view'))return resume();
  Pad.menu(card,dt,{first:card.querySelector('.go'),back:now=='pause'?resume:null})}
 function input(){let x=T.x,y=T.y,k=(...a)=>a.some(c=>keys.has(c));const kx=k('ArrowRight','KeyD')-k('ArrowLeft','KeyA'),ky=k('ArrowDown','KeyS')-k('ArrowUp','KeyW');if(kx||ky){const l=hyp(kx,ky);x=kx/l;y=ky/l}

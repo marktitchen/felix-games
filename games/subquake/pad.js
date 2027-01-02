@@ -4,20 +4,26 @@
  Pad.on: the controller was used last. The page's root has the class "padon" meanwhile. Pad.gone: it has just been switched off */
 const Pad=(()=>{
  const NAMES=['a','b','x','y','lb','rb','lt','rt','view','menu','ls','rs','up','down','left','right'];
- const P={on:0,x:0,y:0,rx:0,ry:0,now:{},was:{},gone:0,change:null};let ate={},count=0,stepT=0,stepD='',root0=null,at=-1,virt=0,slide=null,last=null,ring=null,ringOn=0;
+ const ODD=['a','b','x','y','lb','rb','view','menu','ls','rs'],met={}; // the usual order when the browser doesn't know the controller
+ const P={on:0,seen:0,x:0,y:0,rx:0,ry:0,now:{},was:{},gone:0,change:null};let ate={},count=0,stepT=0,stepD='',root0=null,at=-1,virt=0,slide=null,last=null,ring=null,ringOn=0;
  const style=document.createElement('style');style.textContent='.padon,.padon *{cursor:none!important}:where(.padon) :focus{outline:3px solid #fff;outline-offset:3px}#padring{position:fixed;z-index:2147483000;pointer-events:none;border:4px solid #fff;border-radius:12px;box-shadow:0 0 0 2px #000,inset 0 0 0 2px #000;box-sizing:border-box}#padring[hidden]{display:none}';document.head.append(style);
  const using=v=>{if(P.on==v)return;P.on=v;document.documentElement.classList.toggle('padon',!!v);if(!v&&ring)ring.hidden=true;P.change?.(v)};
  for(const n of['pointerdown','keydown'])addEventListener(n,e=>{if(e.isTrusted)using(0)},true);
  // a stick at rest is never quite still, so the middle of it counts as nothing
  const stick=(x=0,y=0)=>{const l=Math.hypot(x,y);if(l<.24)return[0,0];const k=Math.min(1,(l-.24)/.68)/l;return[x*k,y*k]};
- P.poll=()=>{let g=[];try{g=[...(navigator.getGamepads?.()||[])].filter(q=>q&&q.connected)}catch(e){}
-  // headsets and the like can show up as odd controllers: leave them out when there is a proper one
-  if(g.some(q=>q.mapping=='standard'))g=g.filter(q=>q.mapping=='standard');
-  P.gone=count&&!g.length?1:0;count=g.length;P.was=P.now;P.now={};P.x=P.y=P.rx=P.ry=0;
-  for(const q of g){NAMES.forEach((n,i)=>{const b=q.buttons[i];if(b&&(b.pressed||b.value>.4))P.now[n]=1});const[x,y]=stick(q.axes[0],q.axes[1]),[u,v]=stick(q.axes[2],q.axes[3]);if(Math.hypot(x,y)>Math.hypot(P.x,P.y))P.x=x,P.y=y;if(Math.hypot(u,v)>Math.hypot(P.rx,P.ry))P.rx=u,P.ry=v}
+ P.poll=()=>{let g=[],woken=0;try{g=[...(navigator.getGamepads?.()||[])].filter(q=>q&&q.connected)}catch(e){}
+  // Windows can list ghosts (headsets, virtual controllers, a wheel) beside the real one. A button or stick counts only once it has been seen at rest, so one that is stuck never blocks the rest
+  for(const q of g){const k=q.index+q.id,m=met[k]??={b:[],l:0,r:0,used:0};m.fresh=m.seen?0:1;m.seen=1;q.buttons.forEach((b,i)=>{const d=b.pressed||b.value>.4;if(!d)m.b[i]=1;else if(m.b[i])m.used=1;else if(m.fresh)woken=1});if(Math.hypot(q.axes[0]||0,q.axes[1]||0)<.24)m.l=1;if(Math.hypot(q.axes[2]||0,q.axes[3]||0)<.24)m.r=1}
+  // an odd one beside a proper one is left out until somebody presses a button on it
+  if(g.some(q=>q.mapping=='standard'))g=g.filter(q=>q.mapping=='standard'||met[q.index+q.id].used);
+  P.seen=g.length;P.gone=count&&!g.length?1:0;count=g.length;P.was=P.now;P.now={};P.x=P.y=P.rx=P.ry=0;
+  for(const q of g){const m=met[q.index+q.id],odd=q.mapping!='standard';(odd?ODD:NAMES).forEach((n,i)=>{const b=q.buttons[i];if(b&&m.b[i]&&(b.pressed||b.value>.4))P.now[n]=1});
+   // an odd one's cross is often a single dial: eight steps from up, clockwise, and out of range at rest
+   const t=odd&&q.axes.length>9?Math.round((q.axes[9]+1)*3.5):-1;if(t>=0&&t<8&&q.axes[9]>=-1.01&&q.axes[9]<=1.01&&q.axes[9]!=0){if([7,0,1].includes(t))P.now.up=1;if([1,2,3].includes(t))P.now.right=1;if([3,4,5].includes(t))P.now.down=1;if([5,6,7].includes(t))P.now.left=1}
+   const[x,y]=m.l?stick(q.axes[0],q.axes[1]):[0,0],[u,v]=m.r&&!odd?stick(q.axes[2],q.axes[3]):[0,0];if(Math.hypot(x,y)>Math.hypot(P.x,P.y))P.x=x,P.y=y;if(Math.hypot(u,v)>Math.hypot(P.rx,P.ry))P.rx=u,P.ry=v}
   for(const n in ate)if(P.now[n])P.now[n]=0;else delete ate[n];
   const cx=(P.now.right||0)-(P.now.left||0),cy=(P.now.down||0)-(P.now.up||0);if(cx||cy){const l=Math.hypot(cx,cy);P.x=cx/l;P.y=cy/l}
-  if(Object.values(P.now).some(Boolean)||Math.hypot(P.x,P.y)>.4||Math.hypot(P.rx,P.ry)>.4)using(1);
+  if(woken||Object.values(P.now).some(Boolean)||Math.hypot(P.x,P.y)>.4||Math.hypot(P.rx,P.ry)>.4)using(1);
   if(ring&&!ringOn)ring.hidden=true;ringOn=0;return count};
  P.hit=(...k)=>k.some(n=>P.now[n]&&!P.was[n]);
  P.eat=()=>{for(const n in P.now)if(P.now[n])ate[n]=1;P.was={...P.now};root0=null}; // a new screen: nothing is picked on it yet
