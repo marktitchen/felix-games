@@ -9,7 +9,7 @@ const FOOT={cargo:104,base:75,light:24,boat:40,tug:34,bow:26,whale:44,buoy:20,sp
 const pic=(k,n)=>PIC[k+(n||'')],FX=n=>PIC['fx'+(ART.P[n]||'')];
 const filesOf=c=>['land','shade','move','fx',c.ground,...(c.n>1?['land','shade','move','fx'].map(k=>k+c.n):[])];
 // the crates picture also holds the fuel drum: split it here
-function fit(){const d=Math.min(devicePixelRatio||1,3),w=innerWidth*d,h=innerHeight*d,want=innerHeight<520?345:400;DOT=Math.max(1,Math.round(h/want));if(w/DOT>900)DOT=Math.ceil(w/900);W=Math.ceil(w/DOT);Hh=Math.ceil(h/DOT);cv.width=W;cv.height=Hh;cv.style.width=W*DOT/d+'px';cv.style.height=Hh*DOT/d+'px';{const r=mini.getBoundingClientRect();miniR=r.right*d/DOT;miniB=r.bottom*d/DOT}g.imageSmoothingEnabled=false}
+function fit(){const d=Math.min(devicePixelRatio||1,3),w=innerWidth*d,h=innerHeight*d,want=innerHeight<520?345:400;DOT=Math.max(1,Math.round(h/want));if(w/DOT>900)DOT=Math.ceil(w/900);W=Math.ceil(w/DOT);Hh=Math.ceil(h/DOT);cv.width=W;cv.height=Hh;cv.style.width=W*DOT/d+'px';cv.style.height=Hh*DOT/d+'px';g.imageSmoothingEnabled=false}
 let heliShade,glow,BED=[];
 // get ready for a chapter once its pictures are here
 function prep(){const c=document.createElement('canvas'),v=ART.V[C.heli],m=pic('move',v[5]);c.width=v[2]*v[4];c.height=v[3]*12;const x=c.getContext('2d');x.drawImage(m,0,v[1],c.width,c.height,0,0,c.width,c.height);x.globalCompositeOperation='source-in';x.fillStyle=C.wet?'#050b18':'#46304e';x.fillRect(0,0,c.width,c.height);heliShade=c;
@@ -138,12 +138,13 @@ function craft(x,X,Y,a,r){x.save();x.translate(X,Y);x.rotate(Math.atan2(Math.sin
 function house(x,X,Y,r){for(const[q,c]of[[r*1.35,INK],[r,COL.home]]){x.fillStyle=c;x.beginPath();x.moveTo(X,Y-q*1.1);x.lineTo(X+q*1.1,Y);x.lineTo(X+q*.75,Y);x.lineTo(X+q*.75,Y+q*.9);x.lineTo(X-q*.75,Y+q*.9);x.lineTo(X-q*.75,Y);x.lineTo(X-q*1.1,Y);x.closePath();x.fill()}}
 // the small live map, always on: only the next job, the people, where the enemies are, home and you
 const mini=document.getElementById('mini'),mx=mini.getContext('2d');let miniT=0;
-function drawMini(G,dt){if((miniT-=dt)>0)return;miniT=.1;const x=mx,w=mini.width,h=mini.height,k=w/WORLD,H=G.H,q=goals(G),beat=Math.sin(clock*5)*.5+.5;x.globalAlpha=1;x.clearRect(0,0,w,h);x.fillStyle='rgba(26,12,20,.82)';x.fillRect(0,0,w,h);zones(x,G,k,170,0);
+function drawMini(G,dt){if((miniT-=dt)>0)return;miniT=.1;{const r=mini.getBoundingClientRect(),f=cv.width/(cv.clientWidth||1);miniR=r.right*f;miniB=r.bottom*f;miniY=r.top*f;miniLow=r.top>innerHeight/2;const q=document.querySelector('#hud .l').getBoundingClientRect();plR=q.right*f;plB=q.bottom*f}const x=mx,w=mini.width/2,h=mini.height/2,k=w/WORLD,H=G.H,q=goals(G),beat=Math.sin(clock*5)*.5+.5;x.setTransform(2,0,0,2,0,0);x.globalAlpha=1;x.clearRect(0,0,w,h);x.fillStyle='rgba(26,12,20,.62)';x.fillRect(0,0,w,h);zones(x,G,k,170,0);
  house(x,PAD.x*k,PAD.y*KY*k,8);const men=q.at==C.jobs.length+1;for(const m of G.men)if(m.st=='wait'){const X=m.x*k,Y=m.y*KY*k,r=men?6+beat*2:5;x.fillStyle=INK;x.beginPath();x.arc(X,Y,r+2,0,TAU);x.fill();x.fillStyle=COL.man;x.beginPath();x.arc(X,Y,r,0,TAU);x.fill()}
  const t=G.boss&&!G.boss.dead?G.boss:q.near;if(t&&!men&&q.at){const X=clamp(t.x*k,16,w-16),Y=clamp(t.y*KY*k,16,h-16);x.strokeStyle=COL.goal;x.lineWidth=2.5;x.globalAlpha=1-beat*.8;x.beginPath();x.arc(X,Y,15+beat*9,0,TAU);x.stroke();x.globalAlpha=1;badge(x,X,Y,12,q.at,1)}
  craft(x,H.x*k,H.y*KY*k,H.a,12)}
 // nothing at the edge may hide behind the small map
-let miniR=0,miniB=0;const clear=(x,y,r)=>x>miniR+r||y>miniB+r?[x,y]:x-0<miniR*.5?[x,miniB+r+2|0]:[miniR+r+2|0,y];
+let miniR=0,miniB=0,miniY=0,miniLow=false,plR=0,plB=0;function clear(x,y,r){if((x<plR+r||x>W-plR-r)&&y<plB+r)y=plB+r+1|0;      // nor behind the readouts
+ if(miniLow?x>miniR+r||y<miniY-r:x>miniR+r||y>miniB+r)return[x,y];return x<miniR*.5?[x,miniLow?miniY-r-2|0:miniB+r+2|0]:[miniR+r+2|0,y]}
 // red marks at the edge for enemies close by but out of sight
 function edges(G,top,bot){const H=G.H;if(H.st!='fly')return;const L=foes(G).map(e=>[hyp(e.x-H.x,e.y-H.y),e]).filter(q=>q[0]<620).sort((a,b)=>a[0]-b[0]);let n=0;
  for(const[d,e]of L){const X=e.x-ox,Y=e.y*KY-(e.z||0)*KZ-10-oy;if(X>4&&X<W-4&&Y>4&&Y<Hh-4)continue;if(n++>4)break;const cx=W/2,cy=Hh/2,a=Math.atan2(Y-cy,X-cx),k=Math.min((W/2-9)/Math.abs(Math.cos(a)||.001),((a<0?cy-top:cy-bot)+12)/Math.abs(Math.sin(a)||.001));let x=cx+Math.cos(a)*k|0,y=cy+Math.sin(a)*k|0;const r=d<440?4:3;
